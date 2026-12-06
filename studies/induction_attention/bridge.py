@@ -287,6 +287,33 @@ def train():
     np.savez_compressed(OUT / 'gd_curves.npz', **arrays)
 
 
+def summary():
+    """Forecast vs GD: absolute crossing times, decade differences, and the Richardson extrapolation
+    2 T(eta/2) - T(eta), which removes the first-order Euler bias of GD."""
+    fc, gd = io.load_json(OUT / 'forecast.json'), io.load_json(OUT / 'gd.json')
+    rec = dict(conventions=CONV, D0=D0S, models={})
+    for name in MODELS:
+        f = fc['models'][name]
+        g = {eta: gd['runs'][f'{name}_eta{eta}'] for eta in ETAS}
+        ti = {eta: np.array([s['interp'] for s in g[eta]['T_Dstar']]) for eta in ETAS}
+        th = {eta: np.array([s['interp'] for s in g[eta]['T_Dhalf']]) for eta in ETAS}
+        rich = 2 * ti[ETAS[1]] - ti[ETAS[0]]
+        dd = lambda x: x[1:] - x[:-1]  # T(D0/10) - T(D0), indexed by D0 = D0S[:-1]
+        rec['models'][name] = dict(
+            limit_brief=LIMITS[name], ode_decade_diff=dd(np.array(f['T_Dstar'])).tolist(),
+            gd_decade_diff={str(eta): dd(ti[eta]).tolist() for eta in ETAS}, richardson_decade_diff=dd(rich).tolist(),
+            ode_T_Dstar=f['T_Dstar'], gd_T_Dstar={str(eta): ti[eta].tolist() for eta in ETAS},
+            max_abs_err_T_Dstar={str(eta): float(np.abs(ti[eta] - f['T_Dstar']).max()) for eta in ETAS},
+            max_abs_err_T_Dstar_richardson=float(np.abs(rich - f['T_Dstar']).max()),
+            ode_T_Dhalf=f['T_Dhalf'], gd_T_Dhalf={str(eta): th[eta].tolist() for eta in ETAS},
+            max_abs_err_T_Dhalf={str(eta): float(np.abs(th[eta] - f['T_Dhalf']).max()) for eta in ETAS},
+            smallest_D0_decade=dict(ode=dd(np.array(f['T_Dstar']))[-1], gd_eta_small=dd(ti[ETAS[1]])[-1],
+                                    richardson=dd(rich)[-1], limit=LIMITS[name]))
+        print(name, rec['models'][name]['smallest_D0_decade'], rec['models'][name]['max_abs_err_T_Dstar'],
+              rec['models'][name]['max_abs_err_T_Dstar_richardson'])
+    io.save_json(OUT / 'summary.json', rec)
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     io.snapshot(OUT, HERE)
