@@ -1,0 +1,146 @@
+"""Step-3 and step-4 summaries for Experiment 6 (PLAN.md sections 4 and 8.3), from saved results only.
+
+    python -m studies.induction_dynamics.seq.summarize      -> results/summary.json
+
+Step 3, per (seed, branch checkpoint):
+  stable alpha   an alpha is stable when, over the 11 candidates, the common-step central difference J_b(alpha)
+                 agrees with the out-of-sample product <grad_b D_held, grad_b C_disc> to relative error < REL_TOL,
+                 measured against max(|product|, FLOOR x max_b |product|) so near-zero products don't dominate.
+  sign agreement sign(J_b) at the smallest stable alpha against sign(P_b, discovery) over all 31 blocks.
+  Spearman       discovery P_b against held-out J_b, over the 11 candidates and over all 31 blocks.
+  nominee        whether the nominated block has the largest held-out equal-norm response among the candidates,
+                 and whether |control's| equal-norm response is smaller than |nominated's|.
+Step 4, per (seed, branch checkpoint, pulsed arm, stream), relative to ordinary training on the same stream:
+  jump           Delta D(0) = D_arm(s0) - D_ordinary(s0) (both logged right after the branch; s0 is pre-update)
+  persistence    Delta D(tau) at tau = 50, 200, 500, 1000 and the ratio Delta D(tau) / Delta D(0)
+  crossing       first logged step with D >= D* (50-update grid) and the linearly interpolated crossing; the
+                 shift t*_ordinary - t*_arm; censored when either run has not crossed by the horizon."""
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import spearmanr
+
+from studies.induction_dynamics.seq import pulse as Pu
+
+HERE = Path(__file__).resolve().parent
+RES = HERE / 'results'
+REL_TOL, FLOOR = 0.05, 1e-3
+TAUS = (50, 200, 500, 1000)
+CAND = [Pu.name(b) for b in Pu.CANDIDATES]
+ALL = [Pu.name(b) for b in Pu.all_blocks()]
+
+
+def step3(nom, pul):
+    out = {}
+    for s, rec in pul['per_ckpt'].items():
+        prod = nom['per_ckpt'][s]['products']
+        nm = nom['per_ckpt'][s]['nomination']
+        alphas = sorted(rec[CAND[0]]['common'], key=float)
+        ph = {b: rec[b]['product_held_disc'] for b in ALL}
+        scale = FLOOR * max(abs(ph[b]) for b in CAND)
+        err = {a: max(abs(rec[b]['common'][a] - ph[b]) / max(abs(ph[b]), scale) for b in CAND) for a in alphas}
+        stable = [a for a in alphas if err[a] < REL_TOL]
+        a0 = stable[0] if stable else alphas[0]  # smallest stable alpha (alphas sorted ascending)
+        J = {b: rec[b]['common'][a0] for b in ALL}
+        EN = {b: rec[b]['equal_norm'][a0] for b in ALL}
+        agree = [np.sign(J[b]) == np.sign(prod[b]['P']) for b in ALL]
+        rc = spearmanr([prod[b]['P'] for b in CAND], [J[b] for b in CAND])[0]
+        ra = spearmanr([prod[b]['P'] for b in ALL], [J[b] for b in ALL])[0]
+        nb, cb = nm['nominated'], nm['control']
+        out[s] = dict(alphas=alphas, rel_err=err, stable=stable, alpha_used=a0,
+                      sign_agree=int(sum(agree)), n_blocks=len(ALL), spearman_cand=rc, spearman_all=ra,
+                      nominated=nb, control=cb,
+                      nominee_top_equal_norm=(nb is not None and max(CAND, key=lambda b: EN[b]) == nb),
+                      top_equal_norm=max(CAND, key=lambda b: EN[b]),
+                      control_smaller=(nb is not None and abs(EN[cb]) < abs(EN[nb])),
+                      J=J, equal_norm=EN, product_held_disc=ph, P_disc={b: prod[b]['P'] for b in ALL})
+    return out
+
+
+def crossing(steps, D, ds):
+    for i, (s, d) in enumerate(zip(steps, D)):
+        if d >= ds:
+            if i == 0:
+                return s, float(s)
+            s0, d0 = steps[i - 1], D[i - 1]
+            return s, s0 + (ds - d0) / (d - d0) * (s - s0)
+    return None, None
+
+
+def step4(br):
+    ds = br['d_star']
+    runs = br['runs']
+    out = {}
+    for key, r in runs.items():
+        if r['arm'] == 'ordinary':
+            continue
+        o = runs[f"{r['step0']}_ordinary_stream{r['stream']}"]
+        st, Da, Do = r['log']['step'], r['log']['D'], o['log']['D']
+        assert st == o['log']['step']
+        dD = {st[i] - st[0]: Da[i] - Do[i] for i in range(len(st))}
+        dC = r['log']['C'][0] - o['log']['C'][0]
+        ta, tai = crossing(st, Da, ds)
+        to, toi = crossing(st, Do, ds)
+        cens = ta is None or to is None
+        out[key] = dict(step0=r['step0'], arm=r['arm'], stream=r['stream'], block=r['block'], eps=r['eps'],
+                        jump_D=dD[0], jump_C=dC, dD={t: dD[t] for t in TAUS if t in dD},
+                        ratio={t: dD[t] / dD[0] for t in TAUS if t in dD and dD[0] != 0},
+                        t_arm=ta, t_ord=to, t_arm_interp=tai, t_ord_interp=toi, censored=cens,
+                        shift=None if cens else to - ta, shift_interp=None if cens else toi - tai)
+    # aliased arms (secondary == control block) share the control arm's numbers
+    for s, a in br.get('arms', {}).items():
+        for arm, src in a.get('alias', {}).items():
+            for key in [k for k in list(out) if k.startswith(f'{s}_{src}_')]:
+                out[key.replace(f'_{src}_', f'_{arm}_')] = dict(out[key], arm=arm, alias_of=src)
+    return out
+
+
+def table(s4):
+    """Median and range over streams per (checkpoint, arm)."""
+    groups = {}
+    for v in s4.values():
+        groups.setdefault((v['step0'], v['arm']), []).append(v)
+    out = {}
+    for (s, arm), vs in sorted(groups.items()):
+        def mr(xs):
+            xs = [x for x in xs if x is not None]
+            return dict(median=float(np.median(xs)), min=float(min(xs)), max=float(max(xs)), n=len(xs)) if xs else None
+        out[f'{s}_{arm}'] = dict(step0=s, arm=arm, block=vs[0]['block'], n=len(vs),
+                                 jump_D=mr([v['jump_D'] for v in vs]), jump_C=mr([v['jump_C'] for v in vs]),
+                                 ratio={t: mr([v['ratio'].get(t) for v in vs]) for t in TAUS},
+                                 dD={t: mr([v['dD'].get(t) for v in vs]) for t in TAUS},
+                                 shift=mr([v['shift'] for v in vs]), shift_interp=mr([v['shift_interp'] for v in vs]),
+                                 censored=sum(v['censored'] for v in vs),
+                                 t_ord=mr([v['t_ord'] for v in vs]), t_arm=mr([v['t_arm'] for v in vs]))
+    return out
+
+
+def main():
+    out = {}
+    for seed in (0, 1, 2):
+        f = {k: RES / f'{k}_s{seed}.json' for k in ('regen', 'nomination', 'pulse', 'branch')}
+        if not f['regen'].exists():
+            continue
+        rg = json.load(open(f['regen']))
+        rec = dict(gate=rg.get('gate'), compare=rg['compare'])
+        if f['nomination'].exists():
+            nom = json.load(open(f['nomination']))
+            rec.update(d_star=nom['d_star'], branch_points=nom['branch_points'],
+                       nominations={s: dict(primary=nom['per_ckpt'][str(s)]['nomination'],
+                                            secondary=nom['per_ckpt'][str(s)]['nomination_perp'],
+                                            C=nom['per_ckpt'][str(s)]['C'], D=nom['per_ckpt'][str(s)]['D'])
+                                    for s in nom['branch_points']})
+            if f['pulse'].exists():
+                rec['step3'] = step3(nom, json.load(open(f['pulse'])))
+        if f['branch'].exists():
+            s4 = step4(json.load(open(f['branch'])))
+            rec['step4'], rec['step4_table'] = s4, table(s4)
+        out[seed] = rec
+    with open(RES / 'summary.json', 'w') as fh:
+        json.dump(out, fh, indent=1, default=float)
+    print(f'wrote {RES / "summary.json"} for seeds {list(out)}')
+
+
+if __name__ == '__main__':
+    main()
