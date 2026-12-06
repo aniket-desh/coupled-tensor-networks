@@ -1,6 +1,6 @@
 # induction_attention status
 
-Stage: 1 done (bridge); stage 4a (transformer pilot) in design.
+Stage: 1 done (bridge, pushed 5a3f7ea); stage 4a pilot running on worker oqoxvk4xwohq9t (A40, $0.59/h, launched 21:58 UTC, cap 2 h).
 
 ## Stage 1: TTN-to-attention bridge (CPU, $0)
 
@@ -10,11 +10,16 @@ against the brief's 1.45054, 2.30259, 0. Raw-prompt GD matches with a first-orde
 head_qk at eta = 0.005, halving at the smaller step); Richardson extrapolation from eta = 0.01, 0.005 recovers the
 ODE to 4e-5. Gradient checks pass to 7e-12. Forecasts committed in 1f986a5 before GD.
 
+## Stage 4a: pilot (gate)
+
+Definition `pilot/EXPERIMENT.md` (approved, committed b3bd828 with the code and the analysis script before launch).
+Timing on the worker: CPU at 7 processes 314 steps/s aggregate against 211 on the A40, so the grid runs on CPU
+(about 50 min for 24 runs: attn2/shift1/attn1 x seeds 0,1 x lr 0.1, 0.25 x init 1, 0.3).
+
 ## Spend
 
-$0 of $15.
+Pilot worker: $0.59/h, at most $1.18 (2 h cap). Projected total for this session so far: $1.2 of $15.
 
 ## Next
 
-Stage 4a: build the two-layer attention-only model, the shifted-key control and the one-layer comparator; time CPU
-vs GPU; write the pilot worker definition.
+Collect the pilot, run `pilot_analysis.py`, decide the gate.
