@@ -50,16 +50,16 @@ PROTOCOLS = {
 # Stage 3 (PLAN.md section 3): plateau and early-rise checkpoints, Adam continuation and plain SGD, arms below.
 MECH = dict(every=50, diag_every=200, banks=['fresh', 'pos1_held'], bank_every=100, streams=[1, 2],
             refine=[D_STAR, 50],
-            arms=['ordinary', 'sham', 'nominated', 'control', 'gain', 'all_blocks', 'dose4', 'sustained'],
+            arms=['ordinary', 'sham_qr', 'nominated', 'control', 'gain', 'all_blocks', 'dose4', 'sustained'],
             checkpoints='plateau (historical rule for seeds 0-2, online for 3-7) and early rise (first D >= 0.25 D*)',
             pulse='eps = 0.25 / ||grad_nominee C_disc||; dose4 and sustained are new conditions')
-SGD_LR = None  # set from analyze.sgd_lr on the pilot, recorded in PLAN.md section 3 before stage 3 runs
+SGD_LR = 0.1  # from analyze.sgd_lr on the pilot, recorded in PLAN.md section 3 before stage 3 runs
 if SGD_LR is not None:
     # One factor at a time from the baseline (Adam, registered pulse, held-out bank at m* = 3): SGD runs carry the arms
     # the optimizer comparison needs and the held-out bank only; position, dose and supervision vary under Adam.
     PROTOCOLS['mech_adam'] = dict(MECH, horizon=3000, optimizer=dict(name='adam'))
     PROTOCOLS['mech_sgd'] = dict(MECH, horizon_after=4000, optimizer=dict(name='sgd', lr=SGD_LR), banks=[],
-                                 arms=['ordinary', 'sham', 'nominated', 'control', 'gain', 'all_blocks'])
+                                 arms=['ordinary', 'sham_qr', 'nominated', 'control', 'gain', 'all_blocks'])
 
 
 def regen_log(seed):

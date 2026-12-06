@@ -89,13 +89,17 @@ def pairs(runs, bank=None):
         go, goi, _ = crossing(*grid(lo))
         dD = {t: da[t] - do[t] for t in st}
         j0 = dD[s0]
+        # the shift a pure translation along the ordinary curve would give: jump / ordinary dD/dt at the branch
+        s1 = next((t for t in st if t >= s0 + 10), None)
+        slope = (do[s1] - do[s0]) / (s1 - s0) if s1 is not None else None
+        trans = j0 / slope if slope else None
         growth = {t: dD[s0 + t] / j0 for t in list(range(1, 51)) + list(TAUS_GRID) if s0 + t in dD and j0 != 0}
         out.append(dict(seed=seed, step0=s0, optimizer=opt, stream=j, arm=arm, bank=bank or 'held',
                         block=r['run_spec']['recipe']['block'],
                         eps=r['run_spec']['eps'], pre_D=r['pre']['D'] if bank in (None, 'held') else None, jump_D=j0,
                         jump_C=la['C'][0] - lo['C'][0], dD={t: dD[s0 + t] for t in (1, 10, 50) + TAUS_GRID
                                                              if s0 + t in dD},
-                        growth=growth, t_arm=ta, t_ord=to, t_arm_interp=tai, t_ord_interp=toi,
+                        growth=growth, translation_shift=trans, t_arm=ta, t_ord=to, t_arm_interp=tai, t_ord_interp=toi,
                         exact=bool(ea and eo) if not cens else None, censored=cens,
                         shift=None if cens else to - ta, shift_interp=None if cens else toi - tai,
                         grid_shift=None if ga is None or go is None else go - ga,
@@ -320,7 +324,7 @@ def seeds():
 
 
 # ---------------------------------------------------------------------------------------------- stage 3
-EXPLANATIONS = {  # PLAN.md section 3: which arm and bank answer which explanation
+EXPLANATIONS = {  # PLAN.md section 3: which arm and bank answer which explanation (verdicts: mech(), amendment 3)
     'optimizer': [('nominated', 'held')],
     'source position and fillers': [('nominated', 'pos1_held'), ('nominated', 'fresh')],
     'added supervision (new condition)': [('sustained', 'held')],
@@ -362,32 +366,85 @@ def mech():
         dmin[('adam', kind)] = DELTA_MIN
         if a and g:
             dmin[('sgd', kind)] = DELTA_MIN * float(np.median(g)) / float(np.median(a))
+    for p in list(allp):
+        allp.append(dict(p, group='all seeds'))  # the primary cell pools all 8 model seeds (PLAN.md amendment 3)
     table, rows = [], []
     keys = sorted({(p['optimizer'], p['kind'], p['group'], p['arm'], p['bank']) for p in allp})
+    cell = {}
     for opt, kind, grp, arm, bank in keys:
         ps = [p for p in allp if (p['optimizer'], p['kind'], p['group'], p['arm'], p['bank']) == (opt, kind, grp, arm, bank)]
         sl = seed_level(ps, arm, 'shift_interp')
         d = dmin.get((opt, kind), DELTA_MIN)
         means = [v['mean'] for v in sl['per_seed'].values() if v['mean'] is not None]
         dec = decide(means, d) if means else None
+        tr = [p['translation_shift'] for p in ps if p['translation_shift'] is not None]
         rec = dict(optimizer=opt, checkpoint=kind, group=grp, arm=arm, bank=bank, delta_min=d, n_pairs=len(ps),
                    n_censored=sum(p['censored'] for p in ps), decision=dec, per_seed=sl['per_seed'],
-                   jump_D=tint([p['jump_D'] for p in ps]),
+                   jump_D=tint([p['jump_D'] for p in ps]), translation_shift=tint(tr) if tr else None,
                    growth={t: tint([p['growth'][t] for p in ps if t in p['growth']]) for t in (50, 200, 500, 1000)})
         table.append(rec)
+        cell[(opt, kind, grp, arm, bank)] = rec
         if dec and bank in ('held', 'pos1_held') and arm in ('nominated', 'sham', 'control', 'dose4', 'sustained', 'gain'):
             rows.append(dict(label=f'{opt} {kind} {grp} {arm}' + ('' if bank == 'held' else f' [{bank}]'),
                              optimizer=opt, checkpoint=kind, group=grp, seed_means=dec['seed_means'],
                              mean=dec['mean'], lo=dec['lo'], hi=dec['hi']))
+    # arm minus sham, paired on (seed, checkpoint, stream), per seed mean, decision (held-out bank)
+    minus_sham = {}
+    for opt, kind, grp, arm, bank in keys:
+        if bank != 'held' or arm in ('sham',):
+            continue
+        sh = {(p['seed'], p['step0'], p['stream']): p for p in allp if (p['optimizer'], p['kind'], p['group'], p['arm'],
+                                                                       p['bank']) == (opt, kind, grp, 'sham', 'held')}
+        by = {}
+        for p in allp:
+            if (p['optimizer'], p['kind'], p['group'], p['arm'], p['bank']) != (opt, kind, grp, arm, 'held'):
+                continue
+            q = sh.get((p['seed'], p['step0'], p['stream']))
+            if q and p['shift_interp'] is not None and q['shift_interp'] is not None:
+                by.setdefault(p['seed'], []).append(p['shift_interp'] - q['shift_interp'])
+        if by:
+            minus_sham[(opt, kind, grp, arm)] = decide([float(np.mean(v)) for v in by.values()],
+                                                       dmin.get((opt, kind), DELTA_MIN))
+
+    def verdict(opt, kind, arm):
+        """PLAN.md amendment 3, on the primary cell (all seeds, held-out bank)."""
+        c = cell.get((opt, kind, 'all seeds', arm, 'held'))
+        if c is None or c['decision'] is None:
+            return dict(verdict='not run')
+        v = c['decision']['verdict']
+        sham = cell.get((opt, kind, 'all seeds', 'sham', 'held'))
+        ctrl = cell.get((opt, kind, 'all seeds', 'control', 'held'))
+        null = lambda x: x is not None and x['decision'] is not None and x['decision']['verdict'] == \
+            'no meaningful timing change'
+        ms = minus_sham.get((opt, kind, 'all seeds', arm))
+        if (v == 'meaningful acceleration' and null(sham) and null(ctrl)) or \
+                (ms is not None and ms['verdict'] == 'meaningful acceleration'):
+            out = 'supported'
+        elif v == 'no meaningful timing change':
+            out = 'against'
+        else:
+            out = 'inconclusive'
+        return dict(verdict=out, arm_decision=v, sham=sham and sham['decision']['verdict'],
+                    control=ctrl and ctrl['decision']['verdict'], arm_minus_sham=ms and ms['verdict'],
+                    mean=c['decision']['mean'], lo=c['decision']['lo'], hi=c['decision']['hi'],
+                    translation_shift=c['translation_shift'])
+
     expl = {}
-    for name, items in EXPLANATIONS.items():
-        expl[name] = [dict(arm=t['arm'], bank=t['bank'], optimizer=t['optimizer'], checkpoint=t['checkpoint'],
-                           group=t['group'], verdict=t['decision']['verdict'] if t['decision'] else None,
-                           mean=t['decision']['mean'] if t['decision'] else None, jump=t['jump_D']['mean'])
-                      for t in table if (t['arm'], t['bank']) in items]
+    for kind in ('plateau', 'rise'):
+        expl[f'optimizer ({kind})'] = dict(sgd=verdict('sgd', kind, 'nominated'), adam=verdict('adam', kind, 'nominated'))
+        expl[f'dose, new condition ({kind})'] = verdict('adam', kind, 'dose4')
+        expl[f'added supervision, new condition ({kind})'] = verdict('adam', kind, 'sustained')
+        held = cell.get(('adam', kind, 'all seeds', 'nominated', 'held'))
+        pos = {b: cell.get(('adam', kind, 'all seeds', 'nominated', b)) for b in ('fresh', 'pos1_held')}
+        hv = held['decision']['verdict'] if held and held['decision'] else None
+        pv = {b: (c['decision']['verdict'] if c and c['decision'] else None) for b, c in pos.items()}
+        sup = hv == 'no meaningful timing change' and 'meaningful acceleration' in pv.values()
+        expl[f'source position and fillers, robustness ({kind})'] = dict(
+            verdict='supported' if sup else 'against', held=hv, **pv)
     return dict(delta_min={f'{k[0]} {k[1]}': v for k, v in dmin.items()},
                 ordinary_delay={f'{k[0]} {k[1]}': tint(v) for k, v in delays.items()},
-                table=table, explanations=expl, figure_rows=rows, pairs=allp)
+                table=table, explanations=expl, minus_sham={' '.join(k): v for k, v in minus_sham.items()},
+                figure_rows=rows, pairs=[p for p in allp if p['group'] != 'all seeds'])
 
 
 # ---------------------------------------------------------------------------------------------- SGD LR pilot

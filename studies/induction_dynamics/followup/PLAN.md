@@ -60,6 +60,46 @@ Stage 3 compares Adam continuation with plain SGD, so SGD needs a learning rate 
 - the stage-3 SGD LR is the largest LR that is stable and learns in all three seeds; if none learns in all three, the largest LR stable in all three, and stage-3 SGD crossings may then be censored (reported as such); if none is stable, SGD is dropped from stage 3 and the write-up says so.
 Stage 3's SGD runs use the same horizon, step0 + 4,000. Stage 3's full preregistration is appended as section 3 before any stage-3 run.
 
+## 3. Stage 3: the mechanistic follow-up (committed before any stage-3 run exists)
+
+**Question.** The first round's Adam continuations showed no lasting effect of the nominated copy pulse. Which of four explanations, varied one at a time from that baseline, changes the outcome: the optimizer (plain SGD instead of Adam), the source position and fillers the effect is read on, added copy supervision, or the pulse dose? A credible null on all four completes the stage.
+
+**Checkpoints, one plateau and one rising per seed, fixed before any stage-3 run.** Seeds 0-2: the historical plateau (400, 500, 500) and the first checkpoint with D ≥ 0.25 D* (800, 800, 900). Seeds 3-7: the online plateau (400, 400, 500, 500, 500) and the first checkpoint with D ≥ 0.25 D* (800 for all five). These are the published and committed nominations' checkpoints; no new nomination is made.
+
+**Arms** (`run.arm_recipes`; every pulse has the norm ε = 0.25/‖∇_nominee C_disc‖ of the registered nominee unless stated):
+- *ordinary*: no pulse;
+- *sham*: ε along a seeded random direction in the nominee's block, projected exactly off span{∇_b C_disc, ∇_b D_disc} with a QR basis (no first-order change in C or D: about 1e-16 on a check), and for the blank leaf A_15 restricted to its one active row (the blank token's), so that its whole norm reaches the network. This differs from the stage-2a pilot's sham, which projected the two gradients off one after the other and was not row-restricted;
+- *nominated*: ε along ∇_b C_disc of the registered nominee (largest P_b among the 11 candidates), as in the first round;
+- *control*: ε along ∇_b C_disc of the registered equal-norm control;
+- *gain* (only where the nominee is the blank leaf A_15): ε along A_15's active row (the blank token's embedding) scaled along itself, a pure gain change of the query side's level-1 input. At seed 2's update 900 its first-order ΔC is 0.227 against the nominee's 0.25, so it is nearly parallel to the nominated pulse and can separate "gain" from "the specific direction" only weakly;
+- *all_blocks* (only where the frozen all-block nominee differs from the nominee and control): ε along its ∇_b C_disc;
+- *dose4* (new condition, Adam only): 4ε along the nominee's ∇_b C_disc;
+- *sustained* (new condition, added copy supervision, Adam only): 4ε in total, added as ε/50 per update over the first 200 updates after the branch along the current unit ∇_b C_disc of the nominee's block, re-evaluated every 10 updates.
+
+**Optimizers.** *Adam*: the saved Adam state and LR schedule carried over, to update 3,000 (protocol `mech_adam`). *SGD*: plain SGD, no momentum, constant LR = **0.1** chosen by section 3a's rule on the pilot (`results/stage3_sgd_lr.json`: 0.1 is the largest LR stable and learning in all three seeds; ordinary SGD from the plateau reached D* after 2,850, 2,050 and 2,150 updates; 0.3 was unstable for seed 0), a fresh optimizer from the same weights, to step0 + 4,000 (protocol `mech_sgd`). Both use continuation streams 1 and 2, so the minibatches and the objective (cross-entropy on the same online data) are identical across optimizers, and each optimizer has its own ordinary arm. Pulsed arms are compared only with the ordinary arm of the same optimizer, checkpoint and stream.
+
+**One factor at a time.** SGD runs carry ordinary, sham, nominated, control, gain and all_blocks, read on the held-out bank. Source position, dose and supervision vary under Adam only. The SGD runs, which test the first round's hypothesis, run first.
+
+**Banks.** The held-out bank at m* = 3 (primary; D* = 1.2576); under Adam also the fresh-filler bank (same cells, new fillers, seed 60,003) and the held-out position bank (designated source m* = 1 on leaves 2-3, 11 leaves before the query, seed 60,012), each with its own D* = D_Bayes/2 = 1.2576 (the Bayes margin doesn't depend on position). The pulses are selected on the m* = 3 discovery bank only. A separate position-1 selection bank (seed 60,011) is used descriptively, to report which block the registered and all-block rules would nominate for position 1 at the same checkpoints (`seqrun nominate_pos1`).
+
+**Logging.** Held-out C, D every 50 updates and every 10 in [step0, step0 + 50], with the first crossing refined to every update from buffered states (`refine`, 50 states); the extra banks every 100 updates; diagnostics every 200.
+
+**Endpoints and decisions** (`analyze.mech`). For each optimizer, checkpoint type (plateau, rise), arm and bank: paired crossing shifts (interpolated; censored pairs left out and counted), the jump ΔD(0), growth ΔD(τ)/ΔD(0) at τ = 50, 200, 500, 1,000, per-seed means and section 2's decision rule. δ_min is 10 updates under Adam; under SGD it is 10 × (median ordinary SGD time from branch to D*)/(median ordinary Adam time) at the same checkpoint type, computed from ordinary runs only. **The primary cell for each checkpoint type pools all 8 model seeds** (n = 8 seed means); seeds 0-2 and 3-7 are reported separately as secondary cells. Each pair also gets the shift a pure translation along the ordinary curve would give, ΔD(0) divided by the ordinary arm's dD/dt over the first 10 updates; a shift that doesn't exceed it is a preserved head start, not evidence of faster growth, and ΔD(τ)/ΔD(0) > 1 is read together with it.
+
+**Verdict on each explanation** (primary cell, held-out bank; arm = nominated for the optimizer, dose4 for dose, sustained for supervision):
+- *supported* if the arm's decision is "meaningful acceleration" and the sham's and the control's are both "no meaningful timing change", or if the decision rule applied to the per-seed mean of (arm shift − sham shift) on the same pairs gives "meaningful acceleration";
+- *against* if the arm's decision is "no meaningful timing change";
+- *inconclusive* otherwise.
+For the optimizer the verdict is read on the SGD cell, with the Adam cell beside it (the hypothesis needs both: null under Adam, supported under SGD).
+
+**What each explanation predicts.**
+- *Optimizer.* If Adam's per-coordinate normalization removes the speed-up a larger shared gain would give (the first round's hypothesis), the nominated pulse should show "no meaningful timing change" under Adam and "meaningful acceleration" under SGD, with ΔD(τ)/ΔD(0) growing above 1 under SGD. Acceleration under SGD with sham and control near zero supports it; a null under SGD as well counts against it for this model.
+- *Source position and fillers (a robustness check).* On ordinary checkpoints the fresh-filler and position-1 banks track the held-out bank's D closely (within about 0.1 nats at the crossing, all with the same D*), so this part mainly asks whether the held-out result depends on the particular bank. It counts as *supported* (a timing effect hidden by the choice of bank) only if the nominated arm is "meaningful acceleration" on the fresh-filler or position-1 bank while the held-out bank shows "no meaningful timing change", and *against* otherwise.
+- *Added supervision.* If a single pulse is too brief, sustained copy updates of the same total norm as dose4 should produce acceleration where the single pulse doesn't.
+- *Dose.* If ε is simply too small, dose4 should produce acceleration with a jump about 4 times the nominated arm's.
+
+**Reporting.** Counts and decisions at the model-seed level, separately for seeds 0-2 and 3-7, with every pair shown. The first round's Adam/cross-entropy null stays in the record whatever these conditions show. dose4 and sustained are labelled as new conditions.
+
 ## Compute and spend
 
 One CPU worker at a time from an approved definition (`orch experiment new ... --cpu 32`), runs as parallel processes with a few threads each, sized from a timing step. The allotment for this session is $8 of the round's $30. Phases on one worker, with publishing and commits on the coordinator between them: regenerate seeds 3-7 and nominate (commit nominations) → pilot streams (commit the power check) → step 3 for seeds 3-7, the 2a reruns and seeds 3-7's 2a runs → the SGD learning-rate pilot (section 3a). Stage 3's preregistration is appended as section 3 before any stage-3 run.

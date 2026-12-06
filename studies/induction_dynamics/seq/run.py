@@ -207,6 +207,8 @@ def arm_recipes(nom_rec, arms):
                 skipped[arm] = f'all-block nominee {na} already has an arm'
         elif arm == 'sham':
             out[arm] = dict(block=nb, kind='sham', scale=1)
+        elif arm == 'sham_qr':  # stage 3: QR-orthogonal, and on A_15 restricted to the blank row
+            out['sham'] = dict(block=nb, kind='sham', scale=1, qr=True, row=Pr.V if nb == 'A_15' else None)
         elif arm == 'gain':
             if nb == 'A_15':
                 out[arm] = dict(block=nb, kind='gain', scale=1)
@@ -237,10 +239,22 @@ def direction(recipe, m64, gC, gD, pid, seed, step0):
         return unit_grad(gC, pid, m64, recipe['block'])
     if recipe['kind'] == 'sham':
         g = torch.Generator().manual_seed(1_000_003 * seed + step0)
-        v = torch.randn(Pu.block_view(gC, pid, m64, b).shape, generator=g, dtype=torch.float64)
-        for w in (Pu.block_view(gC, pid, m64, b), Pu.block_view(gD, pid, m64, b)):  # Gram-Schmidt against both
-            w = w / w.norm()
-            v = v - (v * w).sum() * w
+        shape = Pu.block_view(gC, pid, m64, b).shape
+        v = torch.randn(shape, generator=g, dtype=torch.float64)
+        if recipe.get('row') is not None:  # the blank leaf: only its active row is ever used by an input
+            mask = torch.zeros(shape, dtype=torch.float64)
+            mask[recipe['row']] = 1.0
+            v = v * mask
+        if recipe.get('qr'):  # stage 3: exactly orthogonal to span{grad_b C, grad_b D}
+            G = torch.stack([Pu.block_view(gC, pid, m64, b).reshape(-1), Pu.block_view(gD, pid, m64, b).reshape(-1)], 1)
+            Q, _ = torch.linalg.qr(G)
+            v = (v.reshape(-1) - Q @ (Q.T @ v.reshape(-1))).reshape(shape)
+            if recipe.get('row') is not None:
+                v = v * mask  # remove round-off the projection leaves in rows no input uses
+        else:  # stage 2a pilot: sequential Gram-Schmidt against each gradient (not mutually orthogonal)
+            for w in (Pu.block_view(gC, pid, m64, b), Pu.block_view(gD, pid, m64, b)):
+                w = w / w.norm()
+                v = v - (v * w).sum() * w
         return v / v.norm()
     if recipe['kind'] == 'gain':
         p, idx = Pu.tensor(m64, b)
