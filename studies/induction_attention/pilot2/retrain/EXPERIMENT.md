@@ -1,7 +1,7 @@
 ---
 name: p2-retrain
 title: Pilot 2 steps 1-3: exchangeable sampler retrain with routing, patching and growth decomposition
-status: draft
+status: approved
 cpu: 32
 count: 1
 hours: 2
@@ -9,6 +9,7 @@ budget_usd: 2.5
 disk_gb: 40
 data:
 secrets:
+approved_utc: 2026-12-06T22:55:04Z
 ---
 
 # Pilot 2 steps 1-3: exchangeable sampler retrain with routing, patching and growth decomposition
