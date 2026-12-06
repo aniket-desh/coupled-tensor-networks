@@ -1,0 +1,143 @@
+{
+ "task": "single source, 8 uniform prompts; resume from a cloned checkpoint",
+ "conventions": {
+  "teacher_s": [
+   0.5,
+   0.5
+  ],
+  "value_basis": "x_v=(v,1), x_k=(1,k), x_q=(1,q); value in coordinate 0, g=(1,0)",
+  "solver": {
+   "method": "DOP853",
+   "rtol": 1e-12,
+   "atol": 1e-14,
+   "max_step": 0.5,
+   "crossings": "exact event of dense output"
+  },
+  "time": "gradient-flow time; GD t = eta * steps",
+  "crossing": "copy half-time: first upward crossing C = 0.25; induction half-time: first upward crossing I = 1 (D = 0.25)",
+  "gd_crossing": "first_sampled: t = eta*n at the first step with value >= threshold; interp: linear between steps"
+ },
+ "horizon": 40.0,
+ "clones": [
+  {
+   "d": 0.0001,
+   "gamma": 0.5,
+   "init_factors": [
+    0.3968767179126663,
+    1.1224246372722624,
+    0.015873481447721355,
+    1.1224246372722624,
+    0.015873481447721355
+   ],
+   "exact_initial_slope": 0.39711471696825923,
+   "slope_limit_d0": 0.3968502629920499,
+   "ode_time_to_I1": 19.028132880435923,
+   "behavioral_baseline_time_to_I1": 10.222089695309835
+  },
+  {
+   "d": 0.0001,
+   "gamma": 1.0,
+   "init_factors": [
+    0.7937534358253326,
+    0.7936740723860677,
+    0.011224246372722626,
+    0.7936740723860677,
+    0.011224246372722626
+   ],
+   "exact_initial_slope": 0.7936740287379616,
+   "slope_limit_d0": 0.7937005259840998,
+   "ode_time_to_I1": 10.222089749347294,
+   "behavioral_baseline_time_to_I1": 10.222089695309835
+  },
+  {
+   "d": 0.0001,
+   "gamma": 2.0,
+   "init_factors": [
+    1.5875068716506653,
+    0.5612123186361312,
+    0.007936740723860677,
+    0.5612123186361312,
+    0.007936740723860677
+   ],
+   "exact_initial_slope": 1.5872092061762837,
+   "slope_limit_d0": 1.5874010519681996,
+   "ode_time_to_I1": 5.315469475594629,
+   "behavioral_baseline_time_to_I1": 10.222089695309835
+  },
+  {
+   "d": 1e-06,
+   "gamma": 0.5,
+   "init_factors": [
+    0.39685052755871547,
+    1.1224616741557933,
+    0.0015874005228351327,
+    1.1224616741557933,
+    0.0015874005228351327
+   ],
+   "exact_initial_slope": 0.39685290864918166,
+   "slope_limit_d0": 0.3968502629920499,
+   "ode_time_to_I1": 30.630231738724333,
+   "behavioral_baseline_time_to_I1": 16.024296062129473
+  },
+  {
+   "d": 1e-06,
+   "gamma": 1.0,
+   "init_factors": [
+    0.7937010551174309,
+    0.7937002614175664,
+    0.0011224616741557934,
+    0.7937002614175664,
+    0.0011224616741557934
+   ],
+   "exact_initial_slope": 0.793700261413201,
+   "slope_limit_d0": 0.7937005259840998,
+   "ode_time_to_I1": 16.024296087752656,
+   "behavioral_baseline_time_to_I1": 16.024296062129473
+  },
+  {
+   "d": 1e-06,
+   "gamma": 2.0,
+   "init_factors": [
+    1.5874021102348619,
+    0.5612308370778967,
+    0.0007937002614175664,
+    0.5612308370778967,
+    0.0007937002614175664
+   ],
+   "exact_initial_slope": 1.5873991338551117,
+   "slope_limit_d0": 1.5874010519681996,
+   "ode_time_to_I1": 8.216934470995424,
+   "behavioral_baseline_time_to_I1": 16.024296062129473
+  }
+ ],
+ "brief_table": {
+  "1e-4": [
+   [
+    0.397115,
+    19.02813
+   ],
+   [
+    0.793674,
+    10.22209
+   ],
+   [
+    1.587209,
+    5.31547
+   ]
+  ],
+  "1e-6": [
+   [
+    0.396853,
+    30.63023
+   ],
+   [
+    0.7937,
+    16.0243
+   ],
+   [
+    1.587399,
+    8.21693
+   ]
+  ]
+ }
+}

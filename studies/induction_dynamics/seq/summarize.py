@@ -1,9 +1,11 @@
 """Step-3 and step-4 summaries for Experiment 6 (PLAN.md sections 4 and 8.3), from saved results only.
 
-    python -m studies.induction_dynamics.seq.summarize      -> results/summary.json
+    python -m studies.induction_dynamics.seq.summarize      -> ../followup/results/stage0/summary.json
+(The first round wrote results/summary.json, which stays as published.)
 
 Step 3, per (seed, branch checkpoint):
-  stable alpha   an alpha is stable when, over the 11 candidates, the common-step central difference J_b(alpha)
+  stable alpha   (no stable alpha -> the measurement is invalid and excluded from success counts; see step3)
+                 an alpha is stable when, over the 11 candidates, the common-step central difference J_b(alpha)
                  agrees with the out-of-sample product <grad_b D_held, grad_b C_disc> to relative error < REL_TOL,
                  measured against max(|product|, FLOOR x max_b |product|) so near-zero products don't dominate.
   sign agreement sign(J_b) at the smallest stable alpha against sign(P_b, discovery) over all 31 blocks.
@@ -22,6 +24,7 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from studies.induction_dynamics.seq import pulse as Pu
+from studies.induction_dynamics.seq import train as Tr
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / 'results'
@@ -31,31 +34,61 @@ CAND = [Pu.name(b) for b in Pu.CANDIDATES]
 ALL = [Pu.name(b) for b in Pu.all_blocks()]
 
 
+def stability(rec, alphas, cand=CAND):
+    """(rel_err per alpha, stable alphas, reason) for one checkpoint's step-3 record. The error of each alpha is the
+    largest over candidates of |J_b(alpha) - product_b| / max(|product_b|, FLOOR x max_b |product_b|). If every
+    candidate's held-out product is zero there is no scale to measure against: no alpha is stable."""
+    ph = {b: rec[b]['product_held_disc'] for b in cand}
+    scale = FLOOR * max(abs(v) for v in ph.values())
+    if scale == 0:
+        return {a: None for a in alphas}, [], 'zero held-out product for every candidate'
+    err = {a: max(abs(rec[b]['common'][a] - ph[b]) / max(abs(ph[b]), scale) for b in cand) for a in alphas}
+    stable = [a for a in alphas if err[a] < REL_TOL]
+    return err, stable, 'ok' if stable else f'no alpha with relative error < {REL_TOL}'
+
+
 def step3(nom, pul):
+    """Per checkpoint. A measurement without a stable alpha is marked invalid (valid = False): its success fields
+    are None and it is left out of success counts, which report the number of invalid measurements beside them.
+    (Correction, follow-up audit 2026-12-06: the first version fell back to the smallest alpha and scored it.)"""
     out = {}
     for s, rec in pul['per_ckpt'].items():
         prod = nom['per_ckpt'][s]['products']
         nm = nom['per_ckpt'][s]['nomination']
         alphas = sorted(rec[CAND[0]]['common'], key=float)
         ph = {b: rec[b]['product_held_disc'] for b in ALL}
-        scale = FLOOR * max(abs(ph[b]) for b in CAND)
-        err = {a: max(abs(rec[b]['common'][a] - ph[b]) / max(abs(ph[b]), scale) for b in CAND) for a in alphas}
-        stable = [a for a in alphas if err[a] < REL_TOL]
-        a0 = stable[0] if stable else alphas[0]  # smallest stable alpha (alphas sorted ascending)
+        err, stable, why = stability(rec, alphas)
+        nb, cb = nm['nominated'], nm['control']
+        base = dict(alphas=alphas, rel_err=err, stable=stable, valid=bool(stable), invalid_reason=None if stable
+                    else why, nominated=nb, control=cb, product_held_disc=ph,
+                    P_disc={b: prod[b]['P'] for b in ALL})
+        if not stable:
+            out[s] = dict(base, alpha_used=None, sign_agree=None, n_blocks=len(ALL), spearman_cand=None,
+                          spearman_all=None, nominee_top_equal_norm=None, top_equal_norm=None, control_smaller=None)
+            continue
+        a0 = stable[0]  # smallest stable alpha (alphas sorted ascending)
         J = {b: rec[b]['common'][a0] for b in ALL}
         EN = {b: rec[b]['equal_norm'][a0] for b in ALL}
         agree = [np.sign(J[b]) == np.sign(prod[b]['P']) for b in ALL]
         rc = spearmanr([prod[b]['P'] for b in CAND], [J[b] for b in CAND])[0]
         ra = spearmanr([prod[b]['P'] for b in ALL], [J[b] for b in ALL])[0]
-        nb, cb = nm['nominated'], nm['control']
-        out[s] = dict(alphas=alphas, rel_err=err, stable=stable, alpha_used=a0,
-                      sign_agree=int(sum(agree)), n_blocks=len(ALL), spearman_cand=rc, spearman_all=ra,
-                      nominated=nb, control=cb,
+        out[s] = dict(base, alpha_used=a0, sign_agree=int(sum(agree)), n_blocks=len(ALL), spearman_cand=rc,
+                      spearman_all=ra,
                       nominee_top_equal_norm=(nb is not None and max(CAND, key=lambda b: EN[b]) == nb),
                       top_equal_norm=max(CAND, key=lambda b: EN[b]),
+                      top_equal_norm_all=max(ALL, key=lambda b: EN[b]),
                       control_smaller=(nb is not None and abs(EN[cb]) < abs(EN[nb])),
-                      J=J, equal_norm=EN, product_held_disc=ph, P_disc={b: prod[b]['P'] for b in ALL})
+                      J=J, equal_norm=EN)
     return out
+
+
+def counts(s3):
+    """Success counts over valid measurements, with the number of invalid ones (and the denominators) beside them."""
+    v = [r for r in s3 if r['valid']]
+    return dict(n=len(s3), n_valid=len(v), n_invalid=len(s3) - len(v),
+                nominee_top_equal_norm=sum(bool(r['nominee_top_equal_norm']) for r in v),
+                control_smaller=sum(bool(r['control_smaller']) for r in v),
+                sign_agree=sum(r['sign_agree'] for r in v), sign_n=sum(r['n_blocks'] for r in v))
 
 
 def crossing(steps, D, ds):
@@ -66,6 +99,25 @@ def crossing(steps, D, ds):
             s0, d0 = steps[i - 1], D[i - 1]
             return s, s0 + (ds - d0) / (d - d0) * (s - s0)
     return None, None
+
+
+def fallback_threshold(seed, regen_logs):
+    """PLAN.md section 3's declared fallback when the ordinary arm never crosses D* by the horizon: crossings at D* are
+    all reported as censored, and half of D at update 6,000 of a different seed's regenerated run (seed 1 for seed 0,
+    seed 0 otherwise) is used as a secondary, descriptive threshold. regen_logs: {seed: regen log}."""
+    other = 1 if seed == 0 else 0
+    lg = regen_logs[other]
+    return dict(threshold=dict(zip(lg['step'], lg['D']))[6000] / 2, from_seed=other, descriptive_only=True)
+
+
+def crossing_outcome(steps, D, ds, fallback=None):
+    """First upward crossing of ds with explicit censoring; if censored and a fallback threshold is given, the
+    descriptive crossing of that threshold beside it."""
+    t, ti = crossing(steps, D, ds)
+    out = dict(t=t, t_interp=ti, censored=t is None, horizon=steps[-1])
+    if t is None and fallback is not None:
+        out['fallback'] = dict(fallback, **dict(zip(('t', 't_interp'), crossing(steps, D, fallback['threshold']))))
+    return out
 
 
 def step4(br):
@@ -123,7 +175,8 @@ def main():
         if not f['regen'].exists():
             continue
         rg = json.load(open(f['regen']))
-        rec = dict(gate=rg.get('gate'), compare=rg['compare'])
+        cmp = Tr.compare(rg['log'], seed)  # recomputed with the seed's own Bayes reference (audit item 1)
+        rec = dict(gate=Tr.gate(cmp), compare=cmp, gate_published=rg.get('gate'), compare_published=rg['compare'])
         if f['nomination'].exists():
             nom = json.load(open(f['nomination']))
             rec.update(d_star=nom['d_star'], branch_points=nom['branch_points'],
@@ -133,13 +186,16 @@ def main():
                                     for s in nom['branch_points']})
             if f['pulse'].exists():
                 rec['step3'] = step3(nom, json.load(open(f['pulse'])))
+                rec['step3_counts'] = counts(list(rec['step3'].values()))
         if f['branch'].exists():
             s4 = step4(json.load(open(f['branch'])))
             rec['step4'], rec['step4_table'] = s4, table(s4)
         out[seed] = rec
-    with open(RES / 'summary.json', 'w') as fh:
+    dest = HERE.parent / 'followup' / 'results' / 'stage0' / 'summary.json'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with open(dest, 'w') as fh:
         json.dump(out, fh, indent=1, default=float)
-    print(f'wrote {RES / "summary.json"} for seeds {list(out)}')
+    print(f'wrote {dest} for seeds {list(out)}')
 
 
 if __name__ == '__main__':

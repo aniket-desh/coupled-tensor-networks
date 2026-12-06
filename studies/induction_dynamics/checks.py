@@ -1,11 +1,18 @@
 """Experiment 1 and the correctness checks the later experiments rely on.
-Usage: python -m studies.induction_dynamics.checks   (writes results/checks.json; exits 1 if any check fails)
+Usage: python -m studies.induction_dynamics.checks [--out DIR]
+(writes DIR/checks.json, default followup/results/toy/; the first round's results/checks.json stays as published;
+exits 1 if any check fails)
+
+Only asserted comparisons (check()) are counted in n_checks. Values recorded for information are in `diagnostics`.
+(Correction, follow-up audit 2026-12-06: the first version counted the diagnostics e1_asym_C and e1_asym_D, so its
+"59 checks" were 57 asserted comparisons.)
 
 Each check targets an error that would corrupt a forecast-versus-training comparison: a wrong contraction or
 flattening (raw prompts vs the repo's einsum network), a wrong gradient (finite differences), a wrong readout
 (teacher, zero predictor, both swap orientations and query signs, the alternative value basis), a factor flow that
 is not the parameter flow (dense repo flow vs factor ODE, per arm), and the identities Experiments 3-5 use.
 """
+import argparse
 import sys
 from pathlib import Path
 
@@ -18,9 +25,12 @@ from studies.shared_feature.model import CONTROL, SHARED, TARGET
 from . import model as m
 
 HERE = Path(__file__).parent
+_ap = argparse.ArgumentParser()
+_ap.add_argument('--out', default=str(HERE / 'followup' / 'results' / 'toy'))
+OUT = Path(_ap.parse_args().out)
 s = m.S_TEACHER
 T = TARGET(s)
-out, fails = {}, []
+out, diagnostics, fails = {}, {}, []
 
 
 def check(name, value, tol):
@@ -99,7 +109,31 @@ check('e1_asym_C_readout_error', ra['C'] - cC, 1e-14)
 check('e1_asym_D_readout_error', ra['D'] - cD, 1e-14)
 check('e1_asym_Dplus_is_2(C+D)', ra['Dp'] - 2 * (cC + cD), 1e-14)
 check('e1_asym_Dminus_is_2(C-D)', ra['Dm'] - 2 * (cC - cD), 1e-14)
-out['e1_asym_C'], out['e1_asym_D'] = ra['C'], ra['D']
+diagnostics['e1_asym_C'], diagnostics['e1_asym_D'] = ra['C'], ra['D']
+
+# Key-blind copier f = v (follow-up audit item 4): u = g, R = B = diag(1, 0), so x_q^T R B x_k = 1 and f = v for
+# every prompt. It copies with full strength and no key dependence: C = 1, D = 0, Delta_+ = Delta_- = 2, I = 0.
+blind = m.to_torch(m.aligned_theta(1.0, [1.0, 0.0], [1.0, 0.0]))
+with torch.no_grad():
+    check('e1_keyblind_output_minus_v', np.abs(m.cell(blind, m.PROMPTS).numpy() - m.PROMPTS[:, 1]).max(), 0)
+rb = m.readout(blind)
+check('e1_keyblind_C_minus_1', rb['C'] - 1, 1e-15)
+check('e1_keyblind_D', rb['D'], 1e-15)
+check('e1_keyblind_Dplus_minus_2', rb['Dp'] - 2, 1e-15)
+check('e1_keyblind_Dminus_minus_2', rb['Dm'] - 2, 1e-15)
+check('e1_keyblind_I', rb['I'], 1e-15)
+# Its two-source analogue F = v1 + v2: margin 2 on agreeing tuples, 0 on conflicting ones (so conflicting-value
+# accuracy 0), and the p = 0.5 probe gives C = 1, D = 0.
+with torch.no_grad():
+    F = m.two_source(blind, m.PROMPTS2).numpy()
+check('e1_keyblind2_output_minus_v1_plus_v2', np.abs(F - m.PROMPTS2[:, 2] - m.PROMPTS2[:, 3]).max(), 0)
+mb = m.margins2(blind)
+check('e1_keyblind2_agree_margin_minus_2', mb['agree_margin'] - 2, 1e-15)
+check('e1_keyblind2_conflict_margin', mb['conflict_margin'], 1e-15)
+check('e1_keyblind2_conflict_acc', mb['conflict_acc'], 0)
+c2b = [x.item() for x in m.projections2(blind)]
+check('e1_keyblind2_C_minus_1', c2b[0] - 1, 1e-15)
+check('e1_keyblind2_D', c2b[1], 1e-15)
 # Alternative value basis x_v = (1, v): swapping u's value coordinate (and the teacher's) gives identical outputs.
 with torch.no_grad():
     u, R, B = P
@@ -197,11 +231,14 @@ for p in (0.2, 0.5, 0.8):
     ydot = m.factor_rhs(y_, w=(4 * p, 4 * (1 - p)))
     check(f'two_source_grad_vs_weighted_factor_p{p}', np.abs(-g2 - m.theta_of(ydot)).max(), 1e-14)
 
-out['n_checks'], out['n_failed'] = len(out), len(fails)
+n_checks = len(out)
 for k, v in out.items():
     print(f'{k:52s} {v:.3g}')
-io.save_json(HERE / 'results' / 'checks.json', dict(checks=out, failed=fails, truth_table=truth, per_q_swap=per_q,
-                                                    teacher_readout=rt, zero_readout=r0))
+print(f'{n_checks} asserted comparisons, {len(fails)} failed; diagnostics (not counted): {diagnostics}')
+io.save_json(OUT / 'checks.json', dict(checks=out, n_checks=n_checks, n_failed=len(fails), failed=fails,
+                                       diagnostics=diagnostics, truth_table=truth, per_q_swap=per_q,
+                                       teacher_readout=rt, zero_readout=r0, keyblind_readout=rb,
+                                       keyblind_two_source=dict(mb, C=c2b[0], D=c2b[1])))
 if fails:
     print('FAILED:', *fails, sep='\n  ')
     sys.exit(1)

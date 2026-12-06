@@ -1,4 +1,12 @@
-"""Experiments 2-5 of BRIEF.md. Usage: python -m studies.induction_dynamics.experiments [name ...]
+"""Experiments 2-5 of BRIEF.md.
+
+    python -m studies.induction_dynamics.experiments [--out DIR] [name ...]
+
+With no names it runs the whole toy study end to end, in dependency order (f2 f3 f5 e2 f4 e3 e4 e5), into DIR
+(default followup/results/toy/, with forecasts in DIR/forecasts/ and a source snapshot in DIR/source/). It never
+writes the first round's results/, which stay as published; followup/compare_toy.py compares a run against them.
+(Correction, follow-up audit 2026-12-06: the first version defaulted to f2 f3 f5 and wrote into results/forecasts/,
+so a bare invocation could rewrite committed forecasts.) The full run takes about 10-20 minutes on one core.
 
 Forecasts and training are separate functions writing separate files, and every forecast is committed before the
 run it forecasts:
@@ -24,7 +32,7 @@ from studies.shared_feature.model import solve_reduced, reduced_c
 from . import model as m
 
 HERE = Path(__file__).parent
-RESULTS = HERE / 'results'
+RESULTS = HERE / 'followup' / 'results' / 'toy'  # set from --out in __main__
 FORECASTS = RESULTS / 'forecasts'
 s = m.S_TEACHER
 CONVENTIONS = dict(
@@ -327,11 +335,30 @@ def e5():
                                  final=dict(C=float(C[-1]), D=float(D[-1]), **{k: float(v[-1]) for k, v in mt.items()}))
         stride = int(round(0.05 / eta))
         arrays[f'{name}_C'], arrays[f'{name}_D'] = C[::stride], D[::stride]
+        arrays[f'{name}_t'] = t[::stride]  # each run's own axis: the independent arm stops at 100, the file's t at 150
         for k, v in mt.items():
             arrays[f'{name}_{k}'] = v
         print(name, rec['runs'][name]['copy'], rec['runs'][name]['induction'], flush=True)
     save(RESULTS / 'e5', rec, t=np.arange(0, T5 + 1e-9, 0.05), t_margin=np.arange(0, T5 + 1e-9, 1.0), **arrays)
 
 
+ALL = ['f2', 'f3', 'f5', 'e2', 'f4', 'e3', 'e4', 'e5']
+
 if __name__ == '__main__':
-    io.main(globals(), ['f2', 'f3', 'f5'], HERE)
+    import argparse
+    import os
+    import subprocess
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', default=str(RESULTS))
+    ap.add_argument('names', nargs='*')
+    a = ap.parse_args()
+    assert set(a.names) <= set(ALL), f'unknown names {set(a.names) - set(ALL)}; choose from {ALL}'
+    RESULTS, FORECASTS = Path(a.out).resolve(), Path(a.out).resolve() / 'forecasts'
+    assert RESULTS != (HERE / 'results').resolve(), 'the first round\'s results/ are not rewritten'
+    os.environ.setdefault('OMP_NUM_THREADS', '1')
+    io.snapshot(RESULTS, HERE)
+    commit = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, cwd=HERE).stdout.strip()
+    io.save_json(RESULTS / 'provenance.json', dict(commit=commit, names=a.names or ALL, out=str(RESULTS)))
+    for name in a.names or ALL:
+        globals()[name]()
+        print('done', name, flush=True)

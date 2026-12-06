@@ -42,26 +42,33 @@ CONDITIONS = ('match-B', 'match-E', 'mismatch-B', 'mismatch-E')
 SIGN_V = np.array([-1, 1, -1, 1])  # v: +1 for E
 SIGN_G = np.array([1, 1, -1, -1])  # g: +1 for match
 DISC_SEED, HELD_SEED = 60_001, 60_002
+# Follow-up banks (2026-12-06): fresh fillers at m* = 3, and a held-out designated source position m* = 1 (leaves
+# 2, 3; 11 leaves before the query, meeting it only at the root, like m* = 3) with its own selection bank.
+BANKS = {'disc': (DISC_SEED, 3), 'held': (HELD_SEED, 3), 'fresh': (60_003, 3),
+         'pos1_select': (60_011, 1), 'pos1_held': (60_012, 1)}
 
 
-def families(seed):
+def families(seed, m_star=M_STAR):
     """One bank: dict of int arrays over the 2688 families (K, Kp, B, E, F, c, okeys (n, 5), ovals (n, 5),
     oslots (n, 5) = the other pair positions in increasing order)."""
     rng = np.random.default_rng(seed)
     rows = []
+    competitors = tuple(m for m in range(7) if m != m_star)  # = COMPETITORS for m* = 3, so those banks are unchanged
     for K in range(V):
-        for c in COMPETITORS:
+        for c in competitors:
             offs = rng.permutation(np.repeat(np.arange(1, V), len(PAIRS_BE) // (V - 1)))
             for j, (B, E) in enumerate(PAIRS_BE):
                 Kp = (K + offs[j]) % V
                 F = rng.choice([t for t in range(V) if t not in (B, E)])
                 okeys = rng.permutation([t for t in range(V) if t not in (K, Kp)])[:5]
                 ovals = rng.choice([t for t in range(V) if t not in (B, E)], 5)
-                oslots = [m for m in range(7) if m not in (M_STAR, c)]
+                oslots = [m for m in range(7) if m not in (m_star, c)]
                 rows.append((K, Kp, B, E, F, c, okeys, ovals, oslots))
     cols = list(zip(*rows))
     names = ('K', 'Kp', 'B', 'E', 'F', 'c', 'okeys', 'ovals', 'oslots')
-    return {n: np.array(v, dtype=np.int64) for n, v in zip(names, cols)}
+    fam = {n: np.array(v, dtype=np.int64) for n, v in zip(names, cols)}
+    fam['m_star'] = np.int64(m_star)
+    return fam
 
 
 def render(fam):
@@ -75,18 +82,21 @@ def render(fam):
     base[:, QUERY] = fam['K']
     base[r, 2 * fam['c'] + 1] = fam['F']
     x = np.repeat(base[:, None], 4, axis=1)
+    ms = int(fam.get('m_star', M_STAR))
     for ci, cond in enumerate(CONDITIONS):
         match, val = cond.split('-')
         k_src, k_cmp = (fam['K'], fam['Kp']) if match == 'match' else (fam['Kp'], fam['K'])
-        x[r, ci, 2 * M_STAR] = k_src
+        x[r, ci, 2 * ms] = k_src
         x[r, ci, 2 * fam['c']] = k_cmp
-        x[r, ci, 2 * M_STAR + 1] = fam['B'] if val == 'B' else fam['E']
+        x[r, ci, 2 * ms + 1] = fam['B'] if val == 'B' else fam['E']
     return torch.from_numpy(x)
 
 
 def bank(which):
-    """(fam, x (n, 4, 16)) for 'disc' or 'held'."""
-    fam = families(DISC_SEED if which == 'disc' else HELD_SEED)
+    """(fam, x (n, 4, 16)) for a bank named in BANKS ('disc', 'held', and the follow-up's 'fresh', 'pos1_select',
+    'pos1_held')."""
+    seed, m_star = BANKS[which]
+    fam = families(seed, m_star)
     return fam, render(fam)
 
 

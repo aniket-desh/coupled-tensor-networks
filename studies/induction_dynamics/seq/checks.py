@@ -1,6 +1,7 @@
 """Correctness checks for Experiment 6's probes, readout, block pulses and branch resumption. A failure raises.
 
-    python -m studies.induction_dynamics.seq.checks
+    python -m studies.induction_dynamics.seq.checks      -> ../followup/results/seq_checks.json
+(the first round's results/checks.json stays as published)
 """
 import json
 import math
@@ -157,8 +158,9 @@ def main():
         out['cpu_matches_regen_s0_first_100_bitwise'] = rel == 0.0
         assert rel < 1e-5, ('CPU path differs from regen_s0 beyond float32 rounding', rel)
 
-    (HERE / 'results').mkdir(exist_ok=True)
-    T.dump(HERE / 'results' / 'checks.json', out)
+    dest = HERE.parent / 'followup' / 'results' / 'seq_checks.json'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    T.dump(dest, out)
     print(json.dumps(out, indent=1))
     print('all checks passed')
 

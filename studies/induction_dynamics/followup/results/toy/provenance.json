@@ -1,0 +1,14 @@
+{
+ "commit": "5a3f7ea50c5a973e9970e0ce230f474e3b232898",
+ "names": [
+  "f2",
+  "f3",
+  "f5",
+  "e2",
+  "f4",
+  "e3",
+  "e4",
+  "e5"
+ ],
+ "out": "/workspace/coupled-tensor-networks/studies/induction_dynamics/followup/results/toy"
+}

@@ -32,6 +32,7 @@ from studies.rhm import train as T
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
+FOLLOWUP = HERE.parent / 'followup'
 ORIG = ROOT / 'studies/lang/lang-induction/results'
 OUT = ROOT / 'runs/induction_dynamics/seq'
 R, SCHED_T = 32, 60_000
@@ -74,40 +75,60 @@ def load(path, device=None):
     return model, opt, gen, ck
 
 
-def advance(model, opt, gen, proc, step, stop, peak_lr, on_step=None):
-    """Updates step .. stop-1 (the LR schedule as in studies.rhm.train.train). on_step(s) runs before update s (and
-    once at s = stop), for logging and checkpoints."""
+def advance(model, opt, gen, proc, step, stop, peak_lr, on_step=None, lr_fn=None, post_step=None):
+    """Updates step .. stop-1 (the LR schedule as in studies.rhm.train.train, or lr_fn(s) if given, e.g. a constant
+    for plain SGD). on_step(s) runs before update s (and once at s = stop), for logging and checkpoints;
+    post_step(model, s) runs after update s (the follow-up's sustained-copy condition)."""
     for s in range(step, stop):
         if on_step:
             on_step(s)
         for gr in opt.param_groups:
-            gr['lr'] = T.lr_at(s, peak_lr, SCHED_T)
+            gr['lr'] = lr_fn(s) if lr_fn else T.lr_at(s, peak_lr, SCHED_T)
         x, y = proc.sample_xy(T.BATCH, gen)
         loss = F.cross_entropy(model(x), y)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
+        if post_step:
+            post_step(model, s)
     if on_step:
         on_step(stop)
 
 
 class Logger:
-    """Held-out probe C, D every `every` steps, and the diagnostic loss/acc/KL (the original's 20,000-example set)
-    every `diag_every` steps."""
+    """Held-out probe C, D every `every` steps and at every step inside the inclusive `dense` windows [(lo, hi), ...]
+    (follow-up: per-update resolution near the crossing), C, D on the extra `banks` (probes.BANKS names) every
+    `bank_every` steps (default `every`), and the diagnostic loss/acc/KL (the original's 20,000-example set) every `diag_every` steps."""
 
-    def __init__(self, c, every=LOG_EVERY, diag_every=LOG_EVERY, device='cpu'):
+    def __init__(self, c, every=LOG_EVERY, diag_every=LOG_EVERY, device='cpu', dense=(), banks=(), bank_every=None):
         sets = LT.eval_sets(c['process'], argparse.Namespace(n_diag=L.N_DIAG, n_test=L.N_TEST))
         self.sets = {k: tuple(t.to(device) if t is not None else None for t in v) for k, v in sets.items()}
         self.fam, x = Pr.bank('held')
         self.x = x.to(device)
-        self.every, self.diag_every = every, diag_every
+        self.every, self.diag_every, self.dense = every, diag_every, [tuple(w) for w in dense]
+        self.bank_every = bank_every or every
         self.log = dict(step=[], C=[], D=[], diag_step=[], diag_loss=[], diag_acc=[], diag_kl=[])
+        self.banks = {}
+        for b in banks:
+            fam, xb = Pr.bank(b)
+            self.banks[b] = (fam, xb.to(device))
+            self.log.update({f'{b}_step': [], f'{b}_C': [], f'{b}_D': []})
+
+    def steps(self, start, stop):
+        """The steps at which C, D on the held-out bank are logged over a run from start to stop (inclusive)."""
+        return [s for s in range(start, stop + 1) if s % self.every == 0 or any(lo <= s <= hi for lo, hi in self.dense)]
 
     def __call__(self, model, s):
-        if s % self.every == 0:
+        if s % self.every == 0 or any(lo <= s <= hi for lo, hi in self.dense):
             with torch.no_grad():
                 cd = Pr.CD(model, self.fam, self.x)
             self.log['step'].append(s), self.log['C'].append(cd['C'].item()), self.log['D'].append(cd['D'].item())
+        if s % self.bank_every == 0:
+            for b, (fam, xb) in self.banks.items():
+                with torch.no_grad():
+                    cd = Pr.CD(model, fam, xb)
+                self.log[f'{b}_step'].append(s)
+                self.log[f'{b}_C'].append(cd['C'].item()), self.log[f'{b}_D'].append(cd['D'].item())
         if s % self.diag_every == 0:
             xd, yd, pd, _ = self.sets['diag']
             ev = T.evaluate(model, xd, yd, pd, 'lang')
@@ -135,9 +156,25 @@ def branch(ckpt_path, stop, stream=0, pulse=None, every=LOG_EVERY, diag_every=20
     return pre, lg.log
 
 
-def compare(log, r=R):
+def bayes_diag(seed, r=R):
+    """Bayes accuracy and loss on seed `seed`'s diagnostic set. The diagnostic set is drawn from the process spec,
+    which includes pseed = seed, so every seed has its own set and its own Bayes reference. Seeds 0-2 use the value
+    the original run saved (curves.json); later seeds have no original run, so it is computed from the same set."""
+    key = f'retrieval_tree{r}_s{seed}'
+    cur = json.load(open(ORIG / 'curves.json'))
+    if key in cur:
+        return dict(cur[key]['bayes_diag'], source='original curves.json')
+    sets = LT.eval_sets(cfg(seed, r)['process'], argparse.Namespace(n_diag=L.N_DIAG, n_test=L.N_TEST))
+    return dict(T.bayes_ref('lang', sets['diag'][1], sets['diag'][2]), source='computed from the diagnostic set')
+
+
+def compare(log, seed, r=R):
     """The regenerated curve against the original seeds' curves.json at the logged steps: first step with diagnostic
-    accuracy >= 0.9 x Bayes, and the diagnostic loss at fixed steps against the min-max envelope of seeds 0-2."""
+    accuracy >= 0.9 x Bayes (the regenerated seed's own Bayes accuracy, bayes_diag(seed)), and the diagnostic loss at
+    fixed steps against the min-max envelope of the original seeds 0-2.
+
+    Correction (follow-up audit, 2026-12-06): the first version used seed 0's Bayes accuracy for every regenerated
+    seed. That moved seed 1's t90 from 2,100 to 2,050; the gate passed either way."""
     cur = json.load(open(ORIG / 'curves.json'))
     orig = [cur[f'retrieval_tree{r}_s{s}'] for s in range(3)]
 
@@ -148,9 +185,9 @@ def compare(log, r=R):
         i = min(range(len(c['step'])), key=lambda j: abs(c['step'][j] - s))
         return c['diag_loss'][i]
 
-    bayes = orig[0]['bayes_diag']  # the diagnostic set is identical (CPU-seeded), so its Bayes reference is too
+    bayes = bayes_diag(seed, r)
     reg = dict(step=log['diag_step'], diag_loss=log['diag_loss'])
-    out = dict(t90_regen=t90(log['diag_step'], log['diag_acc'], bayes['acc']),
+    out = dict(seed=seed, bayes_ref=bayes, t90_regen=t90(log['diag_step'], log['diag_acc'], bayes['acc']),
                t90_orig=[t90(c['step'], c['diag_acc'], c['bayes_diag']['acc']) for c in orig], loss={})
     for s in (500, 1000, 1500, 2000, 2500, 3000, 4000, 6000):
         if s <= reg['step'][-1]:
@@ -177,6 +214,8 @@ def main():
     p.add_argument('--out', default=str(OUT))
     p.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
     p.add_argument('--threads', type=int, default=1)
+    p.add_argument('--results', default=str(FOLLOWUP / 'results' / 'regen'),
+                   help='where the study record regen_s<seed>.json goes (the first round wrote seq/results/)')
     a = p.parse_args()
     torch.set_num_threads(a.threads)
     dev = a.device
@@ -216,12 +255,14 @@ def main():
     res = dict(origin='regenerated', cfg=c, lr=lr, sched_T=SCHED_T, steps=a.steps, data_seed=data_seed(a.seed),
                device=dev, device_name=T.device_note(dev), dtype='float32', threads=torch.get_num_threads(),
                torch=torch.__version__, seconds=time.time() - t0, ckpts=[s for s in CKPTS if s <= a.steps],
-               log=lg.log, compare=compare(lg.log))
+               log=lg.log, compare=compare(lg.log, a.seed))
     res['gate'] = gate(res['compare'])
     T.dump(run / 'result.json', res)
-    if a.out == str(OUT):  # only the real regeneration writes into the study's results
-        (HERE / 'results').mkdir(exist_ok=True)
-        T.dump(HERE / 'results' / f'regen_s{a.seed}.json', res)
+    if a.out == str(OUT):  # only the real regeneration writes a study record, and never over an existing one
+        dest = Path(a.results) / f'regen_s{a.seed}.json'
+        assert not dest.exists(), f'{dest} exists; published records are not overwritten'
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        T.dump(dest, res)
     print(json.dumps(dict(compare=res['compare'], gate=res['gate']), indent=1))
 
 

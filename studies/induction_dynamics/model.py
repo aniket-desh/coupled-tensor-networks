@@ -203,13 +203,17 @@ def factor_rhs(y, s=S_TEACHER, w=(1.0, 1.0), arm='shared'):
 TOL = dict(method='DOP853', rtol=1e-12, atol=1e-14, max_step=0.5)
 
 
-def solve_factors(y0, t_end, s=S_TEACHER, w=(1.0, 1.0), arm='shared', t0=0.0):
-    """Dense-output factor flow with exact event times for the first upward crossings C = s_C/2, D = s_D/2 and
-    the local maxima of Delta_- = 2(C - D) (zeros of d(C - D)/dt crossed downward)."""
+def solve_factors(y0, t_end, s=S_TEACHER, w=(1.0, 1.0), arm='shared', t0=0.0, thresholds=None):
+    """Dense-output factor flow with exact event times for the first upward crossings C = thr_C, D = thr_D
+    (default thresholds = s / 2, half the requested teacher's strengths) and the local maxima of
+    Delta_- = 2(C - D) (zeros of d(C - D)/dt crossed downward).
+    (Correction, follow-up audit 2026-12-06: the event was hard-coded to 0.25, which is s / 2 only for the default
+    teacher s = (0.5, 0.5); every saved forecast used that teacher, so none changes.)"""
     shared = arm != 'unshared'
+    thr = np.asarray(s, float) / 2 if thresholds is None else np.broadcast_to(np.asarray(thresholds, float), (2,))
 
     def ev(i):
-        f = lambda t, y: coeffs(y, shared)[i] - 0.25
+        f = lambda t, y: coeffs(y, shared)[i] - thr[i]
         f.direction = 1
         return f
 
@@ -225,7 +229,8 @@ def solve_factors(y0, t_end, s=S_TEACHER, w=(1.0, 1.0), arm='shared', t0=0.0):
 
 
 def first_up(sol, i):
-    """First upward crossing time of event i (0: C = 0.25, 1: D = 0.25), or nan if never within the horizon."""
+    """First upward crossing time of event i (0: C = thr_C, 1: D = thr_D; s / 2 = 0.25 for the default teacher), or nan
+    if never within the horizon."""
     te = sol.t_events[i]
     return float(te[0]) if len(te) else float('nan')
 

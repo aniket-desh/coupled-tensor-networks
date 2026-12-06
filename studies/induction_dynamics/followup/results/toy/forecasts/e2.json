@@ -1,0 +1,139 @@
+{
+ "task": "single source, 8 uniform prompts",
+ "conventions": {
+  "teacher_s": [
+   0.5,
+   0.5
+  ],
+  "value_basis": "x_v=(v,1), x_k=(1,k), x_q=(1,q); value in coordinate 0, g=(1,0)",
+  "solver": {
+   "method": "DOP853",
+   "rtol": 1e-12,
+   "atol": 1e-14,
+   "max_step": 0.5,
+   "crossings": "exact event of dense output"
+  },
+  "time": "gradient-flow time; GD t = eta * steps",
+  "crossing": "copy half-time: first upward crossing C = 0.25; induction half-time: first upward crossing I = 1 (D = 0.25)",
+  "gd_crossing": "first_sampled: t = eta*n at the first step with value >= threshold; interp: linear between steps"
+ },
+ "horizon": 250.0,
+ "arms": {
+  "shared": {
+   "init_factors": [
+    0.05000999900019995,
+    0.05,
+    0.001,
+    0.05,
+    0.001
+   ],
+   "ode_arm": "shared",
+   "copy_half_time": 37.84443961206512,
+   "induction_half_time": 47.438252327768986,
+   "peak_Dminus": 0.9844104269119012,
+   "peak_Dminus_time": 42.33868162460373,
+   "max_abs_Dminus_on_grid": 0.9844094930767713
+  },
+  "blocked": {
+   "init_factors": [
+    0.05000999900019995,
+    0.05,
+    0.001,
+    0.05,
+    0.001
+   ],
+   "ode_arm": "blocked",
+   "copy_half_time": 148.89163633948166,
+   "induction_half_time": 182.06664316460754,
+   "peak_Dminus": 1.390133998485816,
+   "peak_Dminus_time": 176.80735133984072,
+   "max_abs_Dminus_on_grid": 1.3901336840482652
+  },
+  "unshared": {
+   "init_factors": [
+    0.05000999900019995,
+    0.05000999900019995,
+    0.05,
+    0.001,
+    0.05,
+    0.001
+   ],
+   "ode_arm": "unshared",
+   "copy_half_time": 37.84983515687767,
+   "induction_half_time": 182.06664316460837,
+   "peak_Dminus": 0.9999985824383265,
+   "peak_Dminus_time": 52.09907955617435,
+   "max_abs_Dminus_on_grid": 0.9999985824382909
+  },
+  "symmetric": {
+   "init_factors": [
+    0.05000999900019995,
+    0.035362409420173845,
+    0.035362409420173845,
+    0.035362409420173845,
+    0.035362409420173845
+   ],
+   "ode_arm": "shared",
+   "copy_half_time": 38.28899988978324,
+   "induction_half_time": 38.28899988978324,
+   "peak_Dminus": 3.3306690738754696e-16,
+   "peak_Dminus_time": 38.26483822632192,
+   "max_abs_Dminus_on_grid": 4.440892098500626e-16
+  }
+ },
+ "shared_at_checkpoints": {
+  "30": {
+   "a": 0.19868099169486825,
+   "rC": 0.19864085366741935,
+   "rD": 0.003993459043886129,
+   "bC": 0.19864085366741935,
+   "bD": 0.003993459043886129
+  },
+  "38": {
+   "a": 0.6453323605575118,
+   "rC": 0.6451168735627575,
+   "rD": 0.016675581769265868,
+   "bC": 0.6451168735627575,
+   "bD": 0.01667558176926587
+  },
+  "42": {
+   "a": 0.7940454106495486,
+   "rC": 0.7905138152951131,
+   "rD": 0.07480656389098662,
+   "bC": 0.7905138152951131,
+   "bD": 0.07480656389098662
+  },
+  "47": {
+   "a": 0.8962621960120702,
+   "rC": 0.7650152427257925,
+   "rD": 0.46694496720436923,
+   "bC": 0.7650152427257925,
+   "bD": 0.4669449672043693
+  },
+  "55": {
+   "a": 0.9999961125186879,
+   "rC": 0.7072008717520796,
+   "rD": 0.7070071796280168,
+   "bC": 0.7072008717520796,
+   "bD": 0.7070071796280171
+  }
+ },
+ "brief_table": {
+  "shared": [
+   37.84444,
+   47.43825
+  ],
+  "blocked": [
+   148.89164,
+   182.06664
+  ],
+  "unshared": [
+   37.84984,
+   182.06664
+  ],
+  "peak_Dminus": [
+   0.9844104,
+   42.33868
+  ]
+ }
+}

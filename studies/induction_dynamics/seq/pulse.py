@@ -109,6 +109,17 @@ def nominate(prod, key='P'):
                 sign={k: (v[key] > 0) - (v[key] < 0) for k, v in prod.items()})
 
 
+def nominate_all(prod):
+    """The all-block rule, frozen in the follow-up audit (2026-12-06) before any seed-3..7 nomination existed:
+    rank all 31 blocks by the discovery equal-norm score s_b = P_b / ||grad_b C_disc|| (the first-order change in
+    D per unit update norm along grad_b C_disc) and nominate the largest, which must be > 0 (otherwise None).
+    It was chosen after looking at seeds 0-2 (9/9 there against the held-out equal-norm winner over all 31 blocks),
+    so only seeds 3-7 test it."""
+    best = max(prod, key=lambda k: prod[k]['s'])
+    return dict(key='s', pool='all 31 blocks', nominated=best if prod[best]['s'] > 0 else None,
+                rank_s=sorted(prod, key=lambda k: -prod[k]['s']))
+
+
 @torch.no_grad()
 def apply(model, b, direction, step):
     """theta_b += step * direction_b (direction: {param name: full-size tensor}); returns the update norm."""

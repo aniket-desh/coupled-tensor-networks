@@ -1,5 +1,6 @@
 """Figures for BRIEF.md Experiments 2-5 (and 6 when its results exist), from saved results only.
-Usage: python -m studies.induction_dynamics.plot [fig1 fig2 fig3 fig4]   -> figures/*.pdf and *.png
+Usage: python -m studies.induction_dynamics.plot [--results DIR --figures DIR] [fig1 fig2 fig3 fig4]
+(default: the first round's results/ -> figures/*.pdf and *.png)
 
 ODE forecasts are lines; independently trained raw-prompt GD is drawn as open circles on top.
 """
@@ -151,9 +152,11 @@ def fig4():
     a.plot(ts / 2, 4 * f2['shared_D'], color=MUTED, lw=4, alpha=0.35)
     a.plot(t, f['indep_C'], color=C1, label='C, two sources')
     a.plot(t, 4 * f['indep_D'], color=C3, label='I = 4D, two sources')
-    n = len(g['independent_C'])
-    dots(a, tg[:n], g['independent_C'], 20, C1)
-    dots(a, tg[:n], 4 * g['independent_D'], 20, C3)
+    # the independent arm has its own axis (0-100) in follow-up outputs; the first round's archive has only the shared
+    # 0-150 axis, whose first n entries are the same times
+    ti = g['independent_t'] if 'independent_t' in g.files else tg[:len(g['independent_C'])]
+    dots(a, ti, g['independent_C'], 20, C1)
+    dots(a, ti, 4 * g['independent_D'], 20, C3)
     a.set(xlim=(0, 40), xlabel=r'time $t$', title='Independent sources run at twice the single-source clock')
     a.legend(loc='upper left')
     # p = 0.2 and p = 0.8 are exact C <-> D mirror images, so each initial p gets its own panel; constant p solid,
@@ -247,6 +250,17 @@ def tables():
 
 
 if __name__ == '__main__':
-    for name in sys.argv[1:] or ['fig1', 'fig2', 'fig3', 'fig4']:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--results')
+    ap.add_argument('--figures')
+    ap.add_argument('names', nargs='*')
+    a = ap.parse_args()
+    if a.results:
+        RESULTS, FORECASTS = Path(a.results), Path(a.results) / 'forecasts'
+    if a.figures:
+        FIGURES = Path(a.figures)
+        FIGURES.mkdir(parents=True, exist_ok=True)
+    for name in a.names or ['fig1', 'fig2', 'fig3', 'fig4']:
         globals()[name]()
         print('saved', name)
