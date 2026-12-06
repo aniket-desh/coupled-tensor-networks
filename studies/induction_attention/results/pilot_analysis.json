@@ -1,0 +1,7261 @@
+{
+ "criteria": "pilot/EXPERIMENT.md",
+ "runs": {
+  "attn1_s0_lr0.1_init0.3": {
+   "meta": {
+    "model": "attn1",
+    "seed": 0,
+    "lr": 0.1,
+    "init": 0.3,
+    "steps": 30000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 12288,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 301,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 2.8921496957837403e-05,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 298,
+    "routing": 301,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 3
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn1_s0_lr0.1_init1": {
+   "meta": {
+    "model": "attn1",
+    "seed": 0,
+    "lr": 0.1,
+    "init": 1.0,
+    "steps": 30000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 12288,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 301,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 0.00034890289289479315,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 300,
+    "routing": 301,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 130
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn1_s0_lr0.25_init0.3": {
+   "meta": {
+    "model": "attn1",
+    "seed": 0,
+    "lr": 0.25,
+    "init": 0.3,
+    "steps": 12000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 12288,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 121,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 3.2713047852730015e-05,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 119,
+    "routing": 121,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 25
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn1_s0_lr0.25_init1": {
+   "meta": {
+    "model": "attn1",
+    "seed": 0,
+    "lr": 0.25,
+    "init": 1.0,
+    "steps": 12000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 12288,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 121,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 0.00036750720985897947,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 120,
+    "routing": 121,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 39
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn1_s1_lr0.1_init0.3": {
+   "meta": {
+    "model": "attn1",
+    "seed": 1,
+    "lr": 0.1,
+    "init": 0.3,
+    "steps": 30000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 12288,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 301,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 1.3686114474918444e-05,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 298,
+    "routing": 301,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 243
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn1_s1_lr0.1_init1": {
+   "meta": {
+    "model": "attn1",
+    "seed": 1,
+    "lr": 0.1,
+    "init": 1.0,
+    "steps": 30000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 12288,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 301,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 0.00018081210170282295,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 300,
+    "routing": 301,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 258
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn1_s1_lr0.25_init0.3": {
+   "meta": {
+    "model": "attn1",
+    "seed": 1,
+    "lr": 0.25,
+    "init": 0.3,
+    "steps": 12000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 12288,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 121,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 1.5253763963910116e-05,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 119,
+    "routing": 121,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 2
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn1_s1_lr0.25_init1": {
+   "meta": {
+    "model": "attn1",
+    "seed": 1,
+    "lr": 0.25,
+    "init": 1.0,
+    "steps": 12000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 12288,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 121,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 0.00020281186035230611,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 120,
+    "routing": 121,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 93
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn2_s0_lr0.1_init0.3": {
+   "meta": {
+    "model": "attn2",
+    "seed": 0,
+    "lr": 0.1,
+    "init": 0.3,
+    "steps": 100000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 20480,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 1001,
+   "t_end": 10000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 0.0028509478025335634,
+   "T_rho08": NaN,
+   "criterion_counts": {
+    "copy": 999,
+    "routing": 0,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 15
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn2_s0_lr0.1_init1": {
+   "meta": {
+    "model": "attn2",
+    "seed": 0,
+    "lr": 0.1,
+    "init": 1.0,
+    "steps": 100000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 20480,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 1001,
+   "t_end": 10000.0,
+   "diverged": false,
+   "T_Dstar": 1200.0,
+   "T_D025": 1320.0,
+   "max_abs_D": 0.54854187787439,
+   "T_rho08": 1300.0,
+   "criterion_counts": {
+    "copy": 996,
+    "routing": 871,
+    "small_growing": 37,
+    "factors": 91,
+    "background": 4
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 10.0,
+     "D": 0.003415948351985812,
+     "lam": 0.0014929732962468282,
+     "slope_fwd": NaN,
+     "pred": 1797.4654039723362,
+     "actual": 1190.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5164097283626217
+    },
+    {
+     "t": 20.0,
+     "D": 0.0009799028524532603,
+     "lam": 0.0015462727283871538,
+     "slope_fwd": NaN,
+     "pred": 2543.099141320785,
+     "actual": 1180.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5163250705124458
+    },
+    {
+     "t": 30.0,
+     "D": 0.00010257931197808214,
+     "lam": 0.0015151866465320824,
+     "slope_fwd": NaN,
+     "pred": 4084.7390147024325,
+     "actual": 1170.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5169371746302935
+    },
+    {
+     "t": 50.0,
+     "D": 0.00011096405980369684,
+     "lam": 0.0014032861413833466,
+     "slope_fwd": NaN,
+     "pred": 4354.473218880608,
+     "actual": 1150.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5180511910714268
+    },
+    {
+     "t": 80.0,
+     "D": 0.00030531487002491913,
+     "lam": 0.0013191081102615413,
+     "slope_fwd": NaN,
+     "pred": 3865.062036933755,
+     "actual": 1120.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5177154818825687
+    },
+    {
+     "t": 90.0,
+     "D": 0.00023160591288559434,
+     "lam": 0.0012875489563844067,
+     "slope_fwd": NaN,
+     "pred": 4174.3973942056255,
+     "actual": 1110.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5174172250760114
+    },
+    {
+     "t": 100.0,
+     "D": 0.00047128321140192436,
+     "lam": 0.0012652156685392896,
+     "slope_fwd": NaN,
+     "pred": 3686.5802321219253,
+     "actual": 1100.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5177014358674982
+    },
+    {
+     "t": 150.0,
+     "D": 0.00016669176156776792,
+     "lam": 0.0011820062172441448,
+     "slope_fwd": NaN,
+     "pred": 4825.382331644654,
+     "actual": 1050.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5182526322767381
+    },
+    {
+     "t": 180.0,
+     "D": 0.0001749599833961322,
+     "lam": 0.0011745527432399426,
+     "slope_fwd": NaN,
+     "pred": 4814.786764997099,
+     "actual": 1020.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5178109078239855
+    },
+    {
+     "t": 200.0,
+     "D": 0.0009683904120353401,
+     "lam": 0.0011211816075520087,
+     "slope_fwd": NaN,
+     "pred": 3517.8448644354453,
+     "actual": 1000.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5184142802448499
+    },
+    {
+     "t": 230.0,
+     "D": 0.0003362351292715077,
+     "lam": 0.0011242256963390647,
+     "slope_fwd": NaN,
+     "pred": 4449.255693029862,
+     "actual": 970.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5187606701250872
+    },
+    {
+     "t": 240.0,
+     "D": 0.00010216225393055165,
+     "lam": 0.0011550715711576213,
+     "slope_fwd": NaN,
+     "pred": 5361.759534928538,
+     "actual": 960.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.519064255220902
+    },
+    {
+     "t": 250.0,
+     "D": 0.0002748053214124063,
+     "lam": 0.0011630403664253954,
+     "slope_fwd": NaN,
+     "pred": 4474.234523406298,
+     "actual": 950.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5185812567093662
+    },
+    {
+     "t": 270.0,
+     "D": 0.0007413346463251609,
+     "lam": 0.0011176293701154793,
+     "slope_fwd": -0.044885285895690866,
+     "pred": 3768.08829402209,
+     "actual": 930.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5189865107539116
+    },
+    {
+     "t": 280.0,
+     "D": 0.0007117100785701987,
+     "lam": 0.001121131639051582,
+     "slope_fwd": -0.021447411284200767,
+     "pred": 3792.69258027571,
+     "actual": 920.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5190868379334382
+    },
+    {
+     "t": 290.0,
+     "D": 0.0008197795112957901,
+     "lam": 0.001143083968073038,
+     "slope_fwd": 0.005883857252007219,
+     "pred": 3596.1862678403295,
+     "actual": 910.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5191098850442494
+    },
+    {
+     "t": 300.0,
+     "D": 0.00019233667157353787,
+     "lam": 0.0011287601729873763,
+     "slope_fwd": 0.010112298787637353,
+     "pred": 4926.228868856666,
+     "actual": 900.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5192347671635072
+    },
+    {
+     "t": 310.0,
+     "D": 0.0001511691628680723,
+     "lam": 0.0011225687863970274,
+     "slope_fwd": 0.012351600036104157,
+     "pred": 5167.94949320705,
+     "actual": 890.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5193713952315159
+    },
+    {
+     "t": 320.0,
+     "D": 0.0005671467179923284,
+     "lam": 0.0011518404688091286,
+     "slope_fwd": -0.019680090333867747,
+     "pred": 3888.6984556944094,
+     "actual": 880.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5198100923393709
+    },
+    {
+     "t": 330.0,
+     "D": 0.0006406882115053119,
+     "lam": 0.0011217131331578585,
+     "slope_fwd": -0.011376057999097508,
+     "pred": 3884.4471251456703,
+     "actual": 870.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5196902628783463
+    },
+    {
+     "t": 340.0,
+     "D": 0.00015490167424176012,
+     "lam": 0.0011325462668585278,
+     "slope_fwd": 0.01617676030773735,
+     "pred": 5100.884526808048,
+     "actual": 860.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5201836412757316
+    },
+    {
+     "t": 350.0,
+     "D": 0.000536407017328134,
+     "lam": 0.0011583031106960258,
+     "slope_fwd": -0.012163779916557094,
+     "pred": 3915.1108280250573,
+     "actual": 850.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5204184909760083
+    },
+    {
+     "t": 360.0,
+     "D": 0.00023169882569133943,
+     "lam": 0.0011113096768646249,
+     "slope_fwd": NaN,
+     "pred": 4836.041684057504,
+     "actual": 840.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5203412104953705
+    },
+    {
+     "t": 370.0,
+     "D": 0.0002966094011140276,
+     "lam": 0.0011344805694371877,
+     "slope_fwd": NaN,
+     "pred": 4519.568071122867,
+     "actual": 830.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.520484045553791
+    },
+    {
+     "t": 380.0,
+     "D": 0.00046771873672290945,
+     "lam": 0.0011296584135770565,
+     "slope_fwd": NaN,
+     "pred": 4135.684825534292,
+     "actual": 820.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5206556159544575
+    },
+    {
+     "t": 390.0,
+     "D": 0.00020550900577286435,
+     "lam": 0.0011145788903847331,
+     "slope_fwd": NaN,
+     "pred": 4929.4746878127735,
+     "actual": 810.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5211652816178086
+    },
+    {
+     "t": 410.0,
+     "D": 0.00022498326326263155,
+     "lam": 0.0011307577298024086,
+     "slope_fwd": -0.007203717569038918,
+     "pred": 4778.877144104318,
+     "actual": 790.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5214381948961571
+    },
+    {
+     "t": 420.0,
+     "D": 0.00040838233312883327,
+     "lam": 0.0011232685733648733,
+     "slope_fwd": 0.004444805259799108,
+     "pred": 4279.986613885345,
+     "actual": 780.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5216341263568102
+    },
+    {
+     "t": 430.0,
+     "D": 0.0003740605445526439,
+     "lam": 0.0011294575789772042,
+     "slope_fwd": 0.023609387001562957,
+     "pred": 4334.258061024289,
+     "actual": 770.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5211169246346095
+    },
+    {
+     "t": 440.0,
+     "D": 0.0001814233715880371,
+     "lam": 0.0011050806519750495,
+     "slope_fwd": 0.005404431349006887,
+     "pred": 5084.646903300342,
+     "actual": 760.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5213758904664136
+    },
+    {
+     "t": 450.0,
+     "D": 0.00023545630717260635,
+     "lam": 0.001112229103672008,
+     "slope_fwd": 0.005748534057578658,
+     "pred": 4817.580211354486,
+     "actual": 750.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5217545825456791
+    },
+    {
+     "t": 460.0,
+     "D": 0.0006428363885077509,
+     "lam": 0.0011142106780649248,
+     "slope_fwd": -0.00545294716974241,
+     "pred": 3907.5985614617684,
+     "actual": 740.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5225275609209532
+    },
+    {
+     "t": 470.0,
+     "D": 0.0006470079501425336,
+     "lam": 0.0011182719758354095,
+     "slope_fwd": 0.0162707224581377,
+     "pred": 3887.622864765201,
+     "actual": 730.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5225344128131572
+    },
+    {
+     "t": 480.0,
+     "D": 0.00014340005731750764,
+     "lam": 0.00116867661800854,
+     "slope_fwd": NaN,
+     "pred": 5009.2043139502475,
+     "actual": 720.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5225671593021948
+    },
+    {
+     "t": 490.0,
+     "D": 0.000664528670921391,
+     "lam": 0.001150794624014988,
+     "slope_fwd": NaN,
+     "pred": 3754.536361583606,
+     "actual": 710.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5238260244077644
+    },
+    {
+     "t": 500.0,
+     "D": 0.000482935527979539,
+     "lam": 0.001134297660845147,
+     "slope_fwd": NaN,
+     "pred": 4090.5445565797886,
+     "actual": 700.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.523293791519566
+    },
+    {
+     "t": 510.0,
+     "D": 0.0007953420612328975,
+     "lam": 0.0010920812229434328,
+     "slope_fwd": NaN,
+     "pred": 3791.847995912692,
+     "actual": 690.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5235974440187204
+    },
+    {
+     "t": 530.0,
+     "D": 9.134070296059707e-05,
+     "lam": 0.0011851440753292452,
+     "slope_fwd": NaN,
+     "pred": 5320.181665544998,
+     "actual": 670.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5252847026927584
+    },
+    {
+     "t": 540.0,
+     "D": 0.00032059832484656887,
+     "lam": 0.001152194513236442,
+     "slope_fwd": NaN,
+     "pred": 4382.584026651882,
+     "actual": 660.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5248580149213331
+    },
+    {
+     "t": 550.0,
+     "D": 0.0003228249612499339,
+     "lam": 0.0011583659099845215,
+     "slope_fwd": NaN,
+     "pred": 4353.260036614195,
+     "actual": 650.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5252085691099552
+    },
+    {
+     "t": 570.0,
+     "D": 1.6357420008948837e-05,
+     "lam": 0.0011806406459725668,
+     "slope_fwd": 0.07831017710254866,
+     "pred": 6797.239019520242,
+     "actual": 630.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5264594812311214
+    },
+    {
+     "t": 580.0,
+     "D": 0.0006869626696469594,
+     "lam": 0.0011885490636317604,
+     "slope_fwd": -0.015031940933896622,
+     "pred": 3607.338109187814,
+     "actual": 620.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.526451233327555
+    },
+    {
+     "t": 590.0,
+     "D": 0.0008648128789528303,
+     "lam": 0.0011710693055019625,
+     "slope_fwd": -0.016391923107213532,
+     "pred": 3464.5815638135477,
+     "actual": 610.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.52779329418657
+    },
+    {
+     "t": 600.0,
+     "D": 0.0008786232322032157,
+     "lam": 0.0011735949064604347,
+     "slope_fwd": -0.007036702738821347,
+     "pred": 3443.6261513002946,
+     "actual": 600.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.527742781949583
+    },
+    {
+     "t": 610.0,
+     "D": 0.0007257113616032317,
+     "lam": 0.0012150584224905568,
+     "slope_fwd": -0.017119040360927696,
+     "pred": 3483.4752336536044,
+     "actual": 590.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5288839278389653
+    },
+    {
+     "t": 620.0,
+     "D": 0.0003536696566092246,
+     "lam": 0.0011966293204745942,
+     "slope_fwd": -0.015160912540602695,
+     "pred": 4137.801820208099,
+     "actual": 580.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5294000717977737
+    },
+    {
+     "t": 630.0,
+     "D": 0.0006005905601061082,
+     "lam": 0.0012346009506860557,
+     "slope_fwd": -0.011645592221914327,
+     "pred": 3581.614645579556,
+     "actual": 570.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5295170982966587
+    },
+    {
+     "t": 640.0,
+     "D": 0.0006793527445772907,
+     "lam": 0.0012476865427271469,
+     "slope_fwd": 0.020916831244628873,
+     "pred": 3445.2866473557247,
+     "actual": 560.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5288111204006658
+    },
+    {
+     "t": 650.0,
+     "D": 0.00022247433504935118,
+     "lam": 0.001305679332417008,
+     "slope_fwd": 0.03522913347491168,
+     "pred": 4147.240752847011,
+     "actual": 550.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5296765107134443
+    },
+    {
+     "t": 660.0,
+     "D": 0.0002722902308380304,
+     "lam": 0.0012881909731641905,
+     "slope_fwd": 0.023713029826588503,
+     "pred": 4046.6901806000596,
+     "actual": 540.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5301482440437063
+    },
+    {
+     "t": 670.0,
+     "D": 0.0005299431914934282,
+     "lam": 0.0012766908537743965,
+     "slope_fwd": 0.003568232868011146,
+     "pred": 3561.557957455131,
+     "actual": 530.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5306738682837268
+    },
+    {
+     "t": 680.0,
+     "D": 0.0012526330149219295,
+     "lam": 0.0012481599169133456,
+     "slope_fwd": -0.006195749550141068,
+     "pred": 2953.7683493865356,
+     "actual": 520.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.530948679363469
+    },
+    {
+     "t": 690.0,
+     "D": 0.000603774732216293,
+     "lam": 0.0013084113103947268,
+     "slope_fwd": 0.01758761148273005,
+     "pred": 3375.5265495348713,
+     "actual": 510.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5317848608095191
+    },
+    {
+     "t": 700.0,
+     "D": 0.000834893638034431,
+     "lam": 0.001316166480076938,
+     "slope_fwd": 0.0027958414552166815,
+     "pred": 3109.389282602875,
+     "actual": 500.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5330330650519719
+    },
+    {
+     "t": 710.0,
+     "D": 0.0007759055533696873,
+     "lam": 0.0013333271911670206,
+     "slope_fwd": 0.006775562923156908,
+     "pred": 3124.325003499906,
+     "actual": 490.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5335746723808622
+    },
+    {
+     "t": 720.0,
+     "D": 0.0008106210902929934,
+     "lam": 0.0013468749969116377,
+     "slope_fwd": 0.002200444837464593,
+     "pred": 3060.400974017705,
+     "actual": 480.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5338451711464292
+    },
+    {
+     "t": 730.0,
+     "D": 0.0014763580324794292,
+     "lam": 0.001342661631260373,
+     "slope_fwd": -0.0022984531556674496,
+     "pred": 2623.4791083796767,
+     "actual": 470.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5349914223588274
+    },
+    {
+     "t": 740.0,
+     "D": 0.0006960663866553967,
+     "lam": 0.001347348867473133,
+     "slope_fwd": 0.006580142199653464,
+     "pred": 3172.402744892059,
+     "actual": 460.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5352811943881441
+    },
+    {
+     "t": 750.0,
+     "D": 0.0011749569597342448,
+     "lam": 0.0013622633680906858,
+     "slope_fwd": -0.007714504877419786,
+     "pred": 2753.352674948122,
+     "actual": 450.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5363644628796087
+    },
+    {
+     "t": 760.0,
+     "D": 0.0010143429566302103,
+     "lam": 0.0013908327063857188,
+     "slope_fwd": -0.00283114745877926,
+     "pred": 2802.480785804433,
+     "actual": 440.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5368985952545582
+    },
+    {
+     "t": 770.0,
+     "D": 0.0010902204828371464,
+     "lam": 0.0014158324237353503,
+     "slope_fwd": 0.002200054836949022,
+     "pred": 2702.045092114197,
+     "actual": 430.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5380069240707863
+    },
+    {
+     "t": 780.0,
+     "D": 0.0010041311613770655,
+     "lam": 0.0014025441044732026,
+     "slope_fwd": 0.010020336549725025,
+     "pred": 2786.294093287819,
+     "actual": 420.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5388352520855116
+    },
+    {
+     "t": 790.0,
+     "D": 0.0008029727362469609,
+     "lam": 0.001451775642206025,
+     "slope_fwd": 0.010061366237289494,
+     "pred": 2845.796143219437,
+     "actual": 410.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5394122896028515
+    },
+    {
+     "t": 800.0,
+     "D": 0.0010259211914791675,
+     "lam": 0.001438191900185093,
+     "slope_fwd": 0.0047730420326725365,
+     "pred": 2702.304242259571,
+     "actual": 400.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5403284686440846
+    },
+    {
+     "t": 810.0,
+     "D": 0.0012039990466380381,
+     "lam": 0.0014645549860965495,
+     "slope_fwd": 0.0018776863998714226,
+     "pred": 2544.373195780472,
+     "actual": 390.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5407230308082182
+    },
+    {
+     "t": 820.0,
+     "D": 0.0013533702224276334,
+     "lam": 0.0014783068125161446,
+     "slope_fwd": -0.0053562375473887695,
+     "pred": 2441.5940130582558,
+     "actual": 380.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5423307675878075
+    },
+    {
+     "t": 830.0,
+     "D": 0.0011561901990972975,
+     "lam": 0.0014923010287225462,
+     "slope_fwd": 0.00613521442476188,
+     "pred": 2524.2177309529593,
+     "actual": 370.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5433510906644841
+    },
+    {
+     "t": 840.0,
+     "D": 0.0013291001936341202,
+     "lam": 0.0015443786658064652,
+     "slope_fwd": 0.002288003694260953,
+     "pred": 2348.8545384694157,
+     "actual": 360.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5444718516431306
+    },
+    {
+     "t": 850.0,
+     "D": 0.0013345321256512722,
+     "lam": 0.0015592889566832936,
+     "slope_fwd": 0.005274752560887752,
+     "pred": 2323.778557624318,
+     "actual": 350.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5454712131653411
+    },
+    {
+     "t": 860.0,
+     "D": 0.0009637347558032937,
+     "lam": 0.0016086898850097913,
+     "slope_fwd": 0.011910472563742492,
+     "pred": 2454.76907267179,
+     "actual": 340.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.54643317571244
+    },
+    {
+     "t": 870.0,
+     "D": 0.0018452442979113343,
+     "lam": 0.0015990785536680494,
+     "slope_fwd": 0.006137298726308998,
+     "pred": 2063.3203530500605,
+     "actual": 330.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5475787213687134
+    },
+    {
+     "t": 880.0,
+     "D": 0.0012672977700032332,
+     "lam": 0.0016373802940522833,
+     "slope_fwd": 0.00884387080644355,
+     "pred": 2244.522011970912,
+     "actual": 320.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5476837492239174
+    },
+    {
+     "t": 890.0,
+     "D": 0.0015149847276544766,
+     "lam": 0.001683448262787389,
+     "slope_fwd": -0.0026659536134188214,
+     "pred": 2077.056791447918,
+     "actual": 310.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5492371188283521
+    },
+    {
+     "t": 900.0,
+     "D": 0.0019293586018896364,
+     "lam": 0.0017135880533333083,
+     "slope_fwd": 0.00033656678388981287,
+     "pred": 1899.4269842399801,
+     "actual": 300.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5501365838666177
+    },
+    {
+     "t": 910.0,
+     "D": 0.002032621326792019,
+     "lam": 0.0018454841711682034,
+     "slope_fwd": 0.0012852931176605931,
+     "pred": 1735.4235822916658,
+     "actual": 290.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.551454023712781
+    },
+    {
+     "t": 920.0,
+     "D": 0.001702537841547218,
+     "lam": 0.0019298395030295328,
+     "slope_fwd": 0.0108620543021866,
+     "pred": 1751.3907318618533,
+     "actual": 280.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5532409864867884
+    },
+    {
+     "t": 930.0,
+     "D": 0.0014114838022541549,
+     "lam": 0.0019352775565851762,
+     "slope_fwd": 0.009167641511980016,
+     "pred": 1843.3436073284759,
+     "actual": 270.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5542692545267903
+    },
+    {
+     "t": 940.0,
+     "D": 0.002354570508963945,
+     "lam": 0.0019850432509315075,
+     "slope_fwd": 0.00607781416602608,
+     "pred": 1539.3441262657677,
+     "actual": 260.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5559160039246331
+    },
+    {
+     "t": 950.0,
+     "D": 0.0018431420192949021,
+     "lam": 0.0020882807142073635,
+     "slope_fwd": 0.010165502932570913,
+     "pred": 1580.5113021895547,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5574807028399267
+    },
+    {
+     "t": 960.0,
+     "D": 0.002564612974892059,
+     "lam": 0.0021140647559980148,
+     "slope_fwd": 0.00822059446865175,
+     "pred": 1404.978450515563,
+     "actual": 240.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5597039794795196
+    },
+    {
+     "t": 970.0,
+     "D": 0.002138915547150979,
+     "lam": 0.00216189871236148,
+     "slope_fwd": 0.00738110705452207,
+     "pred": 1457.8500095698303,
+     "actual": 230.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5612839660801641
+    },
+    {
+     "t": 980.0,
+     "D": 0.002961913282667766,
+     "lam": 0.0022871603509670613,
+     "slope_fwd": 0.0038463149411902715,
+     "pred": 1235.6753060320682,
+     "actual": 220.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5633395924372953
+    },
+    {
+     "t": 990.0,
+     "D": 0.0028511800232515656,
+     "lam": 0.002436308465794558,
+     "slope_fwd": 0.005086647721855502,
+     "pred": 1175.6680624838443,
+     "actual": 210.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5653218994727714
+    },
+    {
+     "t": 1000.0,
+     "D": 0.003350535893436166,
+     "lam": 0.002482428028079071,
+     "slope_fwd": 0.007101104087326112,
+     "pred": 1088.8141261788574,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.567866985196686
+    },
+    {
+     "t": 1010.0,
+     "D": 0.0029087163540995244,
+     "lam": 0.0026374994467830083,
+     "slope_fwd": 0.007438276640955775,
+     "pred": 1078.412031693025,
+     "actual": 190.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5704005195236884
+    },
+    {
+     "t": 1020.0,
+     "D": 0.0035543127580485406,
+     "lam": 0.002736149403920448,
+     "slope_fwd": 0.005771556104574816,
+     "pred": 966.2708016154008,
+     "actual": 180.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5732953526527559
+    },
+    {
+     "t": 1030.0,
+     "D": 0.003569925134212001,
+     "lam": 0.0029099681791948328,
+     "slope_fwd": 0.009709907042309132,
+     "pred": 907.0471627616824,
+     "actual": 170.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5763776873854926
+    },
+    {
+     "t": 1040.0,
+     "D": 0.004313540926253483,
+     "lam": 0.0030499188778919596,
+     "slope_fwd": 0.00981946406473214,
+     "pred": 803.3865739034343,
+     "actual": 160.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5788834659007501
+    },
+    {
+     "t": 1050.0,
+     "D": 0.0038298552185968182,
+     "lam": 0.0031836822498398226,
+     "slope_fwd": 0.01036266832196586,
+     "pred": 806.9888271708992,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5813026211785385
+    },
+    {
+     "t": 1060.0,
+     "D": 0.004579539031423739,
+     "lam": 0.003523529422800104,
+     "slope_fwd": 0.006181100155314399,
+     "pred": 678.4176811637163,
+     "actual": 140.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.585110775775964
+    },
+    {
+     "t": 1070.0,
+     "D": 0.005630061513682949,
+     "lam": 0.0038207478057247246,
+     "slope_fwd": 0.006508368592165728,
+     "pred": 571.5903661608413,
+     "actual": 130.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5894129773375056
+    },
+    {
+     "t": 1080.0,
+     "D": 0.005812935232799565,
+     "lam": 0.004124283776304195,
+     "slope_fwd": 0.010301179009946024,
+     "pred": 521.7723792238902,
+     "actual": 120.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5935287674246719
+    },
+    {
+     "t": 1090.0,
+     "D": 0.005707132826852077,
+     "lam": 0.004417633817151696,
+     "slope_fwd": 0.016511729259300327,
+     "pred": 491.2825122227539,
+     "actual": 110.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5979335034790451
+    },
+    {
+     "t": 1100.0,
+     "D": 0.006195697836844271,
+     "lam": 0.004780860419814673,
+     "slope_fwd": 0.017353305222242116,
+     "pred": 436.77657746790607,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6029054927535709
+    },
+    {
+     "t": 1110.0,
+     "D": 0.007550803974156313,
+     "lam": 0.005374600098170375,
+     "slope_fwd": 0.01696849029339846,
+     "pred": 351.72271920971633,
+     "actual": 90.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6081936544393886
+    },
+    {
+     "t": 1120.0,
+     "D": 0.008458534723456536,
+     "lam": 0.006053538013283877,
+     "slope_fwd": 0.019580633053694854,
+     "pred": 293.5220764202522,
+     "actual": 80.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6146774475623222
+    },
+    {
+     "t": 1130.0,
+     "D": 0.011152267344739925,
+     "lam": 0.007000184140262434,
+     "slope_fwd": 0.02140748697478206,
+     "pred": 214.33438732861785,
+     "actual": 70.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6222023705985148
+    },
+    {
+     "t": 1140.0,
+     "D": 0.012140245694709485,
+     "lam": 0.00814321116296147,
+     "slope_fwd": 0.027674333289902743,
+     "pred": 173.82540538748174,
+     "actual": 60.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.630129440642521
+    },
+    {
+     "t": 1150.0,
+     "D": 0.014722891479026678,
+     "lam": 0.009744289898330294,
+     "slope_fwd": 0.030318704914738325,
+     "pred": 125.47035157770283,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6403189780944615
+    },
+    {
+     "t": 1160.0,
+     "D": 0.019596035218991552,
+     "lam": 0.01174534384545768,
+     "slope_fwd": 0.03056798198908789,
+     "pred": 79.7503893222823,
+     "actual": 40.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6523979903876852
+    },
+    {
+     "t": 1170.0,
+     "D": 0.02560061966092465,
+     "lam": 0.014716558727683947,
+     "slope_fwd": 0.030363902872290398,
+     "pred": 45.48661552727402,
+     "actual": 30.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6670511420560374
+    },
+    {
+     "t": 1180.0,
+     "D": 0.03673155419635514,
+     "lam": 0.018779311359152024,
+     "slope_fwd": 0.026891919925060122,
+     "pred": 16.421626251813457,
+     "actual": 20.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6831231202423245
+    },
+    {
+     "t": 1190.0,
+     "D": 0.04896884677183384,
+     "lam": 0.02312997328494508,
+     "slope_fwd": 0.022762439720882214,
+     "pred": 0.9009387698538587,
+     "actual": 10.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6999680625607027
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn2_s0_lr0.25_init0.3": {
+   "meta": {
+    "model": "attn2",
+    "seed": 0,
+    "lr": 0.25,
+    "init": 0.3,
+    "steps": 40000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 20480,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 401,
+   "t_end": 10000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 0.002602887950520392,
+   "T_rho08": NaN,
+   "criterion_counts": {
+    "copy": 400,
+    "routing": 0,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 2
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn2_s0_lr0.25_init1": {
+   "meta": {
+    "model": "attn2",
+    "seed": 0,
+    "lr": 0.25,
+    "init": 1.0,
+    "steps": 40000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 20480,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 401,
+   "t_end": 10000.0,
+   "diverged": false,
+   "T_Dstar": 1500.0,
+   "T_D025": 1625.0,
+   "max_abs_D": 0.566743341724925,
+   "T_rho08": 1600.0,
+   "criterion_counts": {
+    "copy": 394,
+    "routing": 337,
+    "small_growing": 15,
+    "factors": 45,
+    "background": 5
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 25.0,
+     "D": 0.0003770787928470021,
+     "lam": 0.0010050271399336087,
+     "slope_fwd": NaN,
+     "pred": 4862.877752264807,
+     "actual": 1475.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5175581622825637
+    },
+    {
+     "t": 200.0,
+     "D": 0.00017083991557871562,
+     "lam": 0.0006818244525595797,
+     "slope_fwd": NaN,
+     "pred": 8329.198683432342,
+     "actual": 1300.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5178461153174648
+    },
+    {
+     "t": 225.0,
+     "D": 0.0005174350421500327,
+     "lam": 0.0006430120839487913,
+     "slope_fwd": NaN,
+     "pred": 7108.566702968483,
+     "actual": 1275.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5167385406464687
+    },
+    {
+     "t": 250.0,
+     "D": 0.0006587594546312415,
+     "lam": 0.000651121501407381,
+     "slope_fwd": NaN,
+     "pred": 6649.1734997514195,
+     "actual": 1250.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5175667971797697
+    },
+    {
+     "t": 350.0,
+     "D": 0.00029115475296847746,
+     "lam": 0.0006512040232163804,
+     "slope_fwd": NaN,
+     "pred": 7902.167643304579,
+     "actual": 1150.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5181058850930559
+    },
+    {
+     "t": 450.0,
+     "D": 0.0005090301196339923,
+     "lam": 0.0006692540211341581,
+     "slope_fwd": NaN,
+     "pred": 6854.304868729866,
+     "actual": 1050.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5176941531601444
+    },
+    {
+     "t": 500.0,
+     "D": 0.0014253711735742667,
+     "lam": 0.0006076616442338675,
+     "slope_fwd": NaN,
+     "pred": 5854.558678664545,
+     "actual": 1000.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5197379925312414
+    },
+    {
+     "t": 575.0,
+     "D": 0.000667779672460458,
+     "lam": 0.0006392062290668995,
+     "slope_fwd": NaN,
+     "pred": 6751.842833612913,
+     "actual": 925.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5206268228986362
+    },
+    {
+     "t": 600.0,
+     "D": 0.0001348854484925425,
+     "lam": 0.0006924678602259761,
+     "slope_fwd": NaN,
+     "pred": 8542.421584637057,
+     "actual": 900.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5214216382559704
+    },
+    {
+     "t": 625.0,
+     "D": 0.0005728706730162023,
+     "lam": 0.0007207813935871568,
+     "slope_fwd": NaN,
+     "pred": 6200.3796636184525,
+     "actual": 875.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5210484113535666
+    },
+    {
+     "t": 675.0,
+     "D": 0.0011532023223166698,
+     "lam": 0.0006877752436842512,
+     "slope_fwd": -0.02339694362814739,
+     "pred": 5480.686226293436,
+     "actual": 825.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5228696556706376
+    },
+    {
+     "t": 700.0,
+     "D": 0.001100570734442306,
+     "lam": 0.0007031426365378471,
+     "slope_fwd": -0.009162132839561549,
+     "pred": 5427.339934151844,
+     "actual": 800.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5234641224523072
+    },
+    {
+     "t": 725.0,
+     "D": 0.0013863642327562522,
+     "lam": 0.0007670186915508616,
+     "slope_fwd": 0.006264735496757307,
+     "pred": 4674.381973324576,
+     "actual": 775.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5236003527647258
+    },
+    {
+     "t": 750.0,
+     "D": 0.00023588378939485514,
+     "lam": 0.0007316318958059232,
+     "slope_fwd": 0.010151464753031829,
+     "pred": 7321.221298833903,
+     "actual": 750.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5247546505164445
+    },
+    {
+     "t": 775.0,
+     "D": 0.00013372727702524708,
+     "lam": 0.000762178059818949,
+     "slope_fwd": 0.011207719571650928,
+     "pred": 7772.430245334764,
+     "actual": 725.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5252983612807408
+    },
+    {
+     "t": 800.0,
+     "D": 0.0011273627094608813,
+     "lam": 0.0008111628657751661,
+     "slope_fwd": -0.007171448682292159,
+     "pred": 4674.94524945801,
+     "actual": 700.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5265337283726905
+    },
+    {
+     "t": 825.0,
+     "D": 0.0013876727747664098,
+     "lam": 0.0008039016995881861,
+     "slope_fwd": -0.0036639308317673175,
+     "pred": 4458.747787228169,
+     "actual": 675.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5268774676634052
+    },
+    {
+     "t": 850.0,
+     "D": 0.0002604684967030559,
+     "lam": 0.0008170881907105876,
+     "slope_fwd": 0.008077365083691833,
+     "pred": 6434.184735823081,
+     "actual": 650.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.528824054792822
+    },
+    {
+     "t": 875.0,
+     "D": 0.0011292902485017713,
+     "lam": 0.000897758490075452,
+     "slope_fwd": -0.0020383147072851222,
+     "pred": 4222.108407343421,
+     "actual": 625.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5297389145902264
+    },
+    {
+     "t": 900.0,
+     "D": 0.0005099050773199338,
+     "lam": 0.0007970316431950037,
+     "slope_fwd": NaN,
+     "pred": 5753.2893932984125,
+     "actual": 600.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5306988242629872
+    },
+    {
+     "t": 925.0,
+     "D": 0.000627360084643659,
+     "lam": 0.0008905611361869721,
+     "slope_fwd": NaN,
+     "pred": 4916.290901365661,
+     "actual": 575.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5315261661314507
+    },
+    {
+     "t": 950.0,
+     "D": 0.0009591663545247781,
+     "lam": 0.0009302898117299873,
+     "slope_fwd": NaN,
+     "pred": 4249.980713601805,
+     "actual": 550.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5326354403815969
+    },
+    {
+     "t": 975.0,
+     "D": 0.0006381895291013783,
+     "lam": 0.0009383882032573126,
+     "slope_fwd": NaN,
+     "pred": 4647.482739537859,
+     "actual": 525.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5344726866619411
+    },
+    {
+     "t": 1025.0,
+     "D": 0.0011407479161981132,
+     "lam": 0.0010192213071561853,
+     "slope_fwd": -0.001067267785435444,
+     "pred": 3709.046175503237,
+     "actual": 475.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5370496584275619
+    },
+    {
+     "t": 1050.0,
+     "D": 0.001038378417419935,
+     "lam": 0.001015811472159785,
+     "slope_fwd": 0.004559620533156026,
+     "pred": 3814.056869131271,
+     "actual": 450.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5389895617429964
+    },
+    {
+     "t": 1075.0,
+     "D": 0.001232415734067769,
+     "lam": 0.001100400402613863,
+     "slope_fwd": 0.0063484519519287595,
+     "pred": 3365.181203096052,
+     "actual": 425.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5397392947599264
+    },
+    {
+     "t": 1100.0,
+     "D": 0.0007834773296688318,
+     "lam": 0.0011522224628386906,
+     "slope_fwd": 0.005828545634407493,
+     "pred": 3606.973732733628,
+     "actual": 400.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5418091542771121
+    },
+    {
+     "t": 1125.0,
+     "D": 0.0011492532208249484,
+     "lam": 0.0011912677457376665,
+     "slope_fwd": 0.0041481367437908164,
+     "pred": 3167.1390925190267,
+     "actual": 375.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5440209928736139
+    },
+    {
+     "t": 1150.0,
+     "D": 0.0019013131844575193,
+     "lam": 0.0013142815138739352,
+     "slope_fwd": 0.0022934925204454405,
+     "pred": 2487.6544132757563,
+     "actual": 350.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5468091688639646
+    },
+    {
+     "t": 1175.0,
+     "D": 0.0017493665901647162,
+     "lam": 0.001355322007907652,
+     "slope_fwd": 0.004970111799002316,
+     "pred": 2473.7805568915674,
+     "actual": 325.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5488233338289319
+    },
+    {
+     "t": 1200.0,
+     "D": 0.0013158519731365655,
+     "lam": 0.0015462588839536937,
+     "slope_fwd": 0.004858031778612711,
+     "pred": 2352.4771298126298,
+     "actual": 300.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5515351502975915
+    },
+    {
+     "t": 1225.0,
+     "D": 0.002320214591453678,
+     "lam": 0.0016778647595846,
+     "slope_fwd": 0.0020578031766629403,
+     "pred": 1829.9230079016365,
+     "actual": 275.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5558716790137799
+    },
+    {
+     "t": 1250.0,
+     "D": 0.0021990565122707514,
+     "lam": 0.0017955038739342264,
+     "slope_fwd": 0.004335001488419986,
+     "pred": 1739.8985546399228,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5584884137588355
+    },
+    {
+     "t": 1275.0,
+     "D": 0.002518707103585247,
+     "lam": 0.0018797855358269862,
+     "slope_fwd": 0.006545786099553883,
+     "pred": 1589.6905432780159,
+     "actual": 225.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5624022826805366
+    },
+    {
+     "t": 1300.0,
+     "D": 0.002317978100933774,
+     "lam": 0.002338956449740764,
+     "slope_fwd": 0.008468104636818477,
+     "pred": 1313.1188091563708,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.568001831088967
+    },
+    {
+     "t": 1325.0,
+     "D": 0.0029228279721678543,
+     "lam": 0.002585690499407802,
+     "slope_fwd": 0.009749979122326065,
+     "pred": 1098.148202523399,
+     "actual": 175.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5757155680718647
+    },
+    {
+     "t": 1350.0,
+     "D": 0.003509594973407128,
+     "lam": 0.002980795042651721,
+     "slope_fwd": 0.014808040082185364,
+     "pred": 891.2126894967648,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5823105288354189
+    },
+    {
+     "t": 1375.0,
+     "D": 0.004639313058780696,
+     "lam": 0.003793803631442344,
+     "slope_fwd": 0.02104143634591517,
+     "pred": 626.6683594592965,
+     "actual": 125.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5917813831908809
+    },
+    {
+     "t": 1400.0,
+     "D": 0.005302620004524212,
+     "lam": 0.004889788759176908,
+     "slope_fwd": 0.024745828546832112,
+     "pred": 458.8791207654344,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6041617916879957
+    },
+    {
+     "t": 1425.0,
+     "D": 0.008044179781159833,
+     "lam": 0.006483602691487607,
+     "slope_fwd": 0.025213117555409073,
+     "pred": 281.79922043106785,
+     "actual": 75.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6212638403281363
+    },
+    {
+     "t": 1450.0,
+     "D": 0.016967748446994443,
+     "lam": 0.010601207302624711,
+     "slope_fwd": 0.021428704357310757,
+     "pred": 101.94203193723608,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6456382647052478
+    },
+    {
+     "t": 1475.0,
+     "D": 0.03598813044683139,
+     "lam": 0.01942601641859691,
+     "slope_fwd": 0.016290183232973994,
+     "pred": 16.927496819868118,
+     "actual": 25.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6855544502719865
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn2_s1_lr0.1_init0.3": {
+   "meta": {
+    "model": "attn2",
+    "seed": 1,
+    "lr": 0.1,
+    "init": 0.3,
+    "steps": 100000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 20480,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 1001,
+   "t_end": 10000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 0.0012630336344577125,
+   "T_rho08": NaN,
+   "criterion_counts": {
+    "copy": 998,
+    "routing": 0,
+    "small_growing": 0,
+    "factors": 537,
+    "background": 120
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn2_s1_lr0.1_init1": {
+   "meta": {
+    "model": "attn2",
+    "seed": 1,
+    "lr": 0.1,
+    "init": 1.0,
+    "steps": 100000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 20480,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 1001,
+   "t_end": 10000.0,
+   "diverged": false,
+   "T_Dstar": 1180.0,
+   "T_D025": 1290.0,
+   "max_abs_D": 0.5774758290507557,
+   "T_rho08": 1250.0,
+   "criterion_counts": {
+    "copy": 996,
+    "routing": 876,
+    "small_growing": 45,
+    "factors": 103,
+    "background": 4
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 10.0,
+     "D": 0.003911114539573136,
+     "lam": 0.0022481458941540095,
+     "slope_fwd": -0.06229831916598717,
+     "pred": 1133.4676411310918,
+     "actual": 1170.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5172625194121685
+    },
+    {
+     "t": 20.0,
+     "D": 0.0007818068865644153,
+     "lam": 0.0025095362046433085,
+     "slope_fwd": NaN,
+     "pred": 1656.9478116296184,
+     "actual": 1160.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5155997333133044
+    },
+    {
+     "t": 30.0,
+     "D": 0.00035464515082119674,
+     "lam": 0.002519359779300672,
+     "slope_fwd": NaN,
+     "pred": 1964.2532244316783,
+     "actual": 1150.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5139685247469428
+    },
+    {
+     "t": 40.0,
+     "D": 0.00024490573523776446,
+     "lam": 0.0024096089885818246,
+     "slope_fwd": NaN,
+     "pred": 2207.372618228999,
+     "actual": 1140.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5139372049930807
+    },
+    {
+     "t": 50.0,
+     "D": 0.00031014157671920424,
+     "lam": 0.0023202786688119067,
+     "slope_fwd": NaN,
+     "pred": 2190.5771321402462,
+     "actual": 1130.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.51347986163647
+    },
+    {
+     "t": 70.0,
+     "D": 0.00013932115806668418,
+     "lam": 0.002183220152872878,
+     "slope_fwd": 0.03722535064156429,
+     "pred": 2694.641911823157,
+     "actual": 1110.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5126950369732617
+    },
+    {
+     "t": 80.0,
+     "D": 0.0001459366217582693,
+     "lam": 0.0022288324629236612,
+     "slope_fwd": 0.03881208724628285,
+     "pred": 2618.6830780629966,
+     "actual": 1100.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.512661502553991
+    },
+    {
+     "t": 90.0,
+     "D": 0.00016804203180987415,
+     "lam": 0.0021822324064372516,
+     "slope_fwd": 0.009781137452218314,
+     "pred": 2609.971389918703,
+     "actual": 1090.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5126792864837281
+    },
+    {
+     "t": 100.0,
+     "D": 0.0003924816367627123,
+     "lam": 0.002148015849879375,
+     "slope_fwd": -0.0071801920994885565,
+     "pred": 2256.6353660157697,
+     "actual": 1080.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5118039271359752
+    },
+    {
+     "t": 110.0,
+     "D": 0.0005464214854801868,
+     "lam": 0.002110374163878035,
+     "slope_fwd": -0.03410490057021223,
+     "pred": 2140.0885835042545,
+     "actual": 1070.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5114610700857967
+    },
+    {
+     "t": 120.0,
+     "D": 0.0005635119535342031,
+     "lam": 0.0020503299217712444,
+     "slope_fwd": -0.02579460158433346,
+     "pred": 2187.740465819753,
+     "actual": 1060.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.51096986042604
+    },
+    {
+     "t": 130.0,
+     "D": 0.00022870240394870267,
+     "lam": 0.002090571329266029,
+     "slope_fwd": 0.015399234893551286,
+     "pred": 2576.9781669995855,
+     "actual": 1050.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5107533821766805
+    },
+    {
+     "t": 140.0,
+     "D": 0.00042367415369913287,
+     "lam": 0.002069631046269505,
+     "slope_fwd": 0.013207973201819961,
+     "pred": 2305.1517509151845,
+     "actual": 1040.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5105010708823402
+    },
+    {
+     "t": 150.0,
+     "D": 0.00011452092378964976,
+     "lam": 0.0019981642917542477,
+     "slope_fwd": NaN,
+     "pred": 3042.3027589253397,
+     "actual": 1030.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5106547156809326
+    },
+    {
+     "t": 160.0,
+     "D": 0.0002192670733463811,
+     "lam": 0.0019761841167800585,
+     "slope_fwd": NaN,
+     "pred": 2747.4604914066613,
+     "actual": 1020.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5109669939828121
+    },
+    {
+     "t": 170.0,
+     "D": 0.0006865784090087594,
+     "lam": 0.0020011245439970223,
+     "slope_fwd": NaN,
+     "pred": 2142.8240750874907,
+     "actual": 1010.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5109288334738536
+    },
+    {
+     "t": 180.0,
+     "D": 0.0003349167088832922,
+     "lam": 0.0019428540480499643,
+     "slope_fwd": NaN,
+     "pred": 2576.568434835523,
+     "actual": 1000.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5108784426260417
+    },
+    {
+     "t": 200.0,
+     "D": 0.00013886830538639434,
+     "lam": 0.0019110706748307425,
+     "slope_fwd": NaN,
+     "pred": 3080.080878836325,
+     "actual": 980.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5112851483645154
+    },
+    {
+     "t": 220.0,
+     "D": 0.00037711775372563903,
+     "lam": 0.0019018597861038874,
+     "slope_fwd": 0.010597318848575147,
+     "pred": 2569.7061567527867,
+     "actual": 960.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5115115067026654
+    },
+    {
+     "t": 230.0,
+     "D": 0.0002173059642402017,
+     "lam": 0.0018765832746434874,
+     "slope_fwd": NaN,
+     "pred": 2898.0712041809493,
+     "actual": 950.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5112676766383661
+    },
+    {
+     "t": 240.0,
+     "D": 0.00011104115939390661,
+     "lam": 0.0018743104188941417,
+     "slope_fwd": NaN,
+     "pred": 3259.800129630411,
+     "actual": 940.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5116829950191344
+    },
+    {
+     "t": 250.0,
+     "D": 0.0006730784565175424,
+     "lam": 0.0018177077016009523,
+     "slope_fwd": NaN,
+     "pred": 2369.9720150131448,
+     "actual": 930.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5121157624785928
+    },
+    {
+     "t": 260.0,
+     "D": 0.00036399700591528857,
+     "lam": 0.0018674073694248167,
+     "slope_fwd": NaN,
+     "pred": 2636.0786205053105,
+     "actual": 920.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5120447114098613
+    },
+    {
+     "t": 280.0,
+     "D": 0.00050418830918799,
+     "lam": 0.0018162196390250416,
+     "slope_fwd": 0.003944227204343819,
+     "pred": 2530.987088790281,
+     "actual": 900.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5117482653726798
+    },
+    {
+     "t": 290.0,
+     "D": 0.0004924691112820395,
+     "lam": 0.001806972963928881,
+     "slope_fwd": -0.00615819768411351,
+     "pred": 2556.9538870842307,
+     "actual": 890.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5113347423348157
+    },
+    {
+     "t": 300.0,
+     "D": 0.000552258485507259,
+     "lam": 0.0018217162255071626,
+     "slope_fwd": NaN,
+     "pred": 2473.36111618421,
+     "actual": 880.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.511981397238508
+    },
+    {
+     "t": 310.0,
+     "D": 0.0006562173782769898,
+     "lam": 0.001839433837684444,
+     "slope_fwd": NaN,
+     "pred": 2355.771701192104,
+     "actual": 870.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5121582858241728
+    },
+    {
+     "t": 320.0,
+     "D": 0.000531993359104161,
+     "lam": 0.0018604304455533845,
+     "slope_fwd": NaN,
+     "pred": 2441.9871696316536,
+     "actual": 860.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5122764411052766
+    },
+    {
+     "t": 330.0,
+     "D": 0.0003687852354315107,
+     "lam": 0.0018286169625530092,
+     "slope_fwd": NaN,
+     "pred": 2684.8508616884965,
+     "actual": 850.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5126513912712405
+    },
+    {
+     "t": 350.0,
+     "D": 5.886402824724604e-06,
+     "lam": 0.0018119607693513529,
+     "slope_fwd": 0.08069927973526594,
+     "pred": 4993.007217483905,
+     "actual": 830.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5128573588864551
+    },
+    {
+     "t": 360.0,
+     "D": 0.0004029419806473078,
+     "lam": 0.0018271416815184003,
+     "slope_fwd": 0.006248637479450337,
+     "pred": 2638.539610917758,
+     "actual": 820.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5135490844251676
+    },
+    {
+     "t": 370.0,
+     "D": 4.589566747655993e-05,
+     "lam": 0.00176593268236754,
+     "slope_fwd": 0.032785842694119965,
+     "pred": 3960.177889064184,
+     "actual": 810.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5131574521232397
+    },
+    {
+     "t": 380.0,
+     "D": 0.0005117609171437303,
+     "lam": 0.0017463521070760879,
+     "slope_fwd": 0.009765923864990832,
+     "pred": 2623.7095649657335,
+     "actual": 800.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5134067896633583
+    },
+    {
+     "t": 390.0,
+     "D": 0.0002953250413496993,
+     "lam": 0.0017875131354474615,
+     "slope_fwd": 0.022523479757369784,
+     "pred": 2870.8609731569277,
+     "actual": 790.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5138973833445689
+    },
+    {
+     "t": 400.0,
+     "D": 0.00021710291973028487,
+     "lam": 0.0018110379998884482,
+     "slope_fwd": 0.022332068943704576,
+     "pred": 3003.474669869344,
+     "actual": 780.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5137805459508794
+    },
+    {
+     "t": 410.0,
+     "D": 0.0003630011029462458,
+     "lam": 0.0017626453659333463,
+     "slope_fwd": 0.01180018057725349,
+     "pred": 2794.3070721560503,
+     "actual": 770.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5143732138834222
+    },
+    {
+     "t": 420.0,
+     "D": 0.0007521901165891244,
+     "lam": 0.0018116428555543071,
+     "slope_fwd": -0.011547892266307716,
+     "pred": 2316.5654118484554,
+     "actual": 760.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5147577665619368
+    },
+    {
+     "t": 430.0,
+     "D": 0.0004892833562073309,
+     "lam": 0.001765444095627087,
+     "slope_fwd": -0.02095674394857887,
+     "pred": 2620.777691953877,
+     "actual": 750.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5152511112364442
+    },
+    {
+     "t": 440.0,
+     "D": 0.0005711814974035712,
+     "lam": 0.0017687068336077704,
+     "slope_fwd": -0.022349998519229527,
+     "pred": 2528.4412212555726,
+     "actual": 740.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5151488262508221
+    },
+    {
+     "t": 450.0,
+     "D": 0.0007514885296835481,
+     "lam": 0.0017609325792566231,
+     "slope_fwd": 0.0025908453585061315,
+     "pred": 2383.8063921417233,
+     "actual": 730.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5149514737323793
+    },
+    {
+     "t": 460.0,
+     "D": 0.000340711954283908,
+     "lam": 0.0017787820788231555,
+     "slope_fwd": 0.023923555940190917,
+     "pred": 2804.582378207746,
+     "actual": 720.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5155055495185179
+    },
+    {
+     "t": 470.0,
+     "D": 0.00022216922983693869,
+     "lam": 0.0017819204960864772,
+     "slope_fwd": 0.030790675874492333,
+     "pred": 3039.6074955483386,
+     "actual": 710.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.515689470319588
+    },
+    {
+     "t": 480.0,
+     "D": 0.00034361277557239524,
+     "lam": 0.0017816673989431019,
+     "slope_fwd": 0.0042476986410754265,
+     "pred": 2795.282057930424,
+     "actual": 700.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.516079415811125
+    },
+    {
+     "t": 490.0,
+     "D": 0.0008518063685465089,
+     "lam": 0.001822808033356859,
+     "slope_fwd": -0.01276530911289237,
+     "pred": 2234.145875950797,
+     "actual": 690.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5166531649881974
+    },
+    {
+     "t": 500.0,
+     "D": 0.0005755092410607053,
+     "lam": 0.001775394950113848,
+     "slope_fwd": 0.002379589421197503,
+     "pred": 2514.6646939848792,
+     "actual": 680.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5171972928558686
+    },
+    {
+     "t": 510.0,
+     "D": 0.0008003932941025739,
+     "lam": 0.0017689909309420817,
+     "slope_fwd": 0.006079869959469774,
+     "pred": 2337.3070984126293,
+     "actual": 670.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5176176705390193
+    },
+    {
+     "t": 520.0,
+     "D": 0.0004383546595697091,
+     "lam": 0.0018073631231667997,
+     "slope_fwd": 0.004130688447949629,
+     "pred": 2620.8070287169153,
+     "actual": 660.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5175115438066497
+    },
+    {
+     "t": 530.0,
+     "D": 0.0005155360675948885,
+     "lam": 0.0017834859826310922,
+     "slope_fwd": -0.016126147851147934,
+     "pred": 2564.960454814283,
+     "actual": 650.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5180239586693831
+    },
+    {
+     "t": 540.0,
+     "D": 0.00080769356484913,
+     "lam": 0.0017737214906204414,
+     "slope_fwd": -0.007409523522885797,
+     "pred": 2325.9545374310273,
+     "actual": 640.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5181970609592965
+    },
+    {
+     "t": 550.0,
+     "D": 0.0007991267018843467,
+     "lam": 0.0017715873089235302,
+     "slope_fwd": 0.010684551630684458,
+     "pred": 2334.775573750412,
+     "actual": 630.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5186194152863751
+    },
+    {
+     "t": 560.0,
+     "D": 0.0004328566493823722,
+     "lam": 0.0018652371742654307,
+     "slope_fwd": -0.10300576506554297,
+     "pred": 2546.2561761744632,
+     "actual": 620.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5186392376252096
+    },
+    {
+     "t": 570.0,
+     "D": 0.000314438320467558,
+     "lam": 0.0018043408982668897,
+     "slope_fwd": NaN,
+     "pred": 2809.3307377295605,
+     "actual": 610.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5187198500260803
+    },
+    {
+     "t": 580.0,
+     "D": 0.0008889778722706045,
+     "lam": 0.0018219459287839423,
+     "slope_fwd": NaN,
+     "pred": 2211.7593481382996,
+     "actual": 600.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5194124983910392
+    },
+    {
+     "t": 590.0,
+     "D": 0.0009513806284553268,
+     "lam": 0.0018139758771701176,
+     "slope_fwd": NaN,
+     "pred": 2184.0775897714298,
+     "actual": 590.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5196227393440311
+    },
+    {
+     "t": 600.0,
+     "D": 1.4427560580556708e-06,
+     "lam": 0.001870169256067163,
+     "slope_fwd": NaN,
+     "pred": 5589.452952952674,
+     "actual": 580.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5206411558076214
+    },
+    {
+     "t": 620.0,
+     "D": 0.0007900958278390837,
+     "lam": 0.0018664870930843033,
+     "slope_fwd": 0.008207573942115942,
+     "pred": 2222.1552244380446,
+     "actual": 560.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.52190782994329
+    },
+    {
+     "t": 630.0,
+     "D": 0.0008140929486837552,
+     "lam": 0.0018683832525631142,
+     "slope_fwd": 0.0070377788931695,
+     "pred": 2203.8860237618032,
+     "actual": 550.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5226391247562826
+    },
+    {
+     "t": 640.0,
+     "D": 0.0006954852521998857,
+     "lam": 0.0018583626529294173,
+     "slope_fwd": -0.005052294646158038,
+     "pred": 2300.502795368624,
+     "actual": 540.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5231112355964523
+    },
+    {
+     "t": 650.0,
+     "D": 0.0009866169225052038,
+     "lam": 0.0018680034198944955,
+     "slope_fwd": -0.019669253138448715,
+     "pred": 2101.4396449192836,
+     "actual": 530.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5237570278548997
+    },
+    {
+     "t": 660.0,
+     "D": 0.001081851592124653,
+     "lam": 0.0019058519328640547,
+     "slope_fwd": -0.013001819333406297,
+     "pred": 2011.3571936035507,
+     "actual": 520.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5246992731567248
+    },
+    {
+     "t": 670.0,
+     "D": 0.0009280204325079712,
+     "lam": 0.0018752251492868668,
+     "slope_fwd": 0.003475034840034112,
+     "pred": 2125.9977958347176,
+     "actual": 510.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5246932641593713
+    },
+    {
+     "t": 680.0,
+     "D": 0.0005570244414932791,
+     "lam": 0.0018722735016321317,
+     "slope_fwd": 0.017029098420871525,
+     "pred": 2401.9830227405478,
+     "actual": 500.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5260733529296389
+    },
+    {
+     "t": 690.0,
+     "D": 0.000514260151607428,
+     "lam": 0.001889276019485765,
+     "slope_fwd": 0.0032934391212157206,
+     "pred": 2422.6470712894184,
+     "actual": 490.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5269574312370626
+    },
+    {
+     "t": 700.0,
+     "D": 0.0007586196738400286,
+     "lam": 0.0019485545600610888,
+     "slope_fwd": -0.01077092769304319,
+     "pred": 2149.42799495178,
+     "actual": 480.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5278359232010597
+    },
+    {
+     "t": 710.0,
+     "D": 0.0009461108790235911,
+     "lam": 0.0019482241218574093,
+     "slope_fwd": -0.0029404744502012498,
+     "pred": 2036.428185774692,
+     "actual": 470.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5285229558415213
+    },
+    {
+     "t": 720.0,
+     "D": 0.0009622254607138173,
+     "lam": 0.001972261368540172,
+     "slope_fwd": 0.005848809174110843,
+     "pred": 2003.0456193957048,
+     "actual": 460.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5296329927603797
+    },
+    {
+     "t": 730.0,
+     "D": 0.0005383598010096877,
+     "lam": 0.002004480570141803,
+     "slope_fwd": 0.020460598572451038,
+     "pred": 2260.5612846361587,
+     "actual": 450.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5301611111681379
+    },
+    {
+     "t": 740.0,
+     "D": 0.0005869094259615897,
+     "lam": 0.002060979316318331,
+     "slope_fwd": 0.015885800995062472,
+     "pred": 2156.696935863947,
+     "actual": 440.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5311112437589859
+    },
+    {
+     "t": 750.0,
+     "D": 0.0010457872069136094,
+     "lam": 0.002031017802386695,
+     "slope_fwd": 0.009820384409397729,
+     "pred": 1904.0961093544681,
+     "actual": 430.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.531950470507644
+    },
+    {
+     "t": 760.0,
+     "D": 0.00092490424200895,
+     "lam": 0.002001561254753252,
+     "slope_fwd": 0.0023082364940139165,
+     "pred": 1993.4878660013935,
+     "actual": 420.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.532771670241225
+    },
+    {
+     "t": 770.0,
+     "D": 0.001192905479109841,
+     "lam": 0.0020141948547386665,
+     "slope_fwd": -0.0027882796273361863,
+     "pred": 1854.6522876094332,
+     "actual": 410.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5337535860974182
+    },
+    {
+     "t": 780.0,
+     "D": 0.0012160334343718534,
+     "lam": 0.0020319304825859056,
+     "slope_fwd": 0.003084373713693591,
+     "pred": 1829.0137181075777,
+     "actual": 400.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5348066078863588
+    },
+    {
+     "t": 790.0,
+     "D": 0.0014902731966172666,
+     "lam": 0.002031880825356706,
+     "slope_fwd": 0.0016365759210458367,
+     "pred": 1728.9712590436122,
+     "actual": 390.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5352989919232545
+    },
+    {
+     "t": 800.0,
+     "D": 0.0009287301858646497,
+     "lam": 0.002050720617181415,
+     "slope_fwd": 0.010518117436067016,
+     "pred": 1943.6874966816385,
+     "actual": 380.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5364266737452813
+    },
+    {
+     "t": 810.0,
+     "D": 0.0011873733243265346,
+     "lam": 0.002066657888347998,
+     "slope_fwd": -0.0029248264703119193,
+     "pred": 1809.8203140108283,
+     "actual": 370.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5381057801026999
+    },
+    {
+     "t": 820.0,
+     "D": 0.00158950222951885,
+     "lam": 0.002093826513754201,
+     "slope_fwd": -0.003617693684053353,
+     "pred": 1647.0333519766716,
+     "actual": 360.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.539022338280956
+    },
+    {
+     "t": 830.0,
+     "D": 0.0012362829934602611,
+     "lam": 0.0021141685752818747,
+     "slope_fwd": 0.0026285645376101633,
+     "pred": 1750.0561481935015,
+     "actual": 350.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5402349353485849
+    },
+    {
+     "t": 840.0,
+     "D": 0.0015400055140206807,
+     "lam": 0.00214464358355629,
+     "slope_fwd": 0.0025209422845964414,
+     "pred": 1622.757755722334,
+     "actual": 340.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5412084832861812
+    },
+    {
+     "t": 850.0,
+     "D": 0.0010421852462122129,
+     "lam": 0.0021637680404843797,
+     "slope_fwd": 0.013658824357652446,
+     "pred": 1788.8716470537588,
+     "actual": 330.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5419201655665314
+    },
+    {
+     "t": 860.0,
+     "D": 0.0014447423660630745,
+     "lam": 0.002190253863139705,
+     "slope_fwd": 0.00829846573545064,
+     "pred": 1618.1192750238747,
+     "actual": 320.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5433098431551314
+    },
+    {
+     "t": 870.0,
+     "D": 0.0014556681591867426,
+     "lam": 0.0022114993686646834,
+     "slope_fwd": 0.003730695697498098,
+     "pred": 1599.16753510608,
+     "actual": 310.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5447151239590886
+    },
+    {
+     "t": 880.0,
+     "D": 0.001478104404555748,
+     "lam": 0.0022428781124428964,
+     "slope_fwd": 0.0015354835808836286,
+     "pred": 1569.974991857543,
+     "actual": 300.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5455182765962736
+    },
+    {
+     "t": 890.0,
+     "D": 0.002039788653933683,
+     "lam": 0.0022594502787169203,
+     "slope_fwd": -0.011600943392172295,
+     "pred": 1415.9093625944279,
+     "actual": 290.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5474835105255165
+    },
+    {
+     "t": 900.0,
+     "D": 0.00184811038558812,
+     "lam": 0.0022700068618387898,
+     "slope_fwd": 0.00018823096717969032,
+     "pred": 1452.7970628511994,
+     "actual": 280.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5489848373977158
+    },
+    {
+     "t": 910.0,
+     "D": 0.0015687798845559122,
+     "lam": 0.002328824177413055,
+     "slope_fwd": 0.0070990251168637705,
+     "pred": 1486.468950885305,
+     "actual": 270.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5507709252579763
+    },
+    {
+     "t": 920.0,
+     "D": 0.0018199493154992712,
+     "lam": 0.002322496880062991,
+     "slope_fwd": 0.010300283310357707,
+     "pred": 1426.5742967388335,
+     "actual": 260.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5518440924046529
+    },
+    {
+     "t": 930.0,
+     "D": 0.0011508221014225046,
+     "lam": 0.002403463074006229,
+     "slope_fwd": 0.013723238198964717,
+     "pred": 1569.213393972641,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5540528963980598
+    },
+    {
+     "t": 940.0,
+     "D": 0.002178172146495848,
+     "lam": 0.002391409791537525,
+     "slope_fwd": 0.006000035962960871,
+     "pred": 1310.3303985516247,
+     "actual": 240.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5552242040942758
+    },
+    {
+     "t": 950.0,
+     "D": 0.00204502645414153,
+     "lam": 0.0024137531969557796,
+     "slope_fwd": 0.004485957100744232,
+     "pred": 1324.332696498583,
+     "actual": 230.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5573451939726586
+    },
+    {
+     "t": 960.0,
+     "D": 0.002284976486155988,
+     "lam": 0.002437159852846662,
+     "slope_fwd": 0.005048122614620817,
+     "pred": 1266.091458077046,
+     "actual": 220.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5592568677153075
+    },
+    {
+     "t": 970.0,
+     "D": 0.0022315661110544,
+     "lam": 0.002503473028844126,
+     "slope_fwd": 0.007265688567249469,
+     "pred": 1242.0023458094395,
+     "actual": 210.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5611958787468564
+    },
+    {
+     "t": 980.0,
+     "D": 0.002814659810870013,
+     "lam": 0.0025145480133942156,
+     "slope_fwd": 0.0050699418053687505,
+     "pred": 1144.2142224079485,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.563536307521345
+    },
+    {
+     "t": 990.0,
+     "D": 0.0023058877529009703,
+     "lam": 0.002565677362188382,
+     "slope_fwd": 0.009661293560127411,
+     "pred": 1199.1208661744026,
+     "actual": 190.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5659210449317734
+    },
+    {
+     "t": 1000.0,
+     "D": 0.002893251070340177,
+     "lam": 0.00262141918702966,
+     "slope_fwd": 0.007168907240839232,
+     "pred": 1087.0608607115632,
+     "actual": 180.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5684589964260591
+    },
+    {
+     "t": 1010.0,
+     "D": 0.0031652066896101856,
+     "lam": 0.0026351605393018906,
+     "slope_fwd": 0.0032872180321379483,
+     "pred": 1047.3003849402096,
+     "actual": 170.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5710940964648593
+    },
+    {
+     "t": 1020.0,
+     "D": 0.0030955394524778083,
+     "lam": 0.002800218876826101,
+     "slope_fwd": 0.0066221871821909115,
+     "pred": 993.5154853247851,
+     "actual": 160.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.573616075235843
+    },
+    {
+     "t": 1030.0,
+     "D": 0.0036137272968977275,
+     "lam": 0.002810992937760319,
+     "slope_fwd": 0.007118010945695151,
+     "pred": 934.6459886927738,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5771081555623193
+    },
+    {
+     "t": 1040.0,
+     "D": 0.0038750768036182924,
+     "lam": 0.002940428530356141,
+     "slope_fwd": 0.011493946695733259,
+     "pred": 869.756736519254,
+     "actual": 140.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5806503589047827
+    },
+    {
+     "t": 1050.0,
+     "D": 0.0033343495167680514,
+     "lam": 0.0030634784470483845,
+     "slope_fwd": 0.01388301045667676,
+     "pred": 883.8793676317584,
+     "actual": 130.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5840594025678281
+    },
+    {
+     "t": 1060.0,
+     "D": 0.00448753075654373,
+     "lam": 0.003279809643501781,
+     "slope_fwd": 0.010453185973438256,
+     "pred": 735.0183882127568,
+     "actual": 120.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5879202144575492
+    },
+    {
+     "t": 1070.0,
+     "D": 0.004793552169367695,
+     "lam": 0.0035115966428394475,
+     "slope_fwd": 0.011739549830956793,
+     "pred": 667.7165765542939,
+     "actual": 110.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5924014123021264
+    },
+    {
+     "t": 1080.0,
+     "D": 0.005741759897652047,
+     "lam": 0.003781560733000679,
+     "slope_fwd": 0.01195349205119644,
+     "pred": 572.3185193944579,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5963581555028491
+    },
+    {
+     "t": 1090.0,
+     "D": 0.0059014409899823955,
+     "lam": 0.004194769963297804,
+     "slope_fwd": 0.01485971938139852,
+     "pred": 509.4025339751843,
+     "actual": 90.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6012482478493758
+    },
+    {
+     "t": 1100.0,
+     "D": 0.006820954965801918,
+     "lam": 0.004614778138129566,
+     "slope_fwd": 0.01708626939980215,
+     "pred": 431.66181762998633,
+     "actual": 80.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6068084266764757
+    },
+    {
+     "t": 1110.0,
+     "D": 0.007910036119330336,
+     "lam": 0.005295178738353347,
+     "slope_fwd": 0.020102967651123342,
+     "pred": 348.22066420847324,
+     "actual": 70.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6130517948974149
+    },
+    {
+     "t": 1120.0,
+     "D": 0.00901574481341198,
+     "lam": 0.005972671656356784,
+     "slope_fwd": 0.024081582136819043,
+     "pred": 286.8147843043694,
+     "actual": 60.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6203516911575795
+    },
+    {
+     "t": 1130.0,
+     "D": 0.010790822805216328,
+     "lam": 0.00701067723636645,
+     "slope_fwd": 0.029383585634943584,
+     "pred": 218.71310304171536,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6288724840573027
+    },
+    {
+     "t": 1140.0,
+     "D": 0.013722421680715606,
+     "lam": 0.008286169127689562,
+     "slope_fwd": 0.034800889532268335,
+     "pred": 156.0421796176556,
+     "actual": 40.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6385786149327657
+    },
+    {
+     "t": 1150.0,
+     "D": 0.017518393916535188,
+     "lam": 0.010224324598537619,
+     "slope_fwd": 0.038956058187628,
+     "pred": 102.57612475474698,
+     "actual": 30.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6501302787962503
+    },
+    {
+     "t": 1160.0,
+     "D": 0.023588844056804694,
+     "lam": 0.013869368853462844,
+     "slope_fwd": 0.03785130138089767,
+     "pred": 54.16606354288278,
+     "actual": 20.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.664749944466392
+    },
+    {
+     "t": 1170.0,
+     "D": 0.035766221912460504,
+     "lam": 0.018604719603715666,
+     "slope_fwd": 0.031765352751208606,
+     "pred": 18.007209275540845,
+     "actual": 10.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6821990638840282
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn2_s1_lr0.25_init0.3": {
+   "meta": {
+    "model": "attn2",
+    "seed": 1,
+    "lr": 0.25,
+    "init": 0.3,
+    "steps": 40000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 20480,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 401,
+   "t_end": 10000.0,
+   "diverged": false,
+   "T_Dstar": NaN,
+   "T_D025": NaN,
+   "max_abs_D": 0.0014381291433160056,
+   "T_rho08": NaN,
+   "criterion_counts": {
+    "copy": 399,
+    "routing": 0,
+    "small_growing": 0,
+    "factors": 0,
+    "background": 0
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "attn2_s1_lr0.25_init1": {
+   "meta": {
+    "model": "attn2",
+    "seed": 1,
+    "lr": 0.25,
+    "init": 1.0,
+    "steps": 40000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 20480,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 401,
+   "t_end": 10000.0,
+   "diverged": false,
+   "T_Dstar": 1600.0,
+   "T_D025": 1725.0,
+   "max_abs_D": 0.55110572534527,
+   "T_rho08": 1650.0,
+   "criterion_counts": {
+    "copy": 395,
+    "routing": 335,
+    "small_growing": 18,
+    "factors": 53,
+    "background": 5
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 100.0,
+     "D": 0.00031133619082319926,
+     "lam": 0.001108403434128575,
+     "slope_fwd": NaN,
+     "pred": 4582.180819975285,
+     "actual": 1500.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.51345227405222
+    },
+    {
+     "t": 125.0,
+     "D": 0.0003033391479638487,
+     "lam": 0.001024768815151264,
+     "slope_fwd": NaN,
+     "pred": 4981.53996214854,
+     "actual": 1475.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5127595659339653
+    },
+    {
+     "t": 200.0,
+     "D": 0.000321384045530433,
+     "lam": 0.0009630996649168084,
+     "slope_fwd": 0.015202813854857711,
+     "pred": 5240.518356233676,
+     "actual": 1400.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5124457936518209
+    },
+    {
+     "t": 225.0,
+     "D": 7.500682618377585e-05,
+     "lam": 0.0009518567610505548,
+     "slope_fwd": 0.01460329830242654,
+     "pred": 6831.068943667078,
+     "actual": 1375.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5116096937135095
+    },
+    {
+     "t": 250.0,
+     "D": 0.0005457071927644549,
+     "lam": 0.0009090553098162118,
+     "slope_fwd": -0.0008175683553659241,
+     "pred": 4969.65991036877,
+     "actual": 1350.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5106712071322641
+    },
+    {
+     "t": 275.0,
+     "D": 0.0007800843202544949,
+     "lam": 0.0009062119882075949,
+     "slope_fwd": -0.03527168351844059,
+     "pred": 4590.952582637767,
+     "actual": 1325.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5105835704033552
+    },
+    {
+     "t": 300.0,
+     "D": 0.0006665246329576475,
+     "lam": 0.0008443772701907156,
+     "slope_fwd": NaN,
+     "pred": 5113.47396386347,
+     "actual": 1300.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5101793372029522
+    },
+    {
+     "t": 325.0,
+     "D": 0.00042115213812866963,
+     "lam": 0.0008892276241718247,
+     "slope_fwd": NaN,
+     "pred": 5371.835076793816,
+     "actual": 1275.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5097674375354131
+    },
+    {
+     "t": 350.0,
+     "D": 0.0006705447542285696,
+     "lam": 0.0008655366132186592,
+     "slope_fwd": NaN,
+     "pred": 4981.519869318733,
+     "actual": 1250.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5093024436160208
+    },
+    {
+     "t": 375.0,
+     "D": 9.463430048111045e-06,
+     "lam": 0.0008524063705714068,
+     "slope_fwd": NaN,
+     "pred": 10056.639272828255,
+     "actual": 1225.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5094403892191756
+    },
+    {
+     "t": 425.0,
+     "D": 0.0013246622168166158,
+     "lam": 0.0008475019196163035,
+     "slope_fwd": NaN,
+     "pred": 4284.197386642603,
+     "actual": 1175.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5102635385639913
+    },
+    {
+     "t": 450.0,
+     "D": 0.0001988976718898774,
+     "lam": 0.0008001517222038472,
+     "slope_fwd": NaN,
+     "pred": 6907.424742302205,
+     "actual": 1150.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5102536296885467
+    },
+    {
+     "t": 550.0,
+     "D": 0.000846618944324806,
+     "lam": 0.0008255689954125133,
+     "slope_fwd": 0.006461395075209282,
+     "pred": 4940.26253685454,
+     "actual": 1050.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5118887220559711
+    },
+    {
+     "t": 575.0,
+     "D": 7.36006197821055e-05,
+     "lam": 0.0008087921079698963,
+     "slope_fwd": NaN,
+     "pred": 8062.794843691908,
+     "actual": 1025.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5112098931133648
+    },
+    {
+     "t": 600.0,
+     "D": 0.00013026824575440395,
+     "lam": 0.0008628708833554685,
+     "slope_fwd": NaN,
+     "pred": 6895.797095251868,
+     "actual": 1000.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5126849267233679
+    },
+    {
+     "t": 625.0,
+     "D": 0.0007463267046796803,
+     "lam": 0.0007817881161570194,
+     "slope_fwd": NaN,
+     "pred": 5378.202547786939,
+     "actual": 975.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5134198723801127
+    },
+    {
+     "t": 650.0,
+     "D": 0.000596255990659524,
+     "lam": 0.0008188923751033422,
+     "slope_fwd": NaN,
+     "pred": 5408.657266434494,
+     "actual": 950.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.513185331408472
+    },
+    {
+     "t": 700.0,
+     "D": 0.0006304006548270189,
+     "lam": 0.0008119627096064504,
+     "slope_fwd": 0.005456641371134386,
+     "pred": 5386.235913763159,
+     "actual": 900.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.51415508235976
+    },
+    {
+     "t": 725.0,
+     "D": 0.0006065381282592932,
+     "lam": 0.0008002418825753423,
+     "slope_fwd": -0.00031576309754064873,
+     "pred": 5513.346386911748,
+     "actual": 875.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5127466151690181
+    },
+    {
+     "t": 750.0,
+     "D": 0.0008560862585351718,
+     "lam": 0.0008168147542399814,
+     "slope_fwd": NaN,
+     "pred": 4979.595585064111,
+     "actual": 850.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5140809968762929
+    },
+    {
+     "t": 775.0,
+     "D": 0.0009125062013255153,
+     "lam": 0.0009134686892328251,
+     "slope_fwd": NaN,
+     "pred": 4382.835941936843,
+     "actual": 825.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5145264557995028
+    },
+    {
+     "t": 800.0,
+     "D": 0.0010166031506477827,
+     "lam": 0.0009156340682931487,
+     "slope_fwd": NaN,
+     "pred": 4254.490210770576,
+     "actual": 800.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5155815665990944
+    },
+    {
+     "t": 825.0,
+     "D": 0.0005350561653518114,
+     "lam": 0.0009042825930355282,
+     "slope_fwd": NaN,
+     "pred": 5017.686501989567,
+     "actual": 775.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5170366573246945
+    },
+    {
+     "t": 900.0,
+     "D": 0.0007016601330504759,
+     "lam": 0.0009355522225272942,
+     "slope_fwd": NaN,
+     "pred": 4560.225539358188,
+     "actual": 700.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5191728624167846
+    },
+    {
+     "t": 950.0,
+     "D": 0.0006727052366697253,
+     "lam": 0.0009310572317152104,
+     "slope_fwd": 0.002858956743454397,
+     "pred": 4627.503968706101,
+     "actual": 650.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5217162953419988
+    },
+    {
+     "t": 975.0,
+     "D": 0.000523627129481663,
+     "lam": 0.0009811021366726486,
+     "slope_fwd": 0.0074603875842808335,
+     "pred": 4646.813280629706,
+     "actual": 625.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5229564643611925
+    },
+    {
+     "t": 1000.0,
+     "D": 0.0006192891082399065,
+     "lam": 0.0009749963946476403,
+     "slope_fwd": 0.008774758354164714,
+     "pred": 4503.817745315261,
+     "actual": 600.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.523138372105472
+    },
+    {
+     "t": 1025.0,
+     "D": 0.0002560854026414735,
+     "lam": 0.0009842641754306194,
+     "slope_fwd": 0.011784524091774254,
+     "pred": 5358.589109665012,
+     "actual": 575.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5254488469864104
+    },
+    {
+     "t": 1050.0,
+     "D": 0.001375140613262672,
+     "lam": 0.000982557373485567,
+     "slope_fwd": -0.005253367751529863,
+     "pred": 3657.2592220234237,
+     "actual": 550.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5275353554498808
+    },
+    {
+     "t": 1075.0,
+     "D": 0.0008928858720541485,
+     "lam": 0.0010032321437432816,
+     "slope_fwd": -0.005526617854404082,
+     "pred": 4012.3510193092525,
+     "actual": 525.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5282582533566061
+    },
+    {
+     "t": 1100.0,
+     "D": 0.0009932109975087655,
+     "lam": 0.001042309244003668,
+     "slope_fwd": -0.0033591489339392503,
+     "pred": 3759.7624510945548,
+     "actual": 500.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5295573761408758
+    },
+    {
+     "t": 1125.0,
+     "D": 0.0013145643221085985,
+     "lam": 0.001064711701188007,
+     "slope_fwd": 0.004731420027899012,
+     "pred": 3417.373646425615,
+     "actual": 475.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5292756064332305
+    },
+    {
+     "t": 1150.0,
+     "D": 0.0005877133900552137,
+     "lam": 0.0010822289724672755,
+     "slope_fwd": 0.011704806787386644,
+     "pred": 4105.9138133159195,
+     "actual": 450.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5315826677299309
+    },
+    {
+     "t": 1175.0,
+     "D": 0.0005817166087819722,
+     "lam": 0.001116525505399942,
+     "slope_fwd": 0.00978517689253135,
+     "pred": 3988.9772873232687,
+     "actual": 425.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5336367690423456
+    },
+    {
+     "t": 1200.0,
+     "D": 0.0009811134460706817,
+     "lam": 0.001102013297247861,
+     "slope_fwd": 0.003194301208757743,
+     "pred": 3567.189432337375,
+     "actual": 400.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5356476758129731
+    },
+    {
+     "t": 1225.0,
+     "D": 0.001838055925323975,
+     "lam": 0.0011868867155060189,
+     "slope_fwd": 7.359239822441337e-06,
+     "pred": 2783.1759438627455,
+     "actual": 375.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5383369966925353
+    },
+    {
+     "t": 1250.0,
+     "D": 0.0014280998766338865,
+     "lam": 0.0011899785774506073,
+     "slope_fwd": 0.003014062760058737,
+     "pred": 2988.018666650133,
+     "actual": 350.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5409525960265532
+    },
+    {
+     "t": 1275.0,
+     "D": 0.0016383165853192324,
+     "lam": 0.0012321754657118177,
+     "slope_fwd": 0.003385102700835256,
+     "pred": 2774.2426774965493,
+     "actual": 325.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5445880851417156
+    },
+    {
+     "t": 1300.0,
+     "D": 0.0015492021748524723,
+     "lam": 0.0013811624488823224,
+     "slope_fwd": 0.0048585775419632445,
+     "pred": 2515.477405085091,
+     "actual": 300.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5464965861566267
+    },
+    {
+     "t": 1325.0,
+     "D": 0.0017663772911456611,
+     "lam": 0.0014298467968173537,
+     "slope_fwd": 0.0022079532896014356,
+     "pred": 2338.077262445489,
+     "actual": 275.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5508569714517727
+    },
+    {
+     "t": 1350.0,
+     "D": 0.002004654864907407,
+     "lam": 0.0015406887225203722,
+     "slope_fwd": 0.005566841434620104,
+     "pred": 2087.7358610299552,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5546722117621632
+    },
+    {
+     "t": 1375.0,
+     "D": 0.002198864656166872,
+     "lam": 0.0016722562011196737,
+     "slope_fwd": 0.008117177783595948,
+     "pred": 1868.183739763311,
+     "actual": 225.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5596950855883702
+    },
+    {
+     "t": 1400.0,
+     "D": 0.0025486327652097743,
+     "lam": 0.002032084656278094,
+     "slope_fwd": 0.009974613921860121,
+     "pred": 1464.735217284793,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.564580808595908
+    },
+    {
+     "t": 1425.0,
+     "D": 0.0020644881246117573,
+     "lam": 0.002126388880306119,
+     "slope_fwd": 0.01078908731821759,
+     "pred": 1498.8512782421878,
+     "actual": 175.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5698884816496746
+    },
+    {
+     "t": 1450.0,
+     "D": 0.00414895506878495,
+     "lam": 0.0025312749046221094,
+     "slope_fwd": 0.01399377029461571,
+     "pred": 983.3647420116786,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5779447141569795
+    },
+    {
+     "t": 1475.0,
+     "D": 0.004753773155392211,
+     "lam": 0.0031691966469361817,
+     "slope_fwd": 0.022833016951730154,
+     "pred": 742.4860670859956,
+     "actual": 125.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.5867069585817534
+    },
+    {
+     "t": 1500.0,
+     "D": 0.005843650087401001,
+     "lam": 0.004422877366683999,
+     "slope_fwd": 0.03025347896703575,
+     "pred": 485.35539443907993,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6004634260417856
+    },
+    {
+     "t": 1525.0,
+     "D": 0.0067010797932130686,
+     "lam": 0.006529703619953283,
+     "slope_fwd": 0.03074847902161483,
+     "pred": 307.78645491797414,
+     "actual": 75.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6176655809948083
+    },
+    {
+     "t": 1550.0,
+     "D": 0.02009382966374315,
+     "lam": 0.011999680402375772,
+     "slope_fwd": 0.021268559725035857,
+     "pred": 75.96954159000312,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.647187233468924
+    },
+    {
+     "t": 1575.0,
+     "D": 0.04450213588583431,
+     "lam": 0.023400315639061784,
+     "slope_fwd": 0.01430531153558979,
+     "pred": 4.977959347645076,
+     "actual": 25.0,
+     "eligible_pre_intervention": false,
+     "rho": 0.6927208535208064
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "shift1_s0_lr0.1_init0.3": {
+   "meta": {
+    "model": "shift1",
+    "seed": 0,
+    "lr": 0.1,
+    "init": 0.3,
+    "steps": 30000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 15552,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 301,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": 820.0,
+   "T_D025": 890.0,
+   "max_abs_D": 0.4993555865610715,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 299,
+    "routing": 301,
+    "small_growing": 45,
+    "factors": 75,
+    "background": 0
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 0.0,
+     "D": 0.0006316959847346734,
+     "lam": 4.9539873772065906e-05,
+     "slope_fwd": NaN,
+     "pred": 88239.42634419598,
+     "actual": 820.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 30.0,
+     "D": 0.00034131849625298674,
+     "lam": 0.005918001299076918,
+     "slope_fwd": -0.027426227477965387,
+     "pred": 842.6767728507239,
+     "actual": 790.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 40.0,
+     "D": 0.00035017368346494936,
+     "lam": 0.006011330765263125,
+     "slope_fwd": 0.00617443720221167,
+     "pred": 825.3328935434093,
+     "actual": 780.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 50.0,
+     "D": 0.00024002724291361435,
+     "lam": 0.005874112750107,
+     "slope_fwd": 0.03330293159443806,
+     "pred": 908.9076227338325,
+     "actual": 770.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 60.0,
+     "D": 4.8788194739890705e-05,
+     "lam": 0.005818574622396899,
+     "slope_fwd": 0.039795554501730696,
+     "pred": 1191.4068928841057,
+     "actual": 760.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 70.0,
+     "D": 0.00023205516480913766,
+     "lam": 0.00585408424034722,
+     "slope_fwd": 0.006580307538428223,
+     "pred": 917.7871279386641,
+     "actual": 750.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 80.0,
+     "D": 0.00048494708559732003,
+     "lam": 0.005906568370432907,
+     "slope_fwd": -0.00840907414078644,
+     "pred": 784.8446357603531,
+     "actual": 740.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 90.0,
+     "D": 0.00040247110419548184,
+     "lam": 0.0058503086909163305,
+     "slope_fwd": -0.003683379241038337,
+     "pred": 824.256502641425,
+     "actual": 730.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 100.0,
+     "D": 0.00027095208774406,
+     "lam": 0.005821167237490702,
+     "slope_fwd": 0.011399875256802871,
+     "pred": 896.3556730596202,
+     "actual": 720.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 110.0,
+     "D": 0.00043140157618798153,
+     "lam": 0.005808563064823326,
+     "slope_fwd": 0.011704733140655477,
+     "pred": 818.2297142621532,
+     "actual": 710.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 120.0,
+     "D": 0.0003076239310978942,
+     "lam": 0.005703713810482734,
+     "slope_fwd": 0.0030550615189244884,
+     "pred": 892.5588519256656,
+     "actual": 700.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 130.0,
+     "D": 0.00031418636471061445,
+     "lam": 0.005792848014230399,
+     "slope_fwd": 0.0006647750706555162,
+     "pred": 875.181248312305,
+     "actual": 690.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 140.0,
+     "D": 0.0005614160764557797,
+     "lam": 0.005755304225141353,
+     "slope_fwd": -0.0007402522897229256,
+     "pred": 780.0310476926039,
+     "actual": 680.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 150.0,
+     "D": 0.0005733428682695441,
+     "lam": 0.005727850901146199,
+     "slope_fwd": 0.009050182148964777,
+     "pred": 780.0996307030863,
+     "actual": 670.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 160.0,
+     "D": 0.0002653055864756677,
+     "lam": 0.00570318577187509,
+     "slope_fwd": 0.02713842280921845,
+     "pred": 918.5911481477017,
+     "actual": 660.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 170.0,
+     "D": 0.0004724892864256439,
+     "lam": 0.005736227837946955,
+     "slope_fwd": 0.009582133891657931,
+     "pred": 812.6879447022585,
+     "actual": 650.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 180.0,
+     "D": 0.0005959662899783305,
+     "lam": 0.005791193499569749,
+     "slope_fwd": 0.004085651657801791,
+     "pred": 764.8845060543514,
+     "actual": 640.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 190.0,
+     "D": 0.0006014492296997549,
+     "lam": 0.005782531569789576,
+     "slope_fwd": 0.0041258250485554605,
+     "pred": 764.4465240456097,
+     "actual": 630.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 200.0,
+     "D": 0.0009133689734307688,
+     "lam": 0.005878709834744086,
+     "slope_fwd": 0.003741465467196515,
+     "pred": 680.8702019611364,
+     "actual": 620.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 210.0,
+     "D": 0.0006162445327812395,
+     "lam": 0.00575325641492502,
+     "slope_fwd": 0.006141409503608622,
+     "pred": 764.1123763305467,
+     "actual": 610.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 220.0,
+     "D": 0.0007222099051436759,
+     "lam": 0.005796819406313318,
+     "slope_fwd": -0.0016916323825584868,
+     "pred": 730.997839230532,
+     "actual": 600.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 230.0,
+     "D": 0.0008313454663513699,
+     "lam": 0.005884445709763519,
+     "slope_fwd": 0.0054339007796714274,
+     "pred": 696.1968984604241,
+     "actual": 590.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 240.0,
+     "D": 0.0009481497140901166,
+     "lam": 0.005854732654818703,
+     "slope_fwd": 0.004731926607516342,
+     "pred": 677.275309079282,
+     "actual": 580.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 250.0,
+     "D": 0.0007311480958375579,
+     "lam": 0.005760736419061038,
+     "slope_fwd": 0.01218971453229213,
+     "pred": 733.4413422760688,
+     "actual": 570.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 260.0,
+     "D": 0.0007076494928820452,
+     "lam": 0.005748869263008365,
+     "slope_fwd": 0.00719723719054544,
+     "pred": 740.6377124020983,
+     "actual": 560.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 270.0,
+     "D": 0.0012627185143422584,
+     "lam": 0.00589541903090463,
+     "slope_fwd": -0.000492657266589838,
+     "pred": 624.0024734943856,
+     "actual": 550.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 280.0,
+     "D": 0.0009140686237774072,
+     "lam": 0.005853236167124668,
+     "slope_fwd": 0.003893072408599996,
+     "pred": 683.7025742327355,
+     "actual": 540.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 290.0,
+     "D": 0.0011833721391731993,
+     "lam": 0.0058944431728650635,
+     "slope_fwd": 0.0033008627555901958,
+     "pred": 635.1159537363886,
+     "actual": 530.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 300.0,
+     "D": 0.0010476032176089589,
+     "lam": 0.005777197225186303,
+     "slope_fwd": 0.005902207294606344,
+     "pred": 669.0992101705403,
+     "actual": 520.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 310.0,
+     "D": 0.0011507993837366224,
+     "lam": 0.00586207397456184,
+     "slope_fwd": 0.0037855006619552825,
+     "pred": 643.3842705854986,
+     "actual": 510.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 320.0,
+     "D": 0.0011260992122519957,
+     "lam": 0.005868451480884809,
+     "slope_fwd": 0.0032041988054759343,
+     "pred": 646.382334692504,
+     "actual": 500.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 330.0,
+     "D": 0.0013461974039503644,
+     "lam": 0.0059471506780533565,
+     "slope_fwd": 7.847041888650006e-05,
+     "pred": 607.8102474522501,
+     "actual": 490.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 340.0,
+     "D": 0.0013010891719921766,
+     "lam": 0.005911184285095032,
+     "slope_fwd": 0.0029138156169691127,
+     "pred": 617.2741520393577,
+     "actual": 480.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 350.0,
+     "D": 0.0012937057819278168,
+     "lam": 0.005927420112315744,
+     "slope_fwd": 0.007591095707094057,
+     "pred": 616.5434770866918,
+     "actual": 470.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 360.0,
+     "D": 0.0013483156097217472,
+     "lam": 0.005920082121276914,
+     "slope_fwd": 0.004738066332737593,
+     "pred": 610.3237783671526,
+     "actual": 460.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 370.0,
+     "D": 0.001327609838788363,
+     "lam": 0.005858677226610806,
+     "slope_fwd": 0.005097473297861598,
+     "pred": 619.3621278796186,
+     "actual": 450.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 380.0,
+     "D": 0.001485806634300537,
+     "lam": 0.0059110502672591915,
+     "slope_fwd": 0.005085124817159768,
+     "pred": 594.8291815484545,
+     "actual": 440.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 390.0,
+     "D": 0.0018013110062769654,
+     "lam": 0.006014186945173879,
+     "slope_fwd": 0.0022655534381397645,
+     "pred": 552.6114001961653,
+     "actual": 430.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 400.0,
+     "D": 0.0014669599103613368,
+     "lam": 0.005891547029419741,
+     "slope_fwd": 0.007962899585348675,
+     "pred": 598.9650624280903,
+     "actual": 420.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 410.0,
+     "D": 0.0017239819417128595,
+     "lam": 0.005952286113829351,
+     "slope_fwd": 0.0035496222389291114,
+     "pred": 565.7299134297896,
+     "actual": 410.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 420.0,
+     "D": 0.00195844946965349,
+     "lam": 0.006085088503208952,
+     "slope_fwd": 0.002664412834648599,
+     "pred": 532.4277420883926,
+     "actual": 400.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 430.0,
+     "D": 0.0017459729373009965,
+     "lam": 0.006001417881677987,
+     "slope_fwd": 0.0045928625279427725,
+     "pred": 558.9864118944664,
+     "actual": 390.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 440.0,
+     "D": 0.0021705910862922567,
+     "lam": 0.006085222754892911,
+     "slope_fwd": 0.0036742609982182315,
+     "pred": 515.5149797019998,
+     "actual": 380.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 450.0,
+     "D": 0.0019555951778206264,
+     "lam": 0.006043064825153952,
+     "slope_fwd": 0.007235826454653972,
+     "pred": 536.3716116444929,
+     "actual": 370.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 460.0,
+     "D": 0.0021142124958623866,
+     "lam": 0.006146412433173916,
+     "slope_fwd": 0.00590240886870362,
+     "pred": 514.6645525404303,
+     "actual": 360.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 470.0,
+     "D": 0.002225793861582468,
+     "lam": 0.0061842527997081126,
+     "slope_fwd": 0.005991697338691074,
+     "pred": 503.1989251586535,
+     "actual": 350.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 480.0,
+     "D": 0.0024448971129773576,
+     "lam": 0.006210505719967675,
+     "slope_fwd": 0.0038954915819902434,
+     "pred": 485.95397863739345,
+     "actual": 340.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 490.0,
+     "D": 0.002611241002672478,
+     "lam": 0.006318500315576378,
+     "slope_fwd": 0.002640462776157294,
+     "pred": 467.23071452088294,
+     "actual": 330.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 500.0,
+     "D": 0.0026220248739458377,
+     "lam": 0.0062921880596722,
+     "slope_fwd": 0.003813323938111743,
+     "pred": 468.5295648417834,
+     "actual": 320.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 510.0,
+     "D": 0.0029000459897649856,
+     "lam": 0.006341005689108769,
+     "slope_fwd": 0.0035755557766456755,
+     "pred": 449.0291524122574,
+     "actual": 310.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 520.0,
+     "D": 0.0028188446910912233,
+     "lam": 0.006279488120549082,
+     "slope_fwd": 0.005200739343833422,
+     "pred": 457.950685346674,
+     "actual": 300.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 530.0,
+     "D": 0.0028738672728281277,
+     "lam": 0.006350988173589322,
+     "slope_fwd": 0.006692423853998648,
+     "pred": 449.75117616375223,
+     "actual": 290.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 540.0,
+     "D": 0.0031872136280206246,
+     "lam": 0.006446393114382817,
+     "slope_fwd": 0.0064813635617912094,
+     "pred": 427.04127600087,
+     "actual": 280.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 550.0,
+     "D": 0.003261197341473299,
+     "lam": 0.006470495172415913,
+     "slope_fwd": 0.007230858447930699,
+     "pred": 421.9041235759845,
+     "actual": 270.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 560.0,
+     "D": 0.0034320102944223,
+     "lam": 0.006566637875173557,
+     "slope_fwd": 0.006081667584273607,
+     "pred": 407.95257408584126,
+     "actual": 260.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 570.0,
+     "D": 0.003870099583197039,
+     "lam": 0.006766966027825068,
+     "slope_fwd": 0.00553408780243321,
+     "pred": 378.12259675960763,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 580.0,
+     "D": 0.004045569486043812,
+     "lam": 0.0067692164950638066,
+     "slope_fwd": 0.005786832929434807,
+     "pred": 371.4463378458912,
+     "actual": 240.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 590.0,
+     "D": 0.00431198890029079,
+     "lam": 0.006809505163951132,
+     "slope_fwd": 0.00625069235616389,
+     "pred": 359.8827942656092,
+     "actual": 230.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 600.0,
+     "D": 0.004406893634756285,
+     "lam": 0.006865038503343361,
+     "slope_fwd": 0.007401508471145169,
+     "pred": 353.8003398230448,
+     "actual": 220.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 610.0,
+     "D": 0.0048900902924323385,
+     "lam": 0.007029921328523813,
+     "slope_fwd": 0.0073143791415880965,
+     "pred": 330.70245437439695,
+     "actual": 210.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 620.0,
+     "D": 0.005073638537369984,
+     "lam": 0.007142663213247329,
+     "slope_fwd": 0.007490111752498178,
+     "pred": 320.3237667353287,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 630.0,
+     "D": 0.005493083701384633,
+     "lam": 0.007248225665219995,
+     "slope_fwd": 0.0074362210045405734,
+     "pred": 304.69984177700917,
+     "actual": 190.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 640.0,
+     "D": 0.006020112588663636,
+     "lam": 0.0073920502631348,
+     "slope_fwd": 0.007322293571769196,
+     "pred": 286.37752294567713,
+     "actual": 180.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 650.0,
+     "D": 0.006471486627526651,
+     "lam": 0.007571193971648435,
+     "slope_fwd": 0.007948265699815932,
+     "pred": 270.0521421786483,
+     "actual": 170.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 660.0,
+     "D": 0.006797845860893862,
+     "lam": 0.007697255555147491,
+     "slope_fwd": 0.008635757824299529,
+     "pred": 259.23749241524774,
+     "actual": 160.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 670.0,
+     "D": 0.007497359820794406,
+     "lam": 0.007950743451457116,
+     "slope_fwd": 0.008896072634881323,
+     "pred": 238.65341428004078,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 680.0,
+     "D": 0.008065922596208582,
+     "lam": 0.008133070080913773,
+     "slope_fwd": 0.009553956830067314,
+     "pred": 224.31565044653553,
+     "actual": 140.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 690.0,
+     "D": 0.008840098135519524,
+     "lam": 0.008384800838120354,
+     "slope_fwd": 0.01007360779929994,
+     "pred": 206.65070774961063,
+     "actual": 130.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 700.0,
+     "D": 0.009640954771824604,
+     "lam": 0.008598063485415211,
+     "slope_fwd": 0.010470612962403415,
+     "pred": 191.43878872048316,
+     "actual": 120.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 710.0,
+     "D": 0.010699195409304346,
+     "lam": 0.00900350970717316,
+     "slope_fwd": 0.011255805252474072,
+     "pred": 171.25038038791826,
+     "actual": 110.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 720.0,
+     "D": 0.01182139066872111,
+     "lam": 0.00935468649501272,
+     "slope_fwd": 0.011996930815165644,
+     "pred": 154.15934540100184,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 730.0,
+     "D": 0.013210779321551807,
+     "lam": 0.009757671338010466,
+     "slope_fwd": 0.013007211158943745,
+     "pred": 136.40446041985294,
+     "actual": 90.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 740.0,
+     "D": 0.0146452860210614,
+     "lam": 0.010278652736198404,
+     "slope_fwd": 0.014216057705444665,
+     "pred": 119.46161880995136,
+     "actual": 80.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 750.0,
+     "D": 0.016875365236124207,
+     "lam": 0.010930566372133901,
+     "slope_fwd": 0.015263024111462737,
+     "pred": 99.3697936870541,
+     "actual": 70.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 760.0,
+     "D": 0.0190553197663693,
+     "lam": 0.011663101271455851,
+     "slope_fwd": 0.017331245344941692,
+     "pred": 82.7118506097863,
+     "actual": 60.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 770.0,
+     "D": 0.02219306309920713,
+     "lam": 0.012664842154380372,
+     "slope_fwd": 0.019352776235273973,
+     "pred": 64.1337040357454,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 780.0,
+     "D": 0.025996423014775914,
+     "lam": 0.013766300998664823,
+     "slope_fwd": 0.0216237937436216,
+     "pred": 47.51196805077618,
+     "actual": 40.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 790.0,
+     "D": 0.03099109072858431,
+     "lam": 0.015319945892652986,
+     "slope_fwd": 0.023491223376072515,
+     "pred": 31.2222537502963,
+     "actual": 30.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 800.0,
+     "D": 0.03835744272013279,
+     "lam": 0.017742574805273637,
+     "slope_fwd": 0.024244236249814824,
+     "pred": 14.940020026248744,
+     "actual": 20.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 810.0,
+     "D": 0.04808276340132227,
+     "lam": 0.020667617332780712,
+     "slope_fwd": 0.023635205254564747,
+     "pred": 1.8918117726956727,
+     "actual": 10.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "shift1_s0_lr0.1_init1": {
+   "meta": {
+    "model": "shift1",
+    "seed": 0,
+    "lr": 0.1,
+    "init": 1.0,
+    "steps": 30000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 15552,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 301,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": 220.0,
+   "T_D025": 270.0,
+   "max_abs_D": 0.5015275879322275,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 300,
+    "routing": 301,
+    "small_growing": 10,
+    "factors": 0,
+    "background": 0
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 0.0,
+     "D": 0.0006188400908303305,
+     "lam": 0.0005403380609607116,
+     "slope_fwd": 0.03876180104848884,
+     "pred": 8128.117741651411,
+     "actual": 220.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 10.0,
+     "D": 0.0004370800381277774,
+     "lam": 0.0060925112899549655,
+     "slope_fwd": 0.04225080094868031,
+     "pred": 777.9488173110677,
+     "actual": 210.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 20.0,
+     "D": 0.0011373592107030452,
+     "lam": 0.006188398863489068,
+     "slope_fwd": 0.02350321305633043,
+     "pred": 611.3558604596576,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 30.0,
+     "D": 0.0016859771268186998,
+     "lam": 0.006210100610815363,
+     "slope_fwd": 0.018930135332253194,
+     "pred": 545.8329783859023,
+     "actual": 190.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 40.0,
+     "D": 0.0021884413061380526,
+     "lam": 0.00633642993069063,
+     "slope_fwd": 0.01871394328441036,
+     "pred": 493.78490436766896,
+     "actual": 180.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 50.0,
+     "D": 0.0026055945101597167,
+     "lam": 0.006192679112174944,
+     "slope_fwd": 0.01865287285647093,
+     "pred": 477.0733448114803,
+     "actual": 170.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 60.0,
+     "D": 0.00296302871176711,
+     "lam": 0.006238015736517515,
+     "slope_fwd": 0.017698692356830005,
+     "pred": 452.99838380352554,
+     "actual": 160.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 70.0,
+     "D": 0.0037334803162266143,
+     "lam": 0.006390168952842827,
+     "slope_fwd": 0.015551587963433675,
+     "pred": 406.0428081479831,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 80.0,
+     "D": 0.004660145760248178,
+     "lam": 0.006562604906244648,
+     "slope_fwd": 0.013985958889158141,
+     "pred": 361.5906050505265,
+     "actual": 140.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 90.0,
+     "D": 0.005279794237819031,
+     "lam": 0.006572024671038671,
+     "slope_fwd": 0.014610167376010022,
+     "pred": 342.07660365098076,
+     "actual": 130.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 100.0,
+     "D": 0.006036796211739217,
+     "lam": 0.006635247557724669,
+     "slope_fwd": 0.01495324415615073,
+     "pred": 318.62406705038876,
+     "actual": 120.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 110.0,
+     "D": 0.0071385301901099015,
+     "lam": 0.00683496341424376,
+     "slope_fwd": 0.01492240875992649,
+     "pred": 284.7880797632805,
+     "actual": 110.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 120.0,
+     "D": 0.008065008655846714,
+     "lam": 0.0068936957026358575,
+     "slope_fwd": 0.015325136151874735,
+     "pred": 264.6603939731987,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 130.0,
+     "D": 0.009483607905188698,
+     "lam": 0.007244183633786406,
+     "slope_fwd": 0.015693503277750532,
+     "pred": 229.48868566693722,
+     "actual": 90.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 140.0,
+     "D": 0.01106189907476817,
+     "lam": 0.007411548979268968,
+     "slope_fwd": 0.01671813209312555,
+     "pred": 203.53590345472367,
+     "actual": 80.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 150.0,
+     "D": 0.012853824401836078,
+     "lam": 0.007811071553793816,
+     "slope_fwd": 0.017703660555431315,
+     "pred": 173.90464422092288,
+     "actual": 70.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 160.0,
+     "D": 0.01490584341807695,
+     "lam": 0.008210925571054285,
+     "slope_fwd": 0.019082129671136438,
+     "pred": 147.3974746421024,
+     "actual": 60.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 170.0,
+     "D": 0.017905656643794045,
+     "lam": 0.008773299630492235,
+     "slope_fwd": 0.020241137758021402,
+     "pred": 117.04904336269992,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 180.0,
+     "D": 0.02162122880864188,
+     "lam": 0.009593077660777898,
+     "slope_fwd": 0.02177476713638232,
+     "pred": 87.39086535257007,
+     "actual": 40.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 190.0,
+     "D": 0.02586428982044192,
+     "lam": 0.01031799322711792,
+     "slope_fwd": 0.024533095744647224,
+     "pred": 63.884492362491756,
+     "actual": 30.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 200.0,
+     "D": 0.03220064587736982,
+     "lam": 0.011588861904304476,
+     "slope_fwd": 0.027565648618598185,
+     "pred": 37.97063925769054,
+     "actual": 20.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 210.0,
+     "D": 0.040367222554117094,
+     "lam": 0.013215478277111881,
+     "slope_fwd": 0.031649900854065105,
+     "pred": 16.193501906785887,
+     "actual": 10.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "shift1_s0_lr0.25_init0.3": {
+   "meta": {
+    "model": "shift1",
+    "seed": 0,
+    "lr": 0.25,
+    "init": 0.3,
+    "steps": 12000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 15552,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 121,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": 850.0,
+   "T_D025": 975.0,
+   "max_abs_D": 0.5168535238367155,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 117,
+    "routing": 121,
+    "small_growing": 16,
+    "factors": 32,
+    "background": 1
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 0.0,
+     "D": 0.0006316959847346734,
+     "lam": 4.9539873772065906e-05,
+     "slope_fwd": NaN,
+     "pred": 88239.42634419598,
+     "actual": 850.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 50.0,
+     "D": 0.00033866771319445154,
+     "lam": 0.005513603792941859,
+     "slope_fwd": -0.004577844735645501,
+     "pred": 905.8973118811319,
+     "actual": 800.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 75.0,
+     "D": 0.0005914957603443258,
+     "lam": 0.0055829043782585205,
+     "slope_fwd": -0.004084601648920791,
+     "pred": 794.7697950785753,
+     "actual": 775.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 100.0,
+     "D": 0.000506583235787097,
+     "lam": 0.00571014830666029,
+     "slope_fwd": 0.005688517947899465,
+     "pred": 804.1979634137567,
+     "actual": 750.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 125.0,
+     "D": 0.00035982857944658747,
+     "lam": 0.005628950303990988,
+     "slope_fwd": 0.011652401641166413,
+     "pred": 876.5667252506678,
+     "actual": 725.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 150.0,
+     "D": 0.00024501078270304646,
+     "lam": 0.0056172848679564265,
+     "slope_fwd": 0.00997379992236676,
+     "pred": 946.8054743209127,
+     "actual": 700.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 175.0,
+     "D": 0.000510439705565445,
+     "lam": 0.005650253568179389,
+     "slope_fwd": 0.004498840005619927,
+     "pred": 811.38053488224,
+     "actual": 675.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 200.0,
+     "D": 0.0008660399185226011,
+     "lam": 0.00602920398736336,
+     "slope_fwd": 0.002590648441124464,
+     "pred": 672.7002917995787,
+     "actual": 650.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 225.0,
+     "D": 0.0008212795606848242,
+     "lam": 0.005979113251522944,
+     "slope_fwd": 0.0019832994103234597,
+     "pred": 687.2113886565159,
+     "actual": 625.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 250.0,
+     "D": 0.0006719820910715948,
+     "lam": 0.006005726190918779,
+     "slope_fwd": 0.005432506024907004,
+     "pred": 717.5729391309537,
+     "actual": 600.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 275.0,
+     "D": 0.0010168624937114759,
+     "lam": 0.006112189558490522,
+     "slope_fwd": 0.005024194493565029,
+     "pred": 637.300441680308,
+     "actual": 575.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 300.0,
+     "D": 0.0010759456736835048,
+     "lam": 0.0060374861169801815,
+     "slope_fwd": 0.003962779226548034,
+     "pred": 635.8313642011309,
+     "actual": 550.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 325.0,
+     "D": 0.0008316521047310904,
+     "lam": 0.006205387294491704,
+     "slope_fwd": 0.00465824778545148,
+     "pred": 660.1302835720877,
+     "actual": 525.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 350.0,
+     "D": 0.0014653163367356798,
+     "lam": 0.006302756455427136,
+     "slope_fwd": 0.0024120339210918743,
+     "pred": 560.0647719326963,
+     "actual": 500.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 375.0,
+     "D": 0.0016328233339826855,
+     "lam": 0.00626110521843863,
+     "slope_fwd": 0.0036420929152468293,
+     "pred": 546.5029356417409,
+     "actual": 475.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 400.0,
+     "D": 0.001260138365177563,
+     "lam": 0.006261038877675233,
+     "slope_fwd": 0.007269447124739268,
+     "pred": 587.8898931590018,
+     "actual": 450.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 425.0,
+     "D": 0.0016053867836938805,
+     "lam": 0.006450676696770772,
+     "slope_fwd": 0.005458654235302491,
+     "pred": 533.0693898944039,
+     "actual": 425.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 450.0,
+     "D": 0.0019978035324134755,
+     "lam": 0.006566561229797041,
+     "slope_fwd": 0.004686520767530498,
+     "pred": 490.35934478929926,
+     "actual": 400.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 475.0,
+     "D": 0.0020445113867181043,
+     "lam": 0.006507662276559402,
+     "slope_fwd": 0.005171254454927967,
+     "pred": 491.24617094792484,
+     "actual": 375.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 500.0,
+     "D": 0.0027704378080947237,
+     "lam": 0.006796252802769395,
+     "slope_fwd": 0.004668361859980117,
+     "pred": 425.67834484840836,
+     "actual": 350.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 525.0,
+     "D": 0.0026972102139248963,
+     "lam": 0.006625234443756198,
+     "slope_fwd": 0.005414386808585592,
+     "pred": 440.70969042408257,
+     "actual": 325.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 550.0,
+     "D": 0.003124686199429355,
+     "lam": 0.006736651998114003,
+     "slope_fwd": 0.004880450164805116,
+     "pred": 411.5826591963892,
+     "actual": 300.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 575.0,
+     "D": 0.0036744423759521487,
+     "lam": 0.007108270709671048,
+     "slope_fwd": 0.005908878661154515,
+     "pred": 367.26536246841704,
+     "actual": 275.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 600.0,
+     "D": 0.00425442191520648,
+     "lam": 0.0070683619699340875,
+     "slope_fwd": 0.00629009024614992,
+     "pred": 348.6046870872961,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 625.0,
+     "D": 0.004548073880860713,
+     "lam": 0.007176403751567239,
+     "slope_fwd": 0.007525475194382559,
+     "pred": 334.05578448062175,
+     "actual": 225.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 650.0,
+     "D": 0.005169308440768594,
+     "lam": 0.007314934281225777,
+     "slope_fwd": 0.007869861881636383,
+     "pred": 310.2261759963852,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 675.0,
+     "D": 0.006977015230074024,
+     "lam": 0.007828314665571776,
+     "slope_fwd": 0.00786694879944116,
+     "pred": 251.574174226471,
+     "actual": 175.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 700.0,
+     "D": 0.007540296310681935,
+     "lam": 0.008028295989113065,
+     "slope_fwd": 0.009801332761288402,
+     "pred": 235.63674386779942,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 725.0,
+     "D": 0.00964680659438791,
+     "lam": 0.008526656695807943,
+     "slope_fwd": 0.011503103252450537,
+     "pred": 192.97083562829565,
+     "actual": 125.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 750.0,
+     "D": 0.011757234884659682,
+     "lam": 0.009102837604849291,
+     "slope_fwd": 0.014476637378778202,
+     "pred": 159.02230516439315,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 775.0,
+     "D": 0.014937669167842766,
+     "lam": 0.010005951348151437,
+     "slope_fwd": 0.017309559752409494,
+     "pred": 120.74182741053166,
+     "actual": 75.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 800.0,
+     "D": 0.020631075662833048,
+     "lam": 0.01175153977209716,
+     "slope_fwd": 0.018642511730551623,
+     "pred": 75.32838727200941,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 825.0,
+     "D": 0.030671994409809555,
+     "lam": 0.014844944381356159,
+     "slope_fwd": 0.017299890423099065,
+     "pred": 32.91847977522388,
+     "actual": 25.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "shift1_s0_lr0.25_init1": {
+   "meta": {
+    "model": "shift1",
+    "seed": 0,
+    "lr": 0.25,
+    "init": 1.0,
+    "steps": 12000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 15552,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     0,
+     1
+    ]
+   },
+   "n_logs": 121,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": 250.0,
+   "T_D025": 325.0,
+   "max_abs_D": 0.5223512195640403,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 118,
+    "routing": 121,
+    "small_growing": 2,
+    "factors": 8,
+    "background": 0
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 0.0,
+     "D": 0.0006188400908303305,
+     "lam": 0.0005403380609607116,
+     "slope_fwd": 0.023440612164620758,
+     "pred": 8128.117741651411,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 25.0,
+     "D": 0.0012292078864156544,
+     "lam": 0.005812347715441041,
+     "slope_fwd": 0.01853058773931581,
+     "pred": 637.5484089565291,
+     "actual": 225.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 50.0,
+     "D": 0.0026907476802117926,
+     "lam": 0.005690422127627887,
+     "slope_fwd": 0.014010316462880087,
+     "pred": 513.5302508073905,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 75.0,
+     "D": 0.004408708991085429,
+     "lam": 0.005904910134020686,
+     "slope_fwd": 0.01282799457680591,
+     "pred": 411.25792763926137,
+     "actual": 175.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 100.0,
+     "D": 0.006120000507122541,
+     "lam": 0.006183948247952249,
+     "slope_fwd": 0.013786032875525467,
+     "pred": 339.6633900900287,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 125.0,
+     "D": 0.008263282423111008,
+     "lam": 0.006320268482389712,
+     "slope_fwd": 0.015029911780757655,
+     "pred": 284.8298476659612,
+     "actual": 125.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 150.0,
+     "D": 0.011324728109664898,
+     "lam": 0.006764305165800732,
+     "slope_fwd": 0.017083179650904882,
+     "pred": 219.5398205616085,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 175.0,
+     "D": 0.01610883664012277,
+     "lam": 0.007558601206148986,
+     "slope_fwd": 0.02049900575224356,
+     "pred": 149.84981922974157,
+     "actual": 75.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 200.0,
+     "D": 0.02455813702792692,
+     "lam": 0.009043736263692452,
+     "slope_fwd": 0.02275005672429009,
+     "pred": 78.61571127326788,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 225.0,
+     "D": 0.03672778588872405,
+     "lam": 0.010873456942731124,
+     "slope_fwd": 0.022674828463121372,
+     "pred": 28.370869519234855,
+     "actual": 25.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "shift1_s1_lr0.1_init0.3": {
+   "meta": {
+    "model": "shift1",
+    "seed": 1,
+    "lr": 0.1,
+    "init": 0.3,
+    "steps": 30000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 15552,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 301,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": 810.0,
+   "T_D025": 960.0,
+   "max_abs_D": 0.5011794692451131,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 299,
+    "routing": 301,
+    "small_growing": 44,
+    "factors": 71,
+    "background": 20
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 0.0,
+     "D": 0.00019288449563171283,
+     "lam": 6.247210713440926e-05,
+     "slope_fwd": NaN,
+     "pred": 88962.69067619326,
+     "actual": 810.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 30.0,
+     "D": 0.00015889657264904272,
+     "lam": 0.005691247281124106,
+     "slope_fwd": 0.01837603600558187,
+     "pred": 1010.5912634314799,
+     "actual": 780.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 40.0,
+     "D": 0.00038456536533473237,
+     "lam": 0.005688738077485956,
+     "slope_fwd": -0.0016341725062199968,
+     "pred": 855.6668355512887,
+     "actual": 770.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 50.0,
+     "D": 0.00024899444746342677,
+     "lam": 0.005706314624025709,
+     "slope_fwd": 0.008570519770355327,
+     "pred": 929.2070341184868,
+     "actual": 760.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 60.0,
+     "D": 0.0005097420808039746,
+     "lam": 0.005807662536749688,
+     "slope_fwd": -0.010515658720195952,
+     "pred": 789.6246349557497,
+     "actual": 750.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 70.0,
+     "D": 0.00034590347256162297,
+     "lam": 0.005826220551329026,
+     "slope_fwd": 0.004556436312413942,
+     "pred": 853.6612175068178,
+     "actual": 740.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 80.0,
+     "D": 0.00030067819431195403,
+     "lam": 0.005852173300867864,
+     "slope_fwd": 0.006367559004510077,
+     "pred": 873.8185714200778,
+     "actual": 730.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 90.0,
+     "D": 0.0004976458785633993,
+     "lam": 0.005848343317245242,
+     "slope_fwd": -0.0022743159743627696,
+     "pred": 788.2385314071407,
+     "actual": 720.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 100.0,
+     "D": 0.0002512020127226853,
+     "lam": 0.005927493252268475,
+     "slope_fwd": 0.011758751193202828,
+     "pred": 893.0454430110765,
+     "actual": 710.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 110.0,
+     "D": 0.0004752652801636784,
+     "lam": 0.005932589407958913,
+     "slope_fwd": -0.0025469219380034906,
+     "pred": 784.8015144059729,
+     "actual": 700.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 120.0,
+     "D": 0.0004230229036186931,
+     "lam": 0.006031468713534358,
+     "slope_fwd": -0.006068104582748893,
+     "pred": 791.2420983715302,
+     "actual": 690.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 130.0,
+     "D": 0.00034226609839633836,
+     "lam": 0.005995715269268081,
+     "slope_fwd": 0.0049075929155845514,
+     "pred": 831.291941087419,
+     "actual": 680.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 140.0,
+     "D": 0.0005329018831075792,
+     "lam": 0.006057381728635128,
+     "slope_fwd": 0.004238938857199954,
+     "pred": 749.7366295980894,
+     "actual": 670.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 150.0,
+     "D": 0.0003728109802818846,
+     "lam": 0.006028585493794172,
+     "slope_fwd": 0.010535871267094354,
+     "pred": 812.5797923127236,
+     "actual": 660.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 160.0,
+     "D": 0.0002992500693423101,
+     "lam": 0.006049862100023204,
+     "slope_fwd": 0.009229929055295608,
+     "pred": 846.052128730713,
+     "actual": 650.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 170.0,
+     "D": 0.0005837641328911114,
+     "lam": 0.006135218961578433,
+     "slope_fwd": -0.000274680271980856,
+     "pred": 725.3663305368319,
+     "actual": 640.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 180.0,
+     "D": 0.0005264053399339171,
+     "lam": 0.006215914948710274,
+     "slope_fwd": 0.009022561112819497,
+     "pred": 732.5883313677103,
+     "actual": 630.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 190.0,
+     "D": 0.0004760244056314046,
+     "lam": 0.00614796477285368,
+     "slope_fwd": 0.017983768866509018,
+     "pred": 757.0487683516745,
+     "actual": 620.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 200.0,
+     "D": 0.0005257311581513482,
+     "lam": 0.006226309949510781,
+     "slope_fwd": 0.009440481791141908,
+     "pred": 731.5710823014681,
+     "actual": 610.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 210.0,
+     "D": 0.0005761705898402843,
+     "lam": 0.0062249700278601714,
+     "slope_fwd": 0.0014968832985632447,
+     "pred": 717.0114048210273,
+     "actual": 600.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 220.0,
+     "D": 0.0007512453172823767,
+     "lam": 0.006273820824517675,
+     "slope_fwd": 0.00020894262556671875,
+     "pred": 669.1370616466095,
+     "actual": 590.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 230.0,
+     "D": 0.0009786620954864392,
+     "lam": 0.00634977386516428,
+     "slope_fwd": 0.00040643854176216135,
+     "pred": 619.4853451017518,
+     "actual": 580.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 240.0,
+     "D": 0.0006467260184116978,
+     "lam": 0.006361109025496559,
+     "slope_fwd": 0.007211378850764652,
+     "pred": 683.5058991689305,
+     "actual": 570.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 250.0,
+     "D": 0.0006692466661243365,
+     "lam": 0.0063598189889911335,
+     "slope_fwd": 0.004753466729952356,
+     "pred": 678.2623202011365,
+     "actual": 560.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 260.0,
+     "D": 0.0009179989515799344,
+     "lam": 0.006379414640177721,
+     "slope_fwd": -0.0004239737923000236,
+     "pred": 626.6377499094284,
+     "actual": 550.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 270.0,
+     "D": 0.0008382962876079926,
+     "lam": 0.0063933134275983,
+     "slope_fwd": 0.002813617144983971,
+     "pred": 639.4816596358875,
+     "actual": 540.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 280.0,
+     "D": 0.0008287199087374965,
+     "lam": 0.006450600890406579,
+     "slope_fwd": 0.003220566266617038,
+     "pred": 635.5835870860523,
+     "actual": 530.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 290.0,
+     "D": 0.0008933541134027237,
+     "lam": 0.006486147334694649,
+     "slope_fwd": 0.007051190085100356,
+     "pred": 620.5217104834392,
+     "actual": 520.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 300.0,
+     "D": 0.0008706080169365788,
+     "lam": 0.006467380097859118,
+     "slope_fwd": 0.008615142944212109,
+     "pred": 626.3102501361274,
+     "actual": 510.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 310.0,
+     "D": 0.0009414277984976798,
+     "lam": 0.006519942259080607,
+     "slope_fwd": 0.0054015427201293984,
+     "pred": 609.2662280031744,
+     "actual": 500.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 320.0,
+     "D": 0.0009483306602432092,
+     "lam": 0.0065226482916856746,
+     "slope_fwd": 0.0047619209380210985,
+     "pred": 607.8934303878328,
+     "actual": 490.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 330.0,
+     "D": 0.0012177824858892732,
+     "lam": 0.006623327672083358,
+     "slope_fwd": 0.00022973519201717005,
+     "pred": 560.8950091296742,
+     "actual": 480.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 340.0,
+     "D": 0.001177624306959932,
+     "lam": 0.006604525637185729,
+     "slope_fwd": 0.0025043121577421504,
+     "pred": 567.5689824629864,
+     "actual": 470.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 350.0,
+     "D": 0.0011067678708000044,
+     "lam": 0.0067057655291092024,
+     "slope_fwd": 0.00031828201047565016,
+     "pred": 568.2541462700432,
+     "actual": 460.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 360.0,
+     "D": 0.0012621767659891064,
+     "lam": 0.006698711022252905,
+     "slope_fwd": -0.00010934973039839384,
+     "pred": 549.237781829735,
+     "actual": 450.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 370.0,
+     "D": 0.001189875849635115,
+     "lam": 0.006762896224842327,
+     "slope_fwd": 0.0022254644810076507,
+     "pred": 552.7475075032854,
+     "actual": 440.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 380.0,
+     "D": 0.0012872552015301812,
+     "lam": 0.006897538655417374,
+     "slope_fwd": 0.004086853506975338,
+     "pred": 530.5531418529894,
+     "actual": 430.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 390.0,
+     "D": 0.0011135140783560963,
+     "lam": 0.006787577112136796,
+     "slope_fwd": 0.00876323228629107,
+     "pred": 560.5096032946255,
+     "actual": 420.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 400.0,
+     "D": 0.0012976233477761728,
+     "lam": 0.006880760283554218,
+     "slope_fwd": 0.006441855991202,
+     "pred": 530.6809796720743,
+     "actual": 410.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 410.0,
+     "D": 0.0013246007581553883,
+     "lam": 0.006947654251804472,
+     "slope_fwd": 0.008023198144618358,
+     "pred": 522.6097578259594,
+     "actual": 400.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 420.0,
+     "D": 0.0014478211220867862,
+     "lam": 0.006956233798304505,
+     "slope_fwd": 0.004942349964546235,
+     "pred": 509.17829335025993,
+     "actual": 390.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 430.0,
+     "D": 0.0016338182954961469,
+     "lam": 0.007042792393485726,
+     "slope_fwd": 0.002553023335097694,
+     "pred": 485.7594866213686,
+     "actual": 380.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 440.0,
+     "D": 0.0016123985493007552,
+     "lam": 0.007061572932502706,
+     "slope_fwd": 0.0017674895227097573,
+     "pred": 486.33642755067643,
+     "actual": 370.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 450.0,
+     "D": 0.0018746827710273925,
+     "lam": 0.007231504956734488,
+     "slope_fwd": 0.0029634215686427682,
+     "pred": 454.0664175369602,
+     "actual": 360.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 460.0,
+     "D": 0.0017305121686219363,
+     "lam": 0.0072033236821793115,
+     "slope_fwd": 0.00599293783085932,
+     "pred": 466.9518874776968,
+     "actual": 350.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 470.0,
+     "D": 0.0017918053250107345,
+     "lam": 0.007244803094466962,
+     "slope_fwd": 0.007104273024761913,
+     "pred": 459.4740932180278,
+     "actual": 340.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 480.0,
+     "D": 0.0018016541593468337,
+     "lam": 0.007283716161889952,
+     "slope_fwd": 0.006781006497935913,
+     "pred": 456.2667889916816,
+     "actual": 330.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 490.0,
+     "D": 0.0021307342370633755,
+     "lam": 0.007477887658466311,
+     "slope_fwd": 0.0054701388666803345,
+     "pred": 421.98499322164093,
+     "actual": 320.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 500.0,
+     "D": 0.0021413636114369296,
+     "lam": 0.0075338658004296824,
+     "slope_fwd": 0.0062402241286309,
+     "pred": 418.18904944330177,
+     "actual": 310.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 510.0,
+     "D": 0.002344491468489614,
+     "lam": 0.007658522539388569,
+     "slope_fwd": 0.004227430695829521,
+     "pred": 399.5489298485756,
+     "actual": 300.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 520.0,
+     "D": 0.002410790256934813,
+     "lam": 0.007632964860059875,
+     "slope_fwd": 0.0032381056635327407,
+     "pred": 397.23337652177565,
+     "actual": 290.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 530.0,
+     "D": 0.0026398383630102393,
+     "lam": 0.007744889703923176,
+     "slope_fwd": 0.004684258909608109,
+     "pred": 379.77368674299953,
+     "actual": 280.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 540.0,
+     "D": 0.002756962278499916,
+     "lam": 0.007890453622602827,
+     "slope_fwd": 0.005913123538668607,
+     "pred": 367.2657738283698,
+     "actual": 270.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 550.0,
+     "D": 0.0027083853108173647,
+     "lam": 0.007964873227260572,
+     "slope_fwd": 0.006827102357589601,
+     "pred": 366.0661370477347,
+     "actual": 260.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 560.0,
+     "D": 0.002798384855490933,
+     "lam": 0.008049707818928598,
+     "slope_fwd": 0.004680465076855022,
+     "pred": 358.1472342669489,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 570.0,
+     "D": 0.003311741396984226,
+     "lam": 0.008284167872941698,
+     "slope_fwd": 0.0015969954615945353,
+     "pred": 327.6791216943742,
+     "actual": 240.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 580.0,
+     "D": 0.0033508862594144057,
+     "lam": 0.008404986806387203,
+     "slope_fwd": 0.004502915077640477,
+     "pred": 321.5707771815505,
+     "actual": 230.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 590.0,
+     "D": 0.0034820337106084938,
+     "lam": 0.008530100778679224,
+     "slope_fwd": 0.006540641727217522,
+     "pred": 312.353458870754,
+     "actual": 220.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 600.0,
+     "D": 0.0034486901157226393,
+     "lam": 0.008577101297838405,
+     "slope_fwd": 0.009113298789685942,
+     "pred": 311.763663530047,
+     "actual": 210.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 610.0,
+     "D": 0.0035357983580445165,
+     "lam": 0.008701128296174747,
+     "slope_fwd": 0.009079080191571423,
+     "pred": 304.45291662729187,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 620.0,
+     "D": 0.004164971039405429,
+     "lam": 0.009057189049671255,
+     "slope_fwd": 0.007838976120958257,
+     "pred": 274.4023194754613,
+     "actual": 190.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 630.0,
+     "D": 0.004394225045033471,
+     "lam": 0.009230503340448764,
+     "slope_fwd": 0.008428017739475012,
+     "pred": 263.4452019189568,
+     "actual": 180.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 640.0,
+     "D": 0.004879210315321092,
+     "lam": 0.009498814921300934,
+     "slope_fwd": 0.007765041182432013,
+     "pred": 244.98209919534668,
+     "actual": 170.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 650.0,
+     "D": 0.005143614772128343,
+     "lam": 0.009784534195980117,
+     "slope_fwd": 0.008023152802135754,
+     "pred": 232.43486756978496,
+     "actual": 160.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 660.0,
+     "D": 0.005696919984422485,
+     "lam": 0.010081393728476124,
+     "slope_fwd": 0.008752145660043136,
+     "pred": 215.45605585326987,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 670.0,
+     "D": 0.0061979644990404455,
+     "lam": 0.01046201502602394,
+     "slope_fwd": 0.010071311054198718,
+     "pred": 199.56022512819462,
+     "actual": 140.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 680.0,
+     "D": 0.006553524700781227,
+     "lam": 0.010812744512054556,
+     "slope_fwd": 0.011374029876050275,
+     "pred": 187.92823376107503,
+     "actual": 130.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 690.0,
+     "D": 0.007162614439248098,
+     "lam": 0.011365522044404665,
+     "slope_fwd": 0.011279230382480568,
+     "pred": 170.96864872257242,
+     "actual": 120.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 700.0,
+     "D": 0.008208792978674691,
+     "lam": 0.011987733777877775,
+     "slope_fwd": 0.011013496352510324,
+     "pred": 150.72215855662526,
+     "actual": 110.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 710.0,
+     "D": 0.00916310459385019,
+     "lam": 0.01264988883713922,
+     "slope_fwd": 0.01212858653714511,
+     "pred": 134.13856647690787,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 720.0,
+     "D": 0.01023230145008582,
+     "lam": 0.013492955133797559,
+     "slope_fwd": 0.01390250018416465,
+     "pred": 117.57791116565697,
+     "actual": 90.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 730.0,
+     "D": 0.011275866828765992,
+     "lam": 0.014264122244556114,
+     "slope_fwd": 0.01602525551782722,
+     "pred": 104.41289108854139,
+     "actual": 80.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 740.0,
+     "D": 0.012834551313837603,
+     "lam": 0.015225200632800702,
+     "slope_fwd": 0.017835250586157144,
+     "pred": 89.31784759568333,
+     "actual": 70.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 750.0,
+     "D": 0.01500402821031981,
+     "lam": 0.016603646030442943,
+     "slope_fwd": 0.01967514902908904,
+     "pred": 72.49638367480644,
+     "actual": 60.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 760.0,
+     "D": 0.01777597026024099,
+     "lam": 0.018239791146156883,
+     "slope_fwd": 0.021343472922991713,
+     "pred": 56.698864437322186,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 770.0,
+     "D": 0.021350479252326124,
+     "lam": 0.020302435750515102,
+     "slope_fwd": 0.02237109674335409,
+     "pred": 41.91363189355832,
+     "actual": 40.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 780.0,
+     "D": 0.02624631630060736,
+     "lam": 0.02312282293877713,
+     "slope_fwd": 0.022715753304080696,
+     "pred": 27.872780038569328,
+     "actual": 30.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 790.0,
+     "D": 0.03302408421266103,
+     "lam": 0.02685899986757659,
+     "slope_fwd": 0.021174172172495766,
+     "pred": 15.443087515286676,
+     "actual": 20.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 800.0,
+     "D": 0.041551754202592384,
+     "lam": 0.03132399716084573,
+     "slope_fwd": 0.018937450104947677,
+     "pred": 5.9086733085779315,
+     "actual": 10.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "shift1_s1_lr0.1_init1": {
+   "meta": {
+    "model": "shift1",
+    "seed": 1,
+    "lr": 0.1,
+    "init": 1.0,
+    "steps": 30000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 15552,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 301,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": 210.0,
+   "T_D025": 250.0,
+   "max_abs_D": 0.505579564620912,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 300,
+    "routing": 301,
+    "small_growing": 8,
+    "factors": 7,
+    "background": 0
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 0.0,
+     "D": 0.00021508171918652598,
+     "lam": 0.000697463208766921,
+     "slope_fwd": 0.06305173875084694,
+     "pred": 7812.254712175726,
+     "actual": 210.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 10.0,
+     "D": 0.0007863661154909386,
+     "lam": 0.005669184580379189,
+     "slope_fwd": 0.03650284375837042,
+     "pred": 732.4432192614423,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 20.0,
+     "D": 0.0014848805782809566,
+     "lam": 0.005832832004262033,
+     "slope_fwd": 0.025732752163752114,
+     "pred": 602.912727900208,
+     "actual": 190.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 30.0,
+     "D": 0.002254196477820777,
+     "lam": 0.006079574489194999,
+     "slope_fwd": 0.01959552886508894,
+     "pred": 509.777358696402,
+     "actual": 180.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 40.0,
+     "D": 0.002972152726344212,
+     "lam": 0.006110885451331025,
+     "slope_fwd": 0.01677482843452781,
+     "pred": 461.91939187333554,
+     "actual": 170.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 50.0,
+     "D": 0.003448134316392685,
+     "lam": 0.0061693399306111275,
+     "slope_fwd": 0.016244206048233886,
+     "pred": 433.4644757125987,
+     "actual": 160.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 60.0,
+     "D": 0.0043468528271708344,
+     "lam": 0.006412653936407996,
+     "slope_fwd": 0.014576864667785152,
+     "pred": 380.8986005482461,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 70.0,
+     "D": 0.004965367102987617,
+     "lam": 0.006599824429628173,
+     "slope_fwd": 0.014867518269897517,
+     "pred": 349.93897142650843,
+     "actual": 140.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 80.0,
+     "D": 0.0057299165828871915,
+     "lam": 0.0067365348170090504,
+     "slope_fwd": 0.01498436834661106,
+     "pred": 321.5780949128443,
+     "actual": 130.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 90.0,
+     "D": 0.006766061572646576,
+     "lam": 0.00696209394985715,
+     "slope_fwd": 0.014727528422104908,
+     "pred": 287.2848096009385,
+     "actual": 120.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 100.0,
+     "D": 0.007718185980404893,
+     "lam": 0.007351736001199122,
+     "slope_fwd": 0.015254502084247815,
+     "pred": 254.14999196509902,
+     "actual": 110.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 110.0,
+     "D": 0.008997294786330812,
+     "lam": 0.007606514538595069,
+     "slope_fwd": 0.015402070751032665,
+     "pred": 225.47765390694892,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 120.0,
+     "D": 0.010510943987357597,
+     "lam": 0.008108592561325678,
+     "slope_fwd": 0.015999306096307307,
+     "pred": 192.33991531334314,
+     "actual": 90.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 130.0,
+     "D": 0.012108125694116623,
+     "lam": 0.008565248567646603,
+     "slope_fwd": 0.01718555044352693,
+     "pred": 165.56976975534639,
+     "actual": 80.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 140.0,
+     "D": 0.014265272031526331,
+     "lam": 0.009150937495416102,
+     "slope_fwd": 0.018384638417863648,
+     "pred": 137.05644385776054,
+     "actual": 70.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 150.0,
+     "D": 0.016681861020403678,
+     "lam": 0.009973978898017011,
+     "slope_fwd": 0.02011225340975575,
+     "pred": 110.0564833732331,
+     "actual": 60.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 160.0,
+     "D": 0.019928676178153838,
+     "lam": 0.010941797487591555,
+     "slope_fwd": 0.022027320238048136,
+     "pred": 84.06875543324291,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 170.0,
+     "D": 0.024191188790857198,
+     "lam": 0.01200417842185397,
+     "slope_fwd": 0.024494985986772553,
+     "pred": 60.48181829715463,
+     "actual": 40.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 180.0,
+     "D": 0.029702366504372715,
+     "lam": 0.013742866810814287,
+     "slope_fwd": 0.028607539597267636,
+     "pred": 37.89575273348878,
+     "actual": 30.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 190.0,
+     "D": 0.03735254789273327,
+     "lam": 0.015890743218366653,
+     "slope_fwd": 0.03397083502756841,
+     "pred": 18.351682831675237,
+     "actual": 20.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 200.0,
+     "D": 0.048246312067958035,
+     "lam": 0.018950368212949695,
+     "slope_fwd": 0.0365927338100341,
+     "pred": 1.8840591374193332,
+     "actual": 10.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "shift1_s1_lr0.25_init0.3": {
+   "meta": {
+    "model": "shift1",
+    "seed": 1,
+    "lr": 0.25,
+    "init": 0.3,
+    "steps": 12000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 15552,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 121,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": 850.0,
+   "T_D025": 1025.0,
+   "max_abs_D": 0.5116850757493865,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 118,
+    "routing": 121,
+    "small_growing": 18,
+    "factors": 29,
+    "background": 10
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 0.0,
+     "D": 0.00019288449563171283,
+     "lam": 6.247210713440926e-05,
+     "slope_fwd": NaN,
+     "pred": 88962.69067619326,
+     "actual": 850.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 50.0,
+     "D": 2.1057418817827375e-05,
+     "lam": 0.005818086704909396,
+     "slope_fwd": 0.03476994688776859,
+     "pred": 1335.9246334217435,
+     "actual": 800.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 75.0,
+     "D": 0.00012008418682863341,
+     "lam": 0.006302948934415878,
+     "slope_fwd": 0.015318159564114912,
+     "pred": 956.9465489026592,
+     "actual": 775.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 100.0,
+     "D": 0.0005279937767377321,
+     "lam": 0.0063287165170623156,
+     "slope_fwd": 0.0020511913043548815,
+     "pred": 719.0547680538876,
+     "actual": 750.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 125.0,
+     "D": 0.0004395090281666892,
+     "lam": 0.006390037797049066,
+     "slope_fwd": 0.0047447724834941505,
+     "pred": 740.8594715634596,
+     "actual": 725.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 150.0,
+     "D": 0.0008495983380721698,
+     "lam": 0.006698065769117997,
+     "slope_fwd": -0.0011013542936223393,
+     "pred": 608.386768735904,
+     "actual": 700.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 175.0,
+     "D": 0.0006423436241603954,
+     "lam": 0.0066990788449415115,
+     "slope_fwd": 0.0042905850762266174,
+     "pred": 650.0378611117869,
+     "actual": 675.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 200.0,
+     "D": 0.000564393012385925,
+     "lam": 0.006851671674824217,
+     "slope_fwd": 0.003201434255394085,
+     "pred": 654.4428364234764,
+     "actual": 650.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 225.0,
+     "D": 0.000975803512303817,
+     "lam": 0.0068604043082654935,
+     "slope_fwd": 0.0005164773830271578,
+     "pred": 573.80248462656,
+     "actual": 625.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 250.0,
+     "D": 0.0006006578579986159,
+     "lam": 0.007090656430457477,
+     "slope_fwd": 0.005468195451959591,
+     "pred": 623.6027430187489,
+     "actual": 600.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 275.0,
+     "D": 0.0010645518724128169,
+     "lam": 0.007150420188433919,
+     "slope_fwd": 0.0024852759530927357,
+     "pred": 538.3556449063099,
+     "actual": 575.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 300.0,
+     "D": 0.0008062598929458721,
+     "lam": 0.007229393766261653,
+     "slope_fwd": 0.003559443076536616,
+     "pred": 570.9153878596102,
+     "actual": 550.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 325.0,
+     "D": 0.0008984136462139749,
+     "lam": 0.007315218997012154,
+     "slope_fwd": 0.004094783421107047,
+     "pred": 549.4227436361831,
+     "actual": 525.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 350.0,
+     "D": 0.0012951596209253963,
+     "lam": 0.007461998621307664,
+     "slope_fwd": 0.0038804532223689304,
+     "pred": 489.59926741856987,
+     "actual": 500.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 375.0,
+     "D": 0.0011459361301397217,
+     "lam": 0.007350976696493487,
+     "slope_fwd": 0.005505810743175521,
+     "pred": 513.6461830102402,
+     "actual": 475.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 400.0,
+     "D": 0.0011139452119215527,
+     "lam": 0.0074630837954236025,
+     "slope_fwd": 0.00484948840957103,
+     "pred": 509.72428433192255,
+     "actual": 450.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 425.0,
+     "D": 0.00161621377111994,
+     "lam": 0.007820868464285887,
+     "slope_fwd": 0.0031018117546796,
+     "pred": 438.8178609116277,
+     "actual": 425.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 450.0,
+     "D": 0.0017713791499818035,
+     "lam": 0.007875271521514597,
+     "slope_fwd": 0.0049132060805465415,
+     "pred": 424.14595767779554,
+     "actual": 400.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 475.0,
+     "D": 0.0018085456142565527,
+     "lam": 0.007887890059285358,
+     "slope_fwd": 0.006692430684556662,
+     "pred": 420.83497440225506,
+     "actual": 375.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 500.0,
+     "D": 0.0019306864836846874,
+     "lam": 0.008063950349206678,
+     "slope_fwd": 0.005584024801191477,
+     "pred": 403.5425856814971,
+     "actual": 350.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 525.0,
+     "D": 0.0022813197230816557,
+     "lam": 0.008312494890618964,
+     "slope_fwd": 0.004387791976353882,
+     "pred": 371.4009986927053,
+     "actual": 325.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 550.0,
+     "D": 0.002914777916466868,
+     "lam": 0.008584507448651774,
+     "slope_fwd": 0.004834613277021316,
+     "pred": 331.08822981278604,
+     "actual": 300.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 575.0,
+     "D": 0.0033977648892742074,
+     "lam": 0.008820709895910397,
+     "slope_fwd": 0.00611675914834083,
+     "pred": 304.8399966915234,
+     "actual": 275.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 600.0,
+     "D": 0.003179413883985358,
+     "lam": 0.009077658496044739,
+     "slope_fwd": 0.007857563036696557,
+     "pred": 303.52828761255046,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 625.0,
+     "D": 0.003780198344678616,
+     "lam": 0.009465142185419398,
+     "slope_fwd": 0.00788714004064045,
+     "pred": 272.81645372574457,
+     "actual": 225.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 650.0,
+     "D": 0.005057088714435047,
+     "lam": 0.010123054345899506,
+     "slope_fwd": 0.008366312637877543,
+     "pred": 226.33801640255936,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 675.0,
+     "D": 0.005787298916500838,
+     "lam": 0.010582976832088852,
+     "slope_fwd": 0.010417386208503923,
+     "pred": 203.75716259060133,
+     "actual": 175.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 700.0,
+     "D": 0.006861648021085092,
+     "lam": 0.0113719819762145,
+     "slope_fwd": 0.013385330883717659,
+     "pred": 174.6463686265723,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 725.0,
+     "D": 0.00869797850831178,
+     "lam": 0.01256169196506208,
+     "slope_fwd": 0.016233388193792213,
+     "pred": 139.22745176343108,
+     "actual": 125.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 750.0,
+     "D": 0.011738423960418909,
+     "lam": 0.014574238109350096,
+     "slope_fwd": 0.01765629474146409,
+     "pred": 99.43267253124364,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 775.0,
+     "D": 0.016270912345248096,
+     "lam": 0.017281260060393624,
+     "slope_fwd": 0.01737788782807359,
+     "pred": 64.963087560676,
+     "actual": 75.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 800.0,
+     "D": 0.026734900156301575,
+     "lam": 0.023701352815996307,
+     "slope_fwd": 0.013604973426090915,
+     "pred": 26.414237890284166,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 825.0,
+     "D": 0.043847295057755246,
+     "lam": 0.032700536952846436,
+     "slope_fwd": 0.01091580997346624,
+     "pred": 4.01552962130659,
+     "actual": 25.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  },
+  "shift1_s1_lr0.25_init1": {
+   "meta": {
+    "model": "shift1",
+    "seed": 1,
+    "lr": 0.25,
+    "init": 1.0,
+    "steps": 12000,
+    "batch": 128,
+    "log_every": 100,
+    "ckpt_every": 1000,
+    "n_params": 15552,
+    "task": {
+     "L": 12,
+     "NK": 24,
+     "NF": 24
+    },
+    "d": 64,
+    "dh": 32,
+    "optimizer": "SGD, constant lr, no momentum/weight decay",
+    "time": "t = lr * step",
+    "bank_seeds": {
+     "discovery": 101,
+     "selection": 202,
+     "evaluation": 303
+    },
+    "n_families": 1024,
+    "train_gen_seed": [
+     1,
+     1
+    ]
+   },
+   "n_logs": 121,
+   "t_end": 3000.0,
+   "diverged": false,
+   "T_Dstar": 250.0,
+   "T_D025": 300.0,
+   "max_abs_D": 0.519691687939614,
+   "T_rho08": null,
+   "criterion_counts": {
+    "copy": 119,
+    "routing": 121,
+    "small_growing": 2,
+    "factors": 5,
+    "background": 0
+   },
+   "all_but_intervention_count": 0,
+   "retro_forecasts": [
+    {
+     "t": 0.0,
+     "D": 0.00021508171918652598,
+     "lam": 0.000697463208766921,
+     "slope_fwd": 0.032870070994605725,
+     "pred": 7812.254712175726,
+     "actual": 250.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 25.0,
+     "D": 0.0015281434078355549,
+     "lam": 0.005865020998899533,
+     "slope_fwd": 0.01827106221171564,
+     "pred": 594.7070720542514,
+     "actual": 225.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 50.0,
+     "D": 0.0030257995681541583,
+     "lam": 0.006124029636650239,
+     "slope_fwd": 0.014908796650315415,
+     "pred": 458.0068672487653,
+     "actual": 200.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 75.0,
+     "D": 0.004963677139104318,
+     "lam": 0.0068697596901220095,
+     "slope_fwd": 0.013472896701537215,
+     "pred": 336.23827977460274,
+     "actual": 175.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 100.0,
+     "D": 0.007264322213749506,
+     "lam": 0.0072017061602712065,
+     "slope_fwd": 0.013862527326172458,
+     "pred": 267.8598605056913,
+     "actual": 150.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 125.0,
+     "D": 0.009679754171275132,
+     "lam": 0.0076358557783461,
+     "slope_fwd": 0.01563908398023886,
+     "pred": 215.03634270410612,
+     "actual": 125.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 150.0,
+     "D": 0.013968853728732317,
+     "lam": 0.00885673764044905,
+     "slope_fwd": 0.01890418607121847,
+     "pred": 143.9799776892425,
+     "actual": 100.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 175.0,
+     "D": 0.019285072530589906,
+     "lam": 0.010145943835369348,
+     "slope_fwd": 0.022711815860284198,
+     "pred": 93.8987706071456,
+     "actual": 75.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 200.0,
+     "D": 0.02911179708412838,
+     "lam": 0.012699140688281403,
+     "slope_fwd": 0.024129905611254752,
+     "pred": 42.591820076566464,
+     "actual": 50.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    },
+    {
+     "t": 225.0,
+     "D": 0.04735939976866542,
+     "lam": 0.0176333785192437,
+     "slope_fwd": 0.021577170308113357,
+     "pred": 3.0769876956372144,
+     "actual": 25.0,
+     "eligible_pre_intervention": false,
+     "rho": NaN
+    }
+   ],
+   "intervention": {},
+   "intervention_pass": {},
+   "eligible_count": 0,
+   "longest_eligible_run": 0,
+   "eligible_steps": []
+  }
+ },
+ "settings": {
+  "lr0.1_init0.3": {
+   "seeds_with_window": [
+    false,
+    false
+   ],
+   "eligible": false
+  },
+  "lr0.1_init1": {
+   "seeds_with_window": [
+    false,
+    false
+   ],
+   "eligible": false
+  },
+  "lr0.25_init0.3": {
+   "seeds_with_window": [
+    false,
+    false
+   ],
+   "eligible": false
+  },
+  "lr0.25_init1": {
+   "seeds_with_window": [
+    false,
+    false
+   ],
+   "eligible": false
+  }
+ },
+ "passes": false,
+ "attn2_reaching_onset": 4
+}

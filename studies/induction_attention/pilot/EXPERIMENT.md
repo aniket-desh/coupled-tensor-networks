@@ -1,7 +1,7 @@
 ---
 name: attn-pilot
 title: Stage 4a pilot: does a two-layer attention-only transformer have an eligible window for the TTN growth law?
-status: approved
+status: done
 gpu: NVIDIA A40,NVIDIA L40S
 count: 1
 min_gpu_gb:
@@ -11,6 +11,9 @@ disk_gb: 40
 data:
 secrets:
 approved_utc: 2026-12-06T21:58:30Z
+result: not-supported
+finished_utc: 2026-12-06T22:24:40Z
+writeup: studies/induction_attention/README.md
 ---
 
 # Stage 4a pilot: does a two-layer attention-only transformer have an eligible window for the TTN growth law?
@@ -159,4 +162,13 @@ None.
 
 ## Outcome
 
-Not run yet.
+Does not pass (not-supported); stage 4b does not run. Write-up: `studies/induction_attention/README.md`.
+
+- Onset: attn2 reaches D* = 0.05 in 4/4 runs at init 1 (t = 1180 to 1600), 0/4 at init 0.3 (censored at t = 10,000).
+- Criterion 2 (routing) fails at every small-D log: rho <= 0.62 while D is small and growing; rho reaches 0.8 only
+  50-100 time units after D* (D = 0.16 to 0.23 by then).
+- Criterion 4b (background, top mode >= 75% of D) fails in every run including the positive control; the criterion
+  was ill-posed (flat spectrum of G); reported, not changed, per the fixed rules.
+- Criterion 5 (intervention) never reached. 0 of 8 attn2 runs have an eligible log.
+- Controls: attn1 |D| <= 4e-4 in 8/8; shift1 reaches D* in 8/8. No divergence, no failures.
+- Cost: one A40 worker, 22 min, about $0.22 of the $2.5 budget.

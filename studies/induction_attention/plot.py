@@ -61,25 +61,46 @@ SETCOL = {'lr0.1_init1': '#2a78d6', 'lr0.25_init1': '#eb6834', 'lr0.1_init0.3': 
 
 
 def pilot():
-    """Pilot trajectories: selective copying D, routing rho (attn2), and the growth-law rate 2g against the measured
-    log-slope of D, for every run; plus shift1 and attn1 for comparison."""
-    fig, ax = plt.subplots(2, 3, figsize=(10, 5.4))
+    """Pilot trajectories (top) and the two post hoc diagnostics (bottom): routing against selective copying in the
+    two-layer model, and the measured growth rate of D against the law's lambda = 2g."""
+    fig, ax = plt.subplots(2, 3, figsize=(10.5, 5.8))
     for col, model in enumerate(['attn2', 'shift1', 'attn1']):
         for tag, r in _logs(model).items():
             setting = tag.split('_', 2)[2]
             ls = '-' if '_s0_' in tag else '--'
-            c = SETCOL[setting]
-            ax[0, col].plot(r['t'], r['sel_D'], color=c, ls=ls, lw=1.1, label=f'{setting}, seed {tag.split("_")[1][1:]}')
-            if model == 'attn2':
-                ax[1, col].plot(r['t'], r['rho'], color=c, ls=ls, lw=1.1)
-            else:
-                ax[1, col].plot(r['t'], r['g'], color=c, ls=ls, lw=1.1)
-        ax[0, col].set(title=model, xlabel='t = lr x step', ylabel='D (selection bank)', yscale='symlog')
+            ax[0, col].plot(r['t'], r['sel_D'], color=SETCOL[setting], ls=ls, lw=1.1,
+                            label=f'{setting.replace("_", ", ")}, seed {tag.split("_")[1][1:]}')
+            if model == 'attn2' and 'init1' in tag:
+                ax[1, 0].plot(np.clip(r['sel_D'], 1e-4, None), r['rho'], color=SETCOL[setting], ls=ls, lw=1.1)
         ax[0, col].set_yscale('symlog', linthresh=1e-3)
+        ax[0, col].set(title={'attn2': 'two-layer (attn2)', 'shift1': 'shifted-key control (shift1)',
+                              'attn1': 'one-layer comparator (attn1)'}[model], xlabel='t = lr x step',
+                       ylabel='selective copying D')
         ax[0, col].axhline(0.05, color=MUTED, lw=0.8, ls=':')
-        ax[1, col].set(xlabel='t', ylabel='routing index rho' if model == 'attn2' else 'gain g')
+    ax[0, 0].set_xlim(0, 3000)
+    h, l = ax[0, 0].get_legend_handles_labels()
+    ax[0, 2].legend(h, l, fontsize=6, loc='center right')
+    ax[1, 0].set(xscale='log', xlabel='D (attn2, init 1)', ylabel=r'routing index $\rho$')
     ax[1, 0].axhline(0.8, color=MUTED, lw=0.8, ls=':')
-    ax[0, 0].legend(fontsize=6.5, loc='upper left')
+    ax[1, 0].axvspan(1e-4, 0.01, color='#e8e7e2', zorder=0)
+    ax[1, 0].text(0.0012, 0.9, 'D <= 0.01', fontsize=7, color=MUTED)
+    ph = io.load_json(RES / 'pilot_posthoc.json')['runs']
+    lim = [1e-4, 0.2]
+    for tag, r in ph.items():
+        if 'rows' not in r:
+            continue
+        rows = [x for x in r['rows'] if x['slope'] == x['slope'] and x['slope'] > 0]
+        mk = 'o' if tag.startswith('shift1') else '^'
+        c = SETCOL[tag.split('_', 2)[2]]
+        ax[1, 1].plot([x['lam'] for x in rows], [x['slope'] for x in rows], mk, ms=3, mfc='none', mew=0.6, color=c)
+        ax[1, 2].plot([x['actual'] for x in rows], [x['pred'] for x in rows], mk, ms=3, mfc='none', mew=0.6, color=c)
+    ax[1, 1].plot(lim, lim, color=INK, lw=0.8)
+    ax[1, 1].set(xscale='log', yscale='log', xlim=lim, ylim=lim, xlabel=r'law: $\lambda = 2g$',
+                 ylabel='measured d log D / dt (next 5 logs)')
+    ax[1, 1].text(0.03, 0.97, 'circles: shift1   triangles: attn2', transform=ax[1, 1].transAxes, va='top',
+                  fontsize=7, color=MUTED)
+    ax[1, 2].plot([1, 5000], [1, 5000], color=INK, lw=0.8)
+    ax[1, 2].set(xscale='log', yscale='log', xlabel='actual time to D* = 0.05', ylabel=r'forecast $\log(D_*/D)/\lambda$')
     fig.tight_layout()
     save(fig, 'fig2_pilot')
 
