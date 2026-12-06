@@ -23,6 +23,7 @@ STUDY = HERE.parent
 # Sequence-run outputs live in the worker experiment's folder, so they come back with it; FOLLOWUP_RESULTS overrides.
 RES = Path(os.environ.get('FOLLOWUP_RESULTS', HERE / 'worker' / 'results'))
 PROTO_ROOT = RES / 'protocols'
+INPUTS = HERE / 'worker' / 'results'  # seeds 3-7's committed regen, nomination and step-3 records (first worker)
 OLD, NEW = (0, 1, 2), (3, 4, 5, 6, 7)
 D_STAR = 1.2575999
 
@@ -47,23 +48,27 @@ PROTOCOLS = {
                       checkpoints='historical plateau of seeds 0-2', optimizer='sgd, constant LR, from the same weights'),
 }
 # Stage 3 (PLAN.md section 3): plateau and early-rise checkpoints, Adam continuation and plain SGD, arms below.
-MECH = dict(every=10, diag_every=100, banks=['fresh', 'pos1_held'], bank_every=50, streams=[1, 2],
+MECH = dict(every=50, diag_every=200, banks=['fresh', 'pos1_held'], bank_every=100, streams=[1, 2],
+            refine=[D_STAR, 50],
             arms=['ordinary', 'sham', 'nominated', 'control', 'gain', 'all_blocks', 'dose4', 'sustained'],
             checkpoints='plateau (historical rule for seeds 0-2, online for 3-7) and early rise (first D >= 0.25 D*)',
             pulse='eps = 0.25 / ||grad_nominee C_disc||; dose4 and sustained are new conditions')
 SGD_LR = None  # set from analyze.sgd_lr on the pilot, recorded in PLAN.md section 3 before stage 3 runs
 if SGD_LR is not None:
+    # One factor at a time from the baseline (Adam, registered pulse, held-out bank at m* = 3): SGD runs carry the arms
+    # the optimizer comparison needs and the held-out bank only; position, dose and supervision vary under Adam.
     PROTOCOLS['mech_adam'] = dict(MECH, horizon=3000, optimizer=dict(name='adam'))
-    PROTOCOLS['mech_sgd'] = dict(MECH, horizon_after=4000, optimizer=dict(name='sgd', lr=SGD_LR))
+    PROTOCOLS['mech_sgd'] = dict(MECH, horizon_after=4000, optimizer=dict(name='sgd', lr=SGD_LR), banks=[],
+                                 arms=['ordinary', 'sham', 'nominated', 'control', 'gain', 'all_blocks'])
 
 
 def regen_log(seed):
-    p = (STUDY / 'seq' / 'results' if seed in OLD else RES / 'regen') / f'regen_s{seed}.json'
+    p = (STUDY / 'seq' / 'results' if seed in OLD else INPUTS / 'regen') / f'regen_s{seed}.json'
     return json.load(open(p))['log']
 
 
 def nom_file(seed):
-    return (STUDY / 'seq' / 'results' if seed in OLD else RES / 'nominations') / f'nomination_s{seed}.json'
+    return (STUDY / 'seq' / 'results' if seed in OLD else INPUTS / 'nominations') / f'nomination_s{seed}.json'
 
 
 def nom_record(seed):
@@ -99,6 +104,8 @@ def log_spec(protocol, seed, step0):
     if protocol in ('rerun_2a', 'pilot_2a'):
         t = t50(seed)  # None if the ordinary regen never crossed D*: then only the post-pulse window is dense
         spec['dense'] = [(step0, step0 + 50, 1)] + ([(max(step0, t - 200), t + 200, 10)] if t is not None else [])
+    elif protocol in ('mech_adam', 'mech_sgd'):
+        spec['dense'] = [(step0, step0 + 50, 10)]
     return spec
 
 
@@ -167,6 +174,28 @@ def run(protocol, seeds, procs, threads):
                 Path(prog).write_text(f'{protocol}: {done} of {len(ts)} runs\n')
 
 
+def nominate_pos1(seed):
+    """Stage 3, descriptive: block products on the position-1 selection bank (designated source m* = 1, its own seed)
+    at the seed's stage-3 checkpoints, with the frozen all-block rule applied there and the rank of the m* = 3
+    registered nominee among all 31 blocks by s_b."""
+    from studies.induction_dynamics.seq import probes as Pr
+    from studies.induction_dynamics.seq import protocol as Pt
+    from studies.induction_dynamics.seq import pulse as Pu
+    from studies.induction_dynamics.seq import run as R
+    nom = nom_record(seed)
+    fam, x = Pr.bank('pos1_select')
+    out = dict(seed=seed, bank='pos1_select', per_ckpt={})
+    for s in checkpoints('mech_adam', seed, nom):
+        m64 = R.model64(seed, s)
+        C, D, gC, gD, pid = Pu.grads(m64, fam, x)
+        prod = Pu.products(m64, gC, gD, pid)
+        reg = nom['per_ckpt'][str(s)]['nomination']['nominated']
+        allb = Pu.nominate_all(prod)
+        out['per_ckpt'][s] = dict(C=C, D=D, products=prod, all_blocks=allb, registered_m3=reg,
+                                  registered_m3_rank_s=allb['rank_s'].index(reg) + 1 if reg else None)
+    Pt.dump(RES / 'pos1' / f'nomination_pos1_s{seed}.json', out)
+
+
 def _time_one(a):
     import tempfile
     import torch
@@ -198,7 +227,7 @@ def timing(configs):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('nominate', 'pulse', 'run', 'list', 'timing'))
+    ap.add_argument('cmd', choices=('nominate', 'pulse', 'run', 'list', 'timing', 'nominate_pos1'))
     ap.add_argument('--configs', nargs='+', default=['4x8', '8x4', '16x2'])
     ap.add_argument('protocol', nargs='?')
     ap.add_argument('--seed', type=int)
@@ -211,11 +240,13 @@ def main():
     from studies.induction_dynamics.seq import run as R
     if a.cmd == 'nominate':
         assert a.seed in NEW, 'seeds 0-2 keep their published nominations'
-        R.nominate(a.seed, rule='online', regen_path=RES / 'regen' / f'regen_s{a.seed}.json',
+        R.nominate(a.seed, rule='online', regen_path=INPUTS / 'regen' / f'regen_s{a.seed}.json',
                    out_path=nom_file(a.seed))
     elif a.cmd == 'pulse':
         assert a.seed in NEW
         R.pulse(a.seed, nom_path=nom_file(a.seed), out_path=RES / 'step3' / f'pulse_s{a.seed}.json')
+    elif a.cmd == 'nominate_pos1':
+        nominate_pos1(a.seed)
     elif a.cmd == 'timing':
         timing(a.configs)
     elif a.cmd == 'list':

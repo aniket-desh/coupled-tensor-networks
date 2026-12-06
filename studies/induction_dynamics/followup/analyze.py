@@ -31,9 +31,15 @@ TAUS_GRID = (200, 500, 1000)
 
 
 def proto_runs(name, res=None):
+    """Run files of a protocol: from `res`, else from the first of FOLLOWUP_RESULTS, worker/results and
+    worker-mech/results that holds it."""
     from studies.induction_dynamics.followup import seqrun as S
-    d = Path(res or S.RES) / 'protocols' / name / 'runs'
-    return {p.stem: json.load(open(p)) for p in sorted(d.glob('*.json'))}
+    roots = [Path(res)] if res else [S.RES, HERE / 'worker' / 'results', HERE / 'worker-mech' / 'results']
+    for root in roots:
+        d = root / 'protocols' / name / 'runs'
+        if d.exists():
+            return {p.stem: json.load(open(p)) for p in sorted(d.glob('*.json'))}
+    return {}
 
 
 def crossing(steps, D, ds=D_STAR):
@@ -72,15 +78,16 @@ def pairs(runs, bank=None):
             out.append(dict(seed=seed, step0=s0, optimizer=opt, stream=j, arm=arm, missing_ordinary=True))
             continue
         la, lo = bank_log(r['log'], bank), bank_log(o['log'], bank)
-        assert la['step'] == lo['step'], (seed, s0, j, arm)
-        st = la['step']
-        Da, Do = np.array(la['D']), np.array(lo['D'])
-        ta, tai, ea = crossing(st, la['D'])
-        to, toi, eo = crossing(st, lo['D'])
+        # each run refines its own first crossing, so the two logs share every scheduled step but not the refined
+        # ones: crossings come from each run's own log, differences in D from the shared steps
+        da, do = dict(zip(la['step'], la['D'])), dict(zip(lo['step'], lo['D']))
+        st = sorted(set(da) & set(do))
+        ta, tai, ea = crossing(la['step'], la['D'])
+        to, toi, eo = crossing(lo['step'], lo['D'])
         cens = ta is None or to is None
         ga, gai, _ = crossing(*grid(la))
         go, goi, _ = crossing(*grid(lo))
-        dD = dict(zip(st, (Da - Do).tolist()))
+        dD = {t: da[t] - do[t] for t in st}
         j0 = dD[s0]
         growth = {t: dD[s0 + t] / j0 for t in list(range(1, 51)) + list(TAUS_GRID) if s0 + t in dD and j0 != 0}
         out.append(dict(seed=seed, step0=s0, optimizer=opt, stream=j, arm=arm, bank=bank or 'held',
@@ -260,7 +267,7 @@ def seeds():
     from studies.induction_dynamics.seq import summarize as Su
     out = {}
     for s in S.NEW:
-        p = S.RES / 'regen' / f'regen_s{s}.json'
+        p = S.INPUTS / 'regen' / f'regen_s{s}.json'
         if not p.exists():
             out[s] = dict(status='no regeneration record')
             continue
@@ -275,7 +282,7 @@ def seeds():
                                           secondary=v['nomination_perp']['nominated'],
                                           all_blocks=v['nomination_all_blocks']['nominated'], D=v['D'], C=v['C'])
                                   for k, v in nom['per_ckpt'].items() if 'nomination' in v}
-            pf = S.RES / 'step3' / f'pulse_s{s}.json'
+            pf = S.INPUTS / 'step3' / f'pulse_s{s}.json'
             if pf.exists():
                 s3 = Su.step3(nom, json.load(open(pf)))
                 cases = {}
@@ -344,7 +351,7 @@ def mech():
                 t, ti, _ = crossing(r['log']['step'], r['log']['D'])
                 if ti is not None:
                     delays.setdefault((rs['optimizer'], ckind[(rs['seed'], rs['step0'])]), []).append(ti - rs['step0'])
-        for bank in ('held', 'fresh', 'pos1_held'):
+        for bank in ('held', 'fresh', 'pos1_held') if proto == 'mech_adam' else ('held',):
             for p in pairs(runs, None if bank == 'held' else bank):
                 p['kind'] = ckind[(p['seed'], p['step0'])]
                 p['group'] = 'seeds 0-2' if p['seed'] in S.OLD else 'seeds 3-7'
