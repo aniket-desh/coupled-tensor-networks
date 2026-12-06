@@ -1,0 +1,129 @@
+{
+ "task": "two sources, tied cell, summed votes; probe = uniform 16 tuples (p = 0.5)",
+ "conventions": {
+  "teacher_s": [
+   0.5,
+   0.5
+  ],
+  "value_basis": "x_v=(v,1), x_k=(1,k), x_q=(1,q); value in coordinate 0, g=(1,0)",
+  "solver": {
+   "method": "DOP853",
+   "rtol": 1e-12,
+   "atol": 1e-14,
+   "max_step": 0.5,
+   "crossings": "exact event of dense output"
+  },
+  "time": "gradient-flow time; GD t = eta * steps",
+  "crossing": "copy half-time: first upward crossing C = 0.25; induction half-time: first upward crossing I = 1 (D = 0.25)",
+  "gd_crossing": "first_sampled: t = eta*n at the first step with value >= threshold; interp: linear between steps"
+ },
+ "horizon": 150.0,
+ "independent": {
+  "init_factors": [
+   0.05000999900019995,
+   0.05,
+   0.001,
+   0.05,
+   0.001
+  ],
+  "weights": [
+   2,
+   2
+  ],
+  "copy_half_time": 18.922219806031958,
+  "induction_half_time": 23.719126163884784,
+  "max_abs_diff_vs_single_at_2t": 1.5531353980691165e-11,
+  "brief": [
+   18.92222,
+   23.71913
+  ]
+ },
+ "p_arms": {
+  "0.2": {
+   "weights": [
+    0.8,
+    3.2
+   ],
+   "init_factors": [
+    0.014142135623730952,
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "constant": [
+    62.867651599762674,
+    53.05488502213945
+   ],
+   "switched": [
+    61.5223398613872,
+    60.241398994983356
+   ],
+   "switch_time": 40.0
+  },
+  "0.5": {
+   "weights": [
+    2.0,
+    2.0
+   ],
+   "init_factors": [
+    0.014142135623730952,
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "constant": [
+    69.8603274264009,
+    69.8603274264009
+   ],
+   "switched": [
+    69.86032742640107,
+    69.86032742640107
+   ],
+   "switch_time": 40.0
+  },
+  "0.8": {
+   "weights": [
+    3.2,
+    0.7999999999999998
+   ],
+   "init_factors": [
+    0.014142135623730952,
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "constant": [
+    53.054885022139445,
+    62.867651599762674
+   ],
+   "switched": [
+    60.241398994983356,
+    61.5223398613872
+   ],
+   "switch_time": 40.0
+  }
+ },
+ "brief_table": {
+  "0.2": [
+   62.86765,
+   53.05489,
+   61.52234,
+   60.2414
+  ],
+  "0.5": [
+   69.86033,
+   69.86033,
+   69.86033,
+   69.86033
+  ],
+  "0.8": [
+   53.05489,
+   62.86765,
+   60.2414,
+   61.52234
+  ]
+ }
+}
