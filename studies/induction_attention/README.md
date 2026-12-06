@@ -204,7 +204,7 @@ factor. Both are beyond this round.
 | `5a3f7ea` | Stage 1 GD, summary, figure 1 (pushed) |
 | `b3bd828` | Transformer code, checks, pilot definition with eligibility criteria and the analysis script, before the pilot ran |
 | `db26b9c` | Pilot logs as published by the worker |
-| final commit | pilot analysis, post hoc description, figure 2, this write-up |
+| `c177782` | Pilot analysis, post hoc description, figure 2, this write-up |
 
 **Reproduce.** Stage 1: `python -m studies.induction_attention.bridge checks forecast train summary` and
 `python -m studies.induction_attention.plot bridge` (coordinator CPU, about 15 s of GD). Stage 4a:
