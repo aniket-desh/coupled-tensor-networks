@@ -20,10 +20,10 @@ Started 2026-12-06 from `BRIEF.md` on branch `induction-dynamics` (code base `e8
 | Experiment 4 | **done**. Predictions from checkpoint weights committed first. u-only pulse = predicted 4 r_C b_C r_D b_D to ≤ 9e-14 at all five checkpoints and all three h; R,B-only and all unshared blocks ≤ 2.2e-12; dense random weights match 4 M00 M11 (signed) to 1.4e-12. |
 | Experiment 5 | **done**. Every half-time within 0.03 of its forecast (≤ 0.09%); independent sources = single source at 2t. |
 | README | Experiments 1-5 written up; figures 1-4 (PDF + PNG) from `plot.py` |
-| Experiment 6 | scoping by a background agent: no saved weights under `studies/lang/lang-induction/`, so checkpoints must be regenerated; costed plan pending |
+| Experiment 6 | **running on CPU** (no pod, $0). Plan and code committed as the preregistration at `3d5a265` (`seq/PLAN.md`, decisions in its section 8): regenerate `retrieval_tree32` seeds 0-2 with dense checkpoints (the original saved no weights), matched key-swap probe families with discovery and held-out banks, nomination by largest discovery <grad_b C, grad_b D>, held-out pulses, paired Adam branches to update 4,000 with threshold D* = D_Bayes/2 = 1.258. Projected about 1.9 CPU-hours per seed. |
 
 No prediction in Experiments 2-5 failed; no forecast input was changed after training.
 
 ## Spend
 
-$0 so far. Projected total: $0 for Experiments 1-5; Experiment 6 to be costed.
+$0 so far. Projected total: $0. Experiment 6 fits on the coordinator CPU (about 5.7 h for three seeds); a GPU alternative was costed at about $0.45-0.75 on one A40 and not needed.
