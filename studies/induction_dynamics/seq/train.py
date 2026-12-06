@@ -1,0 +1,198 @@
+"""Regenerate the lang-induction retrieval tree run with dense checkpoints, and branch from a checkpoint (Exp. 6).
+
+The original run (studies/lang/lang-induction, retrieval_tree32_s0) kept no weights, so its checkpoints are
+REGENERATED here. Configuration as there: untied 16-leaf TreeTN, r = 32, identity init (eps 0.1), init seed = data
+seed index s, Adam, batch 256, peak LR 3e-4 (the original pilot's choice, read from results/analysis.json), 100-update
+warmup then cosine to 0.1 x peak over a 60,000-update schedule (studies.rhm.train.lr_at), float32, online data from
+a generator seeded with ONLINE_SEED + 1000 s. We stop early (default 6,000 updates) but keep the 60,000-update
+schedule, so the LR at every step equals the original's. The original stream came from a CUDA generator; this one is
+a CPU generator, so minibatches differ and the curve can only match within seed-to-seed spread.
+
+A checkpoint at step s is the state after s updates: model, Adam state, the data generator's state and the step, so a
+branch resumes exactly (same minibatches, same Adam moments, same LR schedule position).
+
+    python -m studies.induction_dynamics.seq.train --seed 0 --steps 6000            # regenerate
+    python -m studies.induction_dynamics.seq.train --pilot 40                       # time updates, write nothing
+"""
+import argparse
+import json
+import time
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+from studies.induction_dynamics.seq import probes as Pr
+from studies.lang import common as L
+from studies.lang import train as LT
+from studies.rhm import train as T
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+ORIG = ROOT / 'studies/lang/lang-induction/results'
+OUT = ROOT / 'runs/induction_dynamics/seq'
+R, SCHED_T = 32, 60_000
+CKPTS = sorted(set(range(0, 3001, 100)) | {3500, 4000, 5000, 6000})
+LOG_EVERY = 50
+
+
+def cfg(seed, r=R):
+    """The lang-induction retrieval tree cfg (run.py: cfg(proc, 'tree', r, seed))."""
+    return dict(process=dict(kind='retrieval', V=8, pseed=seed), model='tree', r=r, tie='none', perm=None, seed=seed,
+                init='identity', init_eps=0.1, arm=f'tree{r}', r_ref=r, task='lang')
+
+
+def original_lr(seed, r=R):
+    return json.load(open(ORIG / 'analysis.json'))['runs'][f'retrieval_tree{r}_s{seed}']['lr']
+
+
+def data_seed(seed):
+    return T.ONLINE_SEED + 1000 * seed + 0  # ci = 0 for retrieval in run.py
+
+
+def save(path, model, opt, gen, c, step, lr):
+    torch.save(dict(cfg=c, step=step, lr=lr, sched_T=SCHED_T, state={k: v.detach().clone() for k, v in model.state_dict().items()},
+                    opt=opt.state_dict(), gen=gen.get_state()), path)
+
+
+def load(path):
+    """(model, opt, gen, ckpt dict) restored from a checkpoint."""
+    ck = torch.load(path, weights_only=False)
+    model = L.build(ck['cfg'])
+    model.load_state_dict(ck['state'])
+    opt = T.make_opt(model.parameters(), ck['lr'])
+    opt.load_state_dict(ck['opt'])
+    gen = torch.Generator().manual_seed(0)
+    gen.set_state(ck['gen'])
+    return model, opt, gen, ck
+
+
+def advance(model, opt, gen, proc, step, stop, peak_lr, on_step=None):
+    """Updates step .. stop-1 (the LR schedule as in studies.rhm.train.train). on_step(s) runs before update s (and
+    once at s = stop), for logging and checkpoints."""
+    for s in range(step, stop):
+        if on_step:
+            on_step(s)
+        for gr in opt.param_groups:
+            gr['lr'] = T.lr_at(s, peak_lr, SCHED_T)
+        x, y = proc.sample_xy(T.BATCH, gen)
+        loss = F.cross_entropy(model(x), y)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        opt.step()
+    if on_step:
+        on_step(stop)
+
+
+class Logger:
+    """Held-out probe C, D every `every` steps, and the diagnostic loss/acc/KL (the original's 20,000-example set)
+    every `diag_every` steps."""
+
+    def __init__(self, c, every=LOG_EVERY, diag_every=LOG_EVERY):
+        self.sets = LT.eval_sets(c['process'], argparse.Namespace(n_diag=L.N_DIAG, n_test=L.N_TEST))
+        self.fam, self.x = Pr.bank('held')
+        self.every, self.diag_every = every, diag_every
+        self.log = dict(step=[], C=[], D=[], diag_step=[], diag_loss=[], diag_acc=[], diag_kl=[])
+
+    def __call__(self, model, s):
+        if s % self.every == 0:
+            with torch.no_grad():
+                cd = Pr.CD(model, self.fam, self.x)
+            self.log['step'].append(s), self.log['C'].append(cd['C'].item()), self.log['D'].append(cd['D'].item())
+        if s % self.diag_every == 0:
+            xd, yd, pd, _ = self.sets['diag']
+            ev = T.evaluate(model, xd, yd, pd, 'lang')
+            self.log['diag_step'].append(s)
+            for k in ('loss', 'acc', 'kl'):
+                self.log[f'diag_{k}'].append(ev[k])
+
+
+def branch(ckpt_path, stop, stream=0, pulse=None, every=LOG_EVERY, diag_every=200):
+    """Resume a checkpoint to update `stop`, optionally after a pulse. stream 0 continues the saved minibatch stream;
+    stream j > 0 a fresh stream seeded from (data seed, j), identical across arms. pulse(model) edits the parameters
+    in place; the Adam moments and step count are carried over unchanged. Returns (pre-pulse C, D, log)."""
+    model, opt, gen, ck = load(ckpt_path)
+    if stream:
+        gen = torch.Generator().manual_seed(data_seed(ck['cfg']['seed']) + 100 * stream)
+    lg = Logger(ck['cfg'], every, diag_every)
+    with torch.no_grad():
+        pre = {k: v.item() for k, v in Pr.CD(model, lg.fam, lg.x).items() if k in ('C', 'D')}
+    if pulse:
+        pulse(model)
+    advance(model, opt, gen, L.process(ck['cfg']), ck['step'], stop, ck['lr'], lambda s: lg(model, s))
+    return pre, lg.log
+
+
+def compare(log, r=R):
+    """The regenerated curve against the original seeds' curves.json at the logged steps: first step with diagnostic
+    accuracy >= 0.9 x Bayes, and the diagnostic loss at fixed steps against the min-max envelope of seeds 0-2."""
+    cur = json.load(open(ORIG / 'curves.json'))
+    orig = [cur[f'retrieval_tree{r}_s{s}'] for s in range(3)]
+
+    def t90(steps, acc, bayes_acc):
+        return next((s for s, a in zip(steps, acc) if a >= 0.9 * bayes_acc), None)
+
+    def at(c, s):
+        i = min(range(len(c['step'])), key=lambda j: abs(c['step'][j] - s))
+        return c['diag_loss'][i]
+
+    bayes = orig[0]['bayes_diag']  # the diagnostic set is identical (CPU-seeded), so its Bayes reference is too
+    reg = dict(step=log['diag_step'], diag_loss=log['diag_loss'])
+    out = dict(t90_regen=t90(log['diag_step'], log['diag_acc'], bayes['acc']),
+               t90_orig=[t90(c['step'], c['diag_acc'], c['bayes_diag']['acc']) for c in orig], loss={})
+    for s in (500, 1000, 1500, 2000, 2500, 3000, 4000, 6000):
+        if s <= reg['step'][-1]:
+            env = [at(c, s) for c in orig]
+            out['loss'][s] = dict(regen=at(reg, s), orig_min=min(env), orig_max=max(env))
+    return out
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--seed', type=int, default=0)
+    p.add_argument('--steps', type=int, default=6000)
+    p.add_argument('--pilot', type=int, default=0, help='time this many updates (plus one log) and exit')
+    p.add_argument('--out', default=str(OUT))
+    a = p.parse_args()
+    torch.set_num_threads(1)
+    c, lr = cfg(a.seed), original_lr(a.seed)
+    torch.manual_seed(0)
+    model, proc = L.build(c), L.process(c)
+    opt = T.make_opt(model.parameters(), lr)
+    gen = torch.Generator().manual_seed(data_seed(a.seed))
+    if a.pilot:
+        lg = Logger(c)
+        t = time.time()
+        lg(model, 0)
+        t_log = time.time() - t
+        t = time.time()
+        advance(model, opt, gen, proc, 0, a.pilot, lr)
+        ms = (time.time() - t) / a.pilot * 1e3
+        print(json.dumps(dict(r=R, lr=lr, ms_per_update=ms, s_per_log=t_log, threads=torch.get_num_threads())))
+        return
+    run = Path(a.out) / f'retrieval_tree{R}_s{a.seed}'
+    run.mkdir(parents=True, exist_ok=True)
+    lg = Logger(c)
+    t0 = time.time()
+
+    def on_step(s):
+        lg(model, s)
+        if s in CKPTS:
+            save(run / f'ckpt_{s}.pt', model, opt, gen, c, s, lr)
+        if s % 500 == 0:
+            print(f"step {s}: diag loss {lg.log['diag_loss'][-1]:.3f} acc {lg.log['diag_acc'][-1]:.3f} "
+                  f"C {lg.log['C'][-1]:.3f} D {lg.log['D'][-1]:.3f} ({time.time() - t0:.0f} s)", flush=True)
+
+    advance(model, opt, gen, proc, 0, a.steps, lr, on_step)
+    res = dict(origin='regenerated', cfg=c, lr=lr, sched_T=SCHED_T, steps=a.steps, data_seed=data_seed(a.seed),
+               device='cpu', threads=1, seconds=time.time() - t0, ckpts=[s for s in CKPTS if s <= a.steps],
+               log=lg.log, compare=compare(lg.log))
+    T.dump(run / 'result.json', res)
+    if a.out == str(OUT):  # only the real regeneration writes into the study's results
+        (HERE / 'results').mkdir(exist_ok=True)
+        T.dump(HERE / 'results' / f'regen_s{a.seed}.json', res)
+    print(json.dumps(res['compare'], indent=1))
+
+
+if __name__ == '__main__':
+    main()
