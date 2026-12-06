@@ -2,7 +2,9 @@
 
 Every numerical forecast in Experiments 2 to 5 of [`BRIEF.md`](BRIEF.md) held. Each forecast was computed from the weights by the factor ODE and committed before the raw-prompt training it forecast. Float64 gradient descent on the raw prompts then crossed every threshold within 0.1% of the forecast time. At η = 0.005 the largest gap was 0.023 time units, and halving η roughly halved it. The central interpretability result also held. Three clones give the same output on every prompt to 1.1e-16, yet they reach I = 1 at times 5.3, 10.2 and 19.0, within 0.05% of the forecasts from their factor weights. A forecast that sees only the input-output function has to give all three the same time, and it misses by −46% to +95%. The response of induction to a copy reward sits entirely in the shared value encoder u. Pulsing R and B, or any block of the structurally unshared model, gives zero to rounding (at most 2.2e-12).
 
-These results test a model whose aligned factor flow is exactly its gradient flow, on an eight-prompt population with no sampling noise. They show that the derivation, the forecasts and two independent implementations agree, and that the parameterization carries information the behavior does not. They don't show that a trained sequence model behaves this way; that question is Experiment 6 ([below](#experiment-6-transfer-to-a-sequence-ttn)).
+These results test a model whose aligned factor flow is exactly its gradient flow, on an eight-prompt population with no sampling noise. They show that the derivation, the forecasts and two independent implementations agree, and that the parameterization carries information the behavior does not.
+
+Experiment 6 asks whether the block-level reading transfers to a trained sequence TTN, and the answer splits in two. It transfers at a checkpoint and fails over training. On a regenerated retrieval TreeTN (width 32, three seeds), the block with the largest discovery-bank product ⟨∇_b C, ∇_b D⟩ is also the block whose copy pulse moves held-out selective copying most, at all 9 (seed, checkpoint) cases. Signs agree in 30 or 31 of 31 blocks, and the rank correlation between discovery products and held-out responses is at least 0.99. That block is the root core in 7 cases and the blank query-side leaf in the other 2. But the pulse doesn't make selective copying arrive earlier. Its jump in D is under 0.06, against a threshold D* = 1.26. In the 7 cases that pulse the root, the gain is gone or negative within 1,000 updates of Adam training. The threshold crossing moves by zero 50-update grid steps in all 27 paired runs. In this model the coupling is spread over many blocks and the gain doesn't persist ([below](#experiment-6-transfer-to-a-sequence-ttn)).
 
 Code: `model.py` (raw-prompt cell, readouts, factor flows), `checks.py` (Experiment 1), `experiments.py` (forecasts `f2 f3 f4 f5`, runs `e2 e3 e4 e5`), `plot.py` (figures and the tables below, from saved results only). Forecasts are in `results/forecasts/`, training and intervention outputs in `results/`, and a source snapshot in `results/source/`. The code base is `e802c31` plus the brief commit `5028577`. The forecast files went in at `d864ccf` (Experiments 2, 3, 5) and `e0819b2` (Experiment 4), each before the run it forecast.
 
@@ -124,10 +126,83 @@ The brief asks for unconditional copying, selective copying and agreement and co
 
 ## Experiment 6: transfer to a sequence TTN
 
-Pending. `studies/lang/lang-induction/` kept only JSON summaries, so checkpoints have to be regenerated before any perturbation. See [`STATUS.md`](STATUS.md) for the plan and its cost.
+This experiment has no numerical forecast, and its evidence is of the third kind: new training runs of a sequence model. The design, the nomination rule, the threshold and the held-out summaries were committed before any regenerated checkpoint existed ([`seq/PLAN.md`](seq/PLAN.md) at `3d5a265`, decisions in its section 8). One dated amendment, at `d321557`, moved seeds 1 and 2 to workers before either existed. Each seed's nomination file was committed before that seed's pulses ran (`0678b78` for seed 0, `6c55376` for seeds 1 and 2). The per-seed fact sheet is [`seq/RESULTS.md`](seq/RESULTS.md).
+
+**Model and checkpoints.** `studies/lang/lang-induction/` kept no weights, so the retrieval tree at width 32 was regenerated with checkpoints every 100 updates. The configuration is unchanged from the original: 471,552 parameters, Adam at peak LR 3e-4 on the original cosine schedule, batch 256 and online data. It is an untied TreeTN over 16 leaves, holding seven key-value pairs and a query, with eight output logits and no nonlinearity, so the logits are linear in every core.
+
+- Seed 0 ran on the coordinator CPU with one thread.
+- Seeds 1 and 2 ran on two H100 pods. On each pod a timing step found the 22-thread CPU faster per update than the GPU (6.4 and 5.6 ms against 8.7 and 9.4 ms), so by the preregistered rule they also trained on CPU.
+- Every seed passed the reproduction gate against the original run's curves. The update at which each first reached 90% of Bayes accuracy lay in the window [1,777, 2,588], and every diagnostic-loss point lay inside the original seeds' envelope widened by 0.05 nats.
+
+**Figure 5** ([PDF](figures/fig5_seq_regen.pdf), ![](figures/fig5_seq_regen.png)). Left: held-out C (dashed) and D (solid) for the three regenerated seeds, with the branch checkpoints marked. Right: the regenerated diagnostic accuracy over the original runs.
+
+The curves show the brief's staging. Diagnostic accuracy sits on a 0.33 plateau, which is exactly what a key-blind copier scores. During that plateau held-out C rises while D stays near zero (0.01 at update 300 in seed 0). D then crosses D* = 1.258 at about update 1,190 in seed 0.
+
+**Probes and readout.** Each family places a designated key-value pair 7 leaves before the query, where it meets the query only at the root. Match and mismatch swap the designated key with a competitor key, so the token multiset and the query stay fixed. Within each, the designated value swaps B ↔ E.
+
+The margin is m = z_E − z_B at the root. C and D are the brief's (Δ_+ ± Δ_−)/4 over a bank, and Bayes gives C = D = 2.515 on this logit scale. Two banks of 2,688 families are exactly counterbalanced over key identity, competitor position (three before and three after the source) and the (B, E) pair. They use the same cells with independent fills: discovery (seed 60,001) and held-out (seed 60,002).
+
+**Steps 2 and 3: nomination generalizes to held-out prompts.**
+
+**Figure 6a** ([PDF](figures/fig6_seq_step3.pdf), ![](figures/fig6_seq_step3.png)). Held-out response J_b against discovery product P_b, each scaled by its largest value, for all 31 blocks at each branch checkpoint. The stars are the nominees.
+
+ At three branch checkpoints per seed, chosen by rule from the ordinary run's D (plateau, early rise, mid rise), the nominated block is the candidate with the largest discovery product. The control is the same-size candidate with the smallest |product|.
+
+| seed | update | D (discovery) | nominated | control | sign agreement, 31 blocks | Spearman, 11 candidates | Spearman, 31 blocks | nominated has the largest held-out equal-norm response | nominated beats control |
+|---:|---:|---:|---|---|---:|---:|---:|---|---|
+| 0 | 400 | 0.023 | root C | W1_7 | 30/31 | 1.000 | 0.999 | yes | yes |
+| 0 | 800 | 0.384 | root C | W2_3 | 31/31 | 0.991 | 0.999 | yes | yes |
+| 0 | 1000 | 0.804 | root C | W1_7 | 31/31 | 0.991 | 0.999 | yes | yes |
+| 1 | 500 | 0.045 | root C | W2_3 | 31/31 | 1.000 | 0.994 | yes | yes |
+| 1 | 800 | 0.404 | root C | W1_7 | 31/31 | 1.000 | 1.000 | yes | yes |
+| 1 | 900 | 0.663 | root C | W1_7 | 31/31 | 1.000 | 1.000 | yes | yes |
+| 2 | 500 | 0.032 | root C | W2_3 | 31/31 | 0.991 | 0.998 | yes | yes |
+| 2 | 900 | 0.420 | blank leaf A_15 | A_14 | 31/31 | 1.000 | 0.998 | yes | yes |
+| 2 | 1000 | 0.684 | blank leaf A_15 | A_14 | 31/31 | 1.000 | 1.000 | yes | yes |
+
+The responses are held-out common-step responses at α = 1e-3, reported as ⟨∇_b D_held, ∇_b C_disc⟩ with no factor of 4, since D is read directly from the margin. The secondary rule nominates by the product with the logit-scale part removed. It named the same block in all 9 cases, so the preregistered fourth arm never ran.
+
+The coupling isn't concentrated in one block. Nearly every candidate has a positive product, and the top three are always the root C, the blank leaf A_15 and the designated value leaf A_7, in some order. The non-positive candidates are all small level-1 or level-2 query-side cores. W1_7 is negative at seed 0 update 400 (−5.4e-5) and at all three seed-1 checkpoints (down to −7.7e-3), and W2_3 is negative at seed 1 update 500. The one sign disagreement over the 279 block-checkpoint pairs is W2_3 at seed 0 update 400, whose product is +2.4e-4 on discovery and −5.4e-4 held out, against 0.041 for the nominee.
+
+The finite-difference responses match the gradient products to between 1e-13 and 8e-11 relative at every α. That only checks the implementation: D is exactly linear in each single block, so the check can't detect a badly chosen step.
+
+**Step 4: the pulse doesn't make selective copying arrive earlier.** From each branch checkpoint, ordinary training, the nominated pulse plus training and the control pulse plus training ran to update 4,000. They used three minibatch streams shared across arms, with the Adam state carried over unchanged. Both pulses have the same update norm, sized so the nominated one raises discovery C by 0.25 to first order. Gaps are the arm's held-out D minus ordinary D on the same stream, as the median over the three streams:
+
+| seed | update | nominated jump | gap at +500 | gap at +1000 | control jump | control gap at +1000 | crossing shift, nominated (grid steps) | crossing shift, control |
+|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 0 | 400 | +0.0043 | +0.024 | −0.010 | −0.0001 | −0.024 | 0, 0, 0 | −1, 0, 0 |
+| 0 | 800 | +0.040 | −0.012 | −0.028 | +0.0003 | +0.002 | 0, 0, 0 | 0, 0, 0 |
+| 0 | 1000 | +0.053 | −0.012 | −0.016 | +0.0013 | +0.005 | 0, 0, 0 | 0, 0, 0 |
+| 1 | 500 | +0.0071 | +0.020 | −0.021 | −0.0001 | −0.009 | 0, 0, 0 | 0, 0, 0 |
+| 1 | 800 | +0.037 | −0.017 | −0.023 | −0.0002 | +0.002 | 0, 0, 0 | 0, 0, 0 |
+| 1 | 900 | +0.048 | −0.016 | −0.019 | −0.0003 | +0.004 | 0, 0, 0 | 0, 0, 0 |
+| 2 | 500 | +0.0049 | +0.033 | −0.003 | +0.0000 | −0.020 | 0, 0, 0 | 0, 0, 0 |
+| 2 | 900 (A_15) | +0.036 | +0.013 | +0.015 | +0.0032 | −0.000 | 0, 0, 0 | 0, 0, 0 |
+| 2 | 1000 (A_15) | +0.046 | +0.009 | +0.009 | +0.0046 | +0.001 | 0, 0, 0 | 0, 0, 0 |
+
+**Figure 6b** ([PDF](figures/fig6_seq_step4.pdf), ![](figures/fig6_seq_step4.png)). Held-out D of each pulsed arm minus ordinary training on the same stream, against updates after the pulse, with one line per stream.
+
+There are two patterns:
+- **Plateau checkpoints.** The root-C gain grows for a while, to 3 to 7 times its jump at +500, then disappears or reverses by +1000.
+- **Later checkpoints.** The root-C gain is gone within about 50 updates and negative by +500.
+
+After a root pulse, D falls 0.02 to 0.03 below ordinary training around 1,000 updates later and recovers by about +2,500 (Figure 6b), and the plateau controls dip by a similar amount. The one partly persistent gain is seed 2's blank-leaf pulse, which keeps 20% to 40% of its jump at +1000. All of these gaps are below 0.035, under 3% of D*. Every one of the 54 pulsed runs crossed D*, so nothing is censored. On the 50-update grid the crossing moved by zero steps in all 27 nominated pairs. Among the 27 control pairs, 26 didn't move and one crossed a step later. Interpolated shifts are a few updates either way, and are in `seq/RESULTS.md`.
+
+The paired branches train with Adam, as the original run did, and Adam normalizes each coordinate's step, which cancels the mechanism the theory relies on: a larger shared gain speeding the private factors' growth. So the step-4 null is a weaker test of the three-core theory than the step-3 agreement, and it says nothing about gradient flow. It does answer the brief's empirical question for this model and optimizer. A block nominated by its gradient product predicts the held-out response at that checkpoint. It doesn't predict later learning.
 
 ## What was checked, and what wasn't
 
 All forecasts were computed from weights and committed before the training or intervention they forecast. No strength, switch time or tolerance was adjusted after seeing training output, and no prediction failed. The checkpoint times for Experiment 4 and the step sizes are the brief's. The exact study has no sampling uncertainty and no seeds apart from the five dense random weight draws in Experiments 1 and 4, so the spread over seeds is not a meaningful quantity here.
 
 Experiments 1 to 5 test the exact three-core model, which the derivation describes completely. Their agreement shows that the theory, the forecasts and the raw-prompt implementation are mutually consistent, and that the factor weights determine future learning in a way the outputs don't. They say nothing about whether a learned sequence model has a block that plays the role of u.
+
+In Experiment 6 the nomination rule, the control rule, the threshold, the branch-point rule and the held-out summaries were fixed before any outcome. The only change made after launch was to `seq/checks.py`, before seeds 1 and 2 were regenerated. Its bit-for-bit comparison with the coordinator's seed-0 log failed on the worker CPUs, by a relative 7e-7 (float32 rounding on different hardware), so off the coordinator it now uses a 1e-5 tolerance. That change is recorded in both worker definitions. The sequence results come from n = 3 seeds of one model and one probe distance, with Adam as the optimizer.
+
+Several things were not tested:
+- whether gradient flow or SGD would make the pulse persist;
+- whether other source distances or widths behave the same way;
+- whether a transformer's value-writing blocks would.
+
+The nominated root is shared by every path in the tree, so it is the TreeTN's nearest analogue of the shared value encoder u. That reading was not preregistered and should be treated as an interpretation.
+
+Spend for the whole brief was about $4.28 by orch's estimate: two H100 pods for about 30 minutes each, used as CPU machines. Experiments 1-5 and seed 0 cost nothing.

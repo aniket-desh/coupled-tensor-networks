@@ -1,7 +1,7 @@
 ---
 name: induction-seq-s2
 title: Experiment 6 seed 2 on a GPU worker
-status: approved
+status: done
 gpu: NVIDIA H100 80GB HBM3,NVIDIA H100 PCIe,NVIDIA H100 NVL,NVIDIA GeForce RTX 5090,NVIDIA GeForce RTX 4090,NVIDIA L40S
 count: 1
 min_gpu_gb:
@@ -11,6 +11,9 @@ disk_gb: 40
 data:
 secrets:
 approved_utc: 2026-12-06T20:10:56Z
+result: not-supported
+finished_utc: 2026-12-06T20:47:23Z
+writeup: studies/induction_dynamics/README.md
 ---
 
 # Experiment 6 seed 2 on a GPU worker
@@ -92,4 +95,8 @@ Skipped: this reruns the protocol preregistered in `seq/PLAN.md` for two more se
 
 ## Outcome
 
-Not run yet.
+- Ran on the worker's CPU (22 threads), because the timing step found the H100 slower per update. The checks passed after the cross-machine tolerance amendment.
+- Reproduction gate passed. Nomination (root C at 500, blank leaf A_15 at 900/1000; both rules agree) was committed at `6c55376`, before any pulse.
+- Step 3, held-out transfer: sign agreement 31/31 at every checkpoint, Spearman ≥ 0.991, and the nominee had the largest held-out response and beat its control at all three checkpoints.
+- Step 4: the crossing of D* moved by 0 grid steps in 9/9 nominated pairs and 9/9 control pairs, with nothing censored. Gains faded or reversed, except seed 2's A_15 pulse, which kept 20-40% of its jump at +1000.
+- Cost: about $2.11 (orch estimate) against a $7 budget, about 30 min of worker time. Write-up: `studies/induction_dynamics/README.md` (Experiment 6) and `studies/induction_dynamics/seq/RESULTS.md`.
