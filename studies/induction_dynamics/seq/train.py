@@ -147,6 +147,16 @@ def compare(log, r=R):
     return out
 
 
+def gate(cmp, tol=0.05, rel=0.15):
+    """The reproduction gate of PLAN.md section 1: t90 within [0.85 min, 1.15 max] of the original seeds' t90, and
+    the diagnostic loss at the fixed steps inside the original seeds' envelope widened by `tol` nats."""
+    lo, hi = (1 - rel) * min(cmp['t90_orig']), (1 + rel) * max(cmp['t90_orig'])
+    t_ok = cmp['t90_regen'] is not None and lo <= cmp['t90_regen'] <= hi
+    bad = [s for s, v in cmp['loss'].items() if not v['orig_min'] - tol <= v['regen'] <= v['orig_max'] + tol]
+    return dict(passed=bool(t_ok and not bad and len(cmp['loss']) == 8), t90_window=[lo, hi], t90_ok=t_ok,
+                loss_outside=bad, n_loss_steps=len(cmp['loss']))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--seed', type=int, default=0)
@@ -187,11 +197,12 @@ def main():
     res = dict(origin='regenerated', cfg=c, lr=lr, sched_T=SCHED_T, steps=a.steps, data_seed=data_seed(a.seed),
                device='cpu', threads=1, seconds=time.time() - t0, ckpts=[s for s in CKPTS if s <= a.steps],
                log=lg.log, compare=compare(lg.log))
+    res['gate'] = gate(res['compare'])
     T.dump(run / 'result.json', res)
     if a.out == str(OUT):  # only the real regeneration writes into the study's results
         (HERE / 'results').mkdir(exist_ok=True)
         T.dump(HERE / 'results' / f'regen_s{a.seed}.json', res)
-    print(json.dumps(res['compare'], indent=1))
+    print(json.dumps(dict(compare=res['compare'], gate=res['gate']), indent=1))
 
 
 if __name__ == '__main__':
