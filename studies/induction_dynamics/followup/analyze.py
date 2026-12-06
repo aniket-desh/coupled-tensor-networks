@@ -173,6 +173,17 @@ def power(n_draws=10_000, rng_seed=0):
             ci = tint(means)
             hit += ci['lo'] is not None and ci['lo'] > 0
         detect[delta] = hit / 2000
+    # probability that the rule says 'meaningful acceleration' as the true shift passes delta_min (a mean >= delta_min
+    # is required, so at exactly delta_min it is about one half whatever the noise), and the smallest shift on a
+    # 0.25-update grid where it reaches 0.8 (PLAN.md section 2)
+    accel = {}
+    for delta in np.arange(9.0, 12.01, 0.25):
+        hit = 0
+        for _ in range(2000):
+            means = [float(np.mean(rng.choice(np.array(v) - centre, len(v)) + delta)) for v in by.values()]
+            hit += decide(means)['verdict'] == 'meaningful acceleration'
+        accel[float(delta)] = hit / 2000
+    smallest80 = min((d for d, p in accel.items() if p >= 0.8), default=None)
     ords = [r for r in proto_runs('pilot_2a').values() if r['run_spec']['arm'] == 'ordinary']
     reso = []
     for r in ords:
@@ -187,6 +198,7 @@ def power(n_draws=10_000, rng_seed=0):
                sham_shift_interp=tint(allv), sham_shift_by_seed={s: tint(v) for s, v in by.items()},
                sham_jump_D=tint([p['jump_D'] for p in sham]), sham_jump_C=tint([p['jump_C'] for p in sham]),
                centre_subtracted=centre, decision_probabilities=res, p_interval_above_0_by_shift=detect,
+               p_meaningful_acceleration_by_shift=accel, smallest_shift_power_08=smallest80,
                resolution=dict(runs=reso, max_abs_grid_interp_error=max(errs) if errs else None,
                                median_abs_grid_interp_error=float(np.median(errs)) if errs else None),
                pairs=sham)
@@ -300,6 +312,77 @@ def seeds():
     return dict(seeds=out, tally=tally)
 
 
+# ---------------------------------------------------------------------------------------------- stage 3
+EXPLANATIONS = {  # PLAN.md section 3: which arm and bank answer which explanation
+    'optimizer': [('nominated', 'held')],
+    'source position and fillers': [('nominated', 'pos1_held'), ('nominated', 'fresh')],
+    'added supervision (new condition)': [('sustained', 'held')],
+    'dose (new condition)': [('dose4', 'held')],
+    'controls': [('sham', 'held'), ('control', 'held'), ('gain', 'held'), ('all_blocks', 'held')],
+}
+
+
+def mech():
+    """Stage 3 summaries: for each optimizer, checkpoint type (plateau, rise), seed group, arm and bank, the paired
+    shifts against the same optimizer's ordinary arm, the jump and later growth, and the decision rule. delta_min is 10
+    updates under Adam; under SGD it is scaled by the ratio of the median ordinary time from branch to D* (SGD over
+    Adam) at that checkpoint type, from ordinary runs only."""
+    from studies.induction_dynamics.followup import seqrun as S
+    ckind = {}
+    for seed in S.OLD + S.NEW:
+        pts = S.checkpoints('mech_adam', seed, S.nom_record(seed))
+        for kind, st in zip(('plateau', 'rise'), pts):
+            ckind[(seed, st)] = kind
+    allp, delays = [], {}
+    for proto in ('mech_adam', 'mech_sgd'):
+        runs = proto_runs(proto)
+        if not runs:
+            continue
+        for r in runs.values():
+            rs = r['run_spec']
+            if rs['arm'] == 'ordinary':
+                t, ti, _ = crossing(r['log']['step'], r['log']['D'])
+                if ti is not None:
+                    delays.setdefault((rs['optimizer'], ckind[(rs['seed'], rs['step0'])]), []).append(ti - rs['step0'])
+        for bank in ('held', 'fresh', 'pos1_held'):
+            for p in pairs(runs, None if bank == 'held' else bank):
+                p['kind'] = ckind[(p['seed'], p['step0'])]
+                p['group'] = 'seeds 0-2' if p['seed'] in S.OLD else 'seeds 3-7'
+                allp.append(p)
+    dmin = {}
+    for kind in ('plateau', 'rise'):
+        a, g = delays.get(('adam', kind)), delays.get(('sgd', kind))
+        dmin[('adam', kind)] = DELTA_MIN
+        if a and g:
+            dmin[('sgd', kind)] = DELTA_MIN * float(np.median(g)) / float(np.median(a))
+    table, rows = [], []
+    keys = sorted({(p['optimizer'], p['kind'], p['group'], p['arm'], p['bank']) for p in allp})
+    for opt, kind, grp, arm, bank in keys:
+        ps = [p for p in allp if (p['optimizer'], p['kind'], p['group'], p['arm'], p['bank']) == (opt, kind, grp, arm, bank)]
+        sl = seed_level(ps, arm, 'shift_interp')
+        d = dmin.get((opt, kind), DELTA_MIN)
+        means = [v['mean'] for v in sl['per_seed'].values() if v['mean'] is not None]
+        dec = decide(means, d) if means else None
+        rec = dict(optimizer=opt, checkpoint=kind, group=grp, arm=arm, bank=bank, delta_min=d, n_pairs=len(ps),
+                   n_censored=sum(p['censored'] for p in ps), decision=dec, per_seed=sl['per_seed'],
+                   jump_D=tint([p['jump_D'] for p in ps]),
+                   growth={t: tint([p['growth'][t] for p in ps if t in p['growth']]) for t in (50, 200, 500, 1000)})
+        table.append(rec)
+        if dec and bank in ('held', 'pos1_held') and arm in ('nominated', 'sham', 'control', 'dose4', 'sustained', 'gain'):
+            rows.append(dict(label=f'{opt} {kind} {grp} {arm}' + ('' if bank == 'held' else f' [{bank}]'),
+                             optimizer=opt, checkpoint=kind, group=grp, seed_means=dec['seed_means'],
+                             mean=dec['mean'], lo=dec['lo'], hi=dec['hi']))
+    expl = {}
+    for name, items in EXPLANATIONS.items():
+        expl[name] = [dict(arm=t['arm'], bank=t['bank'], optimizer=t['optimizer'], checkpoint=t['checkpoint'],
+                           group=t['group'], verdict=t['decision']['verdict'] if t['decision'] else None,
+                           mean=t['decision']['mean'] if t['decision'] else None, jump=t['jump_D']['mean'])
+                      for t in table if (t['arm'], t['bank']) in items]
+    return dict(delta_min={f'{k[0]} {k[1]}': v for k, v in dmin.items()},
+                ordinary_delay={f'{k[0]} {k[1]}': tint(v) for k, v in delays.items()},
+                table=table, explanations=expl, figure_rows=rows, pairs=allp)
+
+
 # ---------------------------------------------------------------------------------------------- SGD LR pilot
 def sgd_lr(tol=0.05):
     """PLAN.md section 3a: the largest LR stable and learning in all three seeds, else the largest stable one."""
@@ -326,13 +409,14 @@ def sgd_lr(tol=0.05):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=('power', 'seeds', 'rerun', 'sgd_lr'))
+    ap.add_argument('what', choices=('power', 'seeds', 'rerun', 'sgd_lr', 'mech'))
     a = ap.parse_args()
-    res = dict(power=power, seeds=seeds, rerun=rerun, sgd_lr=sgd_lr)[a.what]()
-    OUT.mkdir(parents=True, exist_ok=True)
-    with open(OUT / f'{a.what}.json', 'w') as f:
+    res = dict(power=power, seeds=seeds, rerun=rerun, sgd_lr=sgd_lr, mech=mech)[a.what]()
+    out = OUT.parent / 'stage3' if a.what == 'mech' else OUT
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / f'{a.what}.json', 'w') as f:
         json.dump(res, f, indent=1, default=float)
-    brief = {k: v for k, v in res.items() if k not in ('pairs', 'resolution', 'vs_saved')}
+    brief = {k: v for k, v in res.items() if k not in ('pairs', 'resolution', 'vs_saved', 'table', 'figure_rows')}
     print(json.dumps(brief, indent=1, default=float)[:6000])
 
 

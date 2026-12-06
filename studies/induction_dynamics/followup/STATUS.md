@@ -15,6 +15,12 @@ Full table in [`STAGE0.md`](STAGE0.md). Every value the brief expected reproduce
 - nominee counts: historical nominee = global held-out winner 4/9, root among the 11 7/9, all-block rule among 31 9/9 (exploratory, frozen for seeds 3-7);
 - the end-to-end toy rerun matches every published record exactly; 9/9 regression tests pass.
 
+## Stage 2a power check (pilot streams 3-5, committed before any rerun shift was inspected)
+
+- Sham pulses (equal norm, nominee's block, orthogonal to its grad C and grad D): 27 pairs, none censored, every crossing located at per-update resolution. Paired shifts: mean −0.08 updates, SD 0.30, range −0.68 to +0.77; seed means −0.28, −0.09, +0.12. Jump in D 1.9e-5 (second order, as designed).
+- Simulated decisions (10,000 resamples): true shift 0 → "no meaningful timing change" with probability 1.00. True shift 10 (= δ_min) → "meaningful acceleration" 0.47-0.50, a threshold effect (the rule needs the mean to reach 10); the smallest shift called "meaningful acceleration" with power ≥ 0.8 is 10.25 updates, and any shift ≥ 2 updates gives a 90% interval above 0 in every draw. So the rerun is underpowered only exactly at δ_min, and only because of the threshold itself.
+- Resolution: on the 27 pilot ordinary runs the first round's interpolated 50-update-grid crossing differs from the per-update crossing by a median of 7.1 updates and at most 29.9.
+
 ## Spend
 
 Worker 1: $0.96/h from 22:07 UTC, worst case $3.84 at its 4 h cap. Projected session total about $3-3.5 for worker 1 plus about $2 for a stage-3 worker, under the $8 allotment.
