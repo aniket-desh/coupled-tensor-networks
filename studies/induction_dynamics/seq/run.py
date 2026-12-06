@@ -137,6 +137,7 @@ def pulse(seed, device='cpu', nom_path=None, out_path=None):
     nom = json.load(open(nom_path or HERE / 'results' / f'nomination_s{seed}.json'))
     out_path = Path(out_path or HERE / 'results' / f'pulse_s{seed}.json')
     assert not out_path.exists(), f'{out_path} exists; step-3 records are not overwritten'
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     fd, xd = Pr.bank('disc')
     fh, xh = Pr.bank('held')
     out = dict(seed=seed, alphas=ALPHAS, meta=meta(device), per_ckpt={})
