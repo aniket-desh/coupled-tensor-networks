@@ -47,7 +47,14 @@ def cfg(seed, r=R):
 
 
 def original_lr(seed, r=R):
-    return json.load(open(ORIG / 'analysis.json'))['runs'][f'retrieval_tree{r}_s{seed}']['lr']
+    """The original pilot's peak LR for this seed; seeds without an original run (3-7, follow-up) use 3e-4, the value
+    every original seed 0-2 used (followup/PLAN.md section 1)."""
+    runs = json.load(open(ORIG / 'analysis.json'))['runs']
+    key = f'retrieval_tree{r}_s{seed}'
+    if key in runs:
+        return runs[key]['lr']
+    assert {runs[f'retrieval_tree{r}_s{s}']['lr'] for s in range(3)} == {3e-4}
+    return 3e-4
 
 
 def data_seed(seed):

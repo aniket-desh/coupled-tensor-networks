@@ -46,16 +46,28 @@ These are reported as "k of n checkpoints" and as the number of model seeds at w
 - *meaningful delay* symmetrically; otherwise *inconclusive*.
 The same rule is applied to the control arm and reported beside it.
 
-**Power check on separate pilot streams (protocol `pilot_2a`, run and committed before the rerun's shifts are inspected).** Seeds 0-2 at their three branch checkpoints, streams 11, 12 and 13 (never used by any analysis run), arms ordinary and sham. The sham pulse has the nominee's norm ε and lies in the nominee's block, along a seeded random direction orthogonal to ∇_b C_disc and ∇_b D_disc, so to first order it changes neither C nor D; its paired shifts measure how much an equal-size perturbation of the same block moves the crossing with no copy or selection content. From them:
+**Power check on separate pilot streams (protocol `pilot_2a`, run and committed before the rerun's shifts are inspected).** Seeds 0-2 at their three branch checkpoints, streams 11, 12 and 13 (never used by any analysis run), arms ordinary and sham (streams 3-5 after amendment 1). The sham pulse has the nominee's norm ε and lies in the nominee's block, along a seeded random direction orthogonal to ∇_b C_disc and ∇_b D_disc, so to first order it changes neither C nor D; its paired shifts measure how much an equal-size perturbation of the same block moves the crossing with no copy or selection content. From them:
 - the pair-level and seed-level spread of null shifts;
 - by resampling the sham shifts within seeds (10,000 draws, 3 seeds × 9 pairs), the probability that the decision rule declares "no meaningful timing change" when the true shift is 0, and "meaningful acceleration" when δ_min is added to every pair;
 - the resolution gain: on the pilot ordinary runs, the difference between the interpolated 50-grid crossing and the per-update crossing.
 If the simulated power to detect δ_min is below 0.8, the write-up says the rerun is underpowered at δ_min and gives the smallest shift it can detect with power 0.8; δ_min itself does not change.
 
+## 3a. Stage 3's SGD learning rate, chosen on a separate pilot (committed before the pilot runs)
+
+Stage 3 compares Adam continuation with plain SGD, so SGD needs a learning rate that produces ordinary learning, chosen without reference to any pulse. Protocol `sgd_pilot`: ordinary arm only, plain SGD (`torch.optim.SGD`, no momentum, constant LR, fresh optimizer) from each of seeds 0-2's historical plateau checkpoint (400, 500, 500), pilot stream 6 (amendment 1; used by no analysis run), to step0 + 4,000, at LR ∈ {0.003, 0.01, 0.03, 0.1, 0.3}. The rule (`analyze.sgd_lr`):
+- an LR is *stable* for a seed if every logged diagnostic loss after the branch is finite and at most 0.05 nats above the diagnostic loss at the branch;
+- it *learns* for a seed if held-out D crosses D* by step0 + 4,000;
+- the stage-3 SGD LR is the largest LR that is stable and learns in all three seeds; if none learns in all three, the largest LR stable in all three, and stage-3 SGD crossings may then be censored (reported as such); if none is stable, SGD is dropped from stage 3 and the write-up says so.
+Stage 3's SGD runs use the same horizon, step0 + 4,000. Stage 3's full preregistration is appended as section 3 before any stage-3 run.
+
 ## Compute and spend
 
-One CPU worker at a time from an approved definition (`orch experiment new ... --cpu 32`), runs as parallel processes with a few threads each, sized from a timing step. The allotment for this session is $8 of the round's $30. Phases on one worker, with publishing and commits on the coordinator between them: regenerate seeds 3-7 and nominate (commit nominations) → pilot streams (commit the power check) → step 3 for seeds 3-7, the 2a reruns and seeds 3-7's 2a runs → stage 3 pilot (section 3, appended later). Stage 3's preregistration is appended as section 3 before any stage-3 run.
+One CPU worker at a time from an approved definition (`orch experiment new ... --cpu 32`), runs as parallel processes with a few threads each, sized from a timing step. The allotment for this session is $8 of the round's $30. Phases on one worker, with publishing and commits on the coordinator between them: regenerate seeds 3-7 and nominate (commit nominations) → pilot streams (commit the power check) → step 3 for seeds 3-7, the 2a reruns and seeds 3-7's 2a runs → the SGD learning-rate pilot (section 3a). Stage 3's preregistration is appended as section 3 before any stage-3 run.
 
 ## Amendments
 
-None yet.
+**1. 2026-12-06, before launch and before any seed-3..7, pilot or rerun data exist** (from an independent review of the worker definition):
+- *Pilot streams.* Stream j is seeded `ONLINE_SEED + 1000 s + 100 j`, and retrieval minibatches don't depend on pseed, so streams 11-13 of seed s would replay streams 1-3 of seed s + 1. The power-check pilot uses streams **3, 4, 5** and the SGD learning-rate pilot stream **6**, which no other seed or analysis run uses (offsets below 1,000 are unique per seed).
+- *All-block rule: criterion and baselines.* Chance is 1/31 per checkpoint, and always naming the root already matched the global held-out winner in 4/9 seed-0..2 cases. On the valid step-3 cases of seeds 3-7 (up to 15), the all-block rule is **supported** if it names the held-out equal-norm winner over all 31 blocks in at least 80% of cases *and* in more cases than each of two baselines scored on the same data: always the root C, and the largest raw P_b over all 31 blocks. Otherwise it is **not supported**. Counts are also given per model seed.
+- *Censored and flagged pairs in the 2a summaries* (`analyze.seed_level`): a censored pair is left out of its seed's mean and counted; a pair whose crossing falls outside a dense window stays in, with the crossing interpolated between the straddling logged updates, and is counted as flagged; a seed whose pairs are all censored has no mean, is counted, and the decision uses the remaining seeds.
+- *Gate wording.* The loss envelope is checked at the 8 steps the code and `seq/PLAN.md` use: 500, 1,000, 1,500, 2,000, 2,500, 3,000, 4,000 and 6,000.

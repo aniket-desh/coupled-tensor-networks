@@ -34,8 +34,24 @@ COMMON_2A = dict(horizon=4000, every=50, diag_every=200, optimizer=dict(name='ad
                  d_star='D_Bayes / 2 on the held-out bank (1.2576)', pulse='eps = 0.25 / ||grad_nominee C_disc||')
 PROTOCOLS = {
     'rerun_2a': dict(COMMON_2A, arms=['ordinary', 'nominated', 'control', 'secondary'], streams=[0, 1, 2]),
-    'pilot_2a': dict(COMMON_2A, arms=['ordinary', 'sham'], streams=[11, 12, 13]),
+    # streams 3-5: stream j is seeded ONLINE_SEED + 1000 s + 100 j and retrieval batches ignore pseed, so j >= 10
+    # would replay another seed's streams (amendment 1 in PLAN.md)
+    'pilot_2a': dict(COMMON_2A, arms=['ordinary', 'sham'], streams=[3, 4, 5]),
+    # Stage 3 SGD learning-rate pilot (PLAN.md section 3a): ordinary plain SGD from each old seed's plateau checkpoint
+    # on pilot stream 21, one run per LR; selection rule fixed in PLAN.md before it runs.
+    'sgd_pilot': dict(horizon_after=4000, every=50, diag_every=100, banks=[], bank_every=None,
+                      lrs=[0.003, 0.01, 0.03, 0.1, 0.3], arms=['ordinary'], streams=[6],
+                      checkpoints='historical plateau of seeds 0-2', optimizer='sgd, constant LR, from the same weights'),
 }
+# Stage 3 (PLAN.md section 3): plateau and early-rise checkpoints, Adam continuation and plain SGD, arms below.
+MECH = dict(every=10, diag_every=100, banks=['fresh', 'pos1_held'], bank_every=50, streams=[1, 2],
+            arms=['ordinary', 'sham', 'nominated', 'control', 'gain', 'all_blocks', 'dose4', 'sustained'],
+            checkpoints='plateau (historical rule for seeds 0-2, online for 3-7) and early rise (first D >= 0.25 D*)',
+            pulse='eps = 0.25 / ||grad_nominee C_disc||; dose4 and sustained are new conditions')
+SGD_LR = None  # set from analyze.sgd_lr on the pilot, recorded in PLAN.md section 3 before stage 3 runs
+if SGD_LR is not None:
+    PROTOCOLS['mech_adam'] = dict(MECH, horizon=3000, optimizer=dict(name='adam'))
+    PROTOCOLS['mech_sgd'] = dict(MECH, horizon_after=4000, optimizer=dict(name='sgd', lr=SGD_LR))
 
 
 def regen_log(seed):
@@ -65,6 +81,11 @@ def t50(seed):
 
 def checkpoints(protocol, seed, nom):
     """The branch checkpoints a protocol uses for a seed."""
+    if protocol in ('sgd_pilot', 'mech_adam', 'mech_sgd'):
+        from studies.induction_dynamics.seq import run as R
+        br = nom.get('branch_rule') or R.branch_rule(regen_log(seed), nom['d_star'], 'historical')
+        pts = [br['plateau']] if protocol == 'sgd_pilot' else [br['plateau'], br['early']]
+        return [x for x in pts if x is not None]
     return list(nom['branch_points'])
 
 
@@ -89,11 +110,19 @@ def tasks(protocol, seeds, threads):
             rec = R.arm_recipes(nom['per_ckpt'][str(s)], P['arms'])
             skipped += [dict(seed=seed, step0=s, arm=a, why=w) for a, w in rec.pop('_skipped').items()]
             nm = nom['per_ckpt'][str(s)]['nomination']
+            if protocol == 'sgd_pilot':
+                for lr in P['lrs']:
+                    out.append(dict(protocol=protocol, seed=seed, step0=s, arm=f'ordinary_lr{lr:g}', recipe=None,
+                                    stream=P['streams'][0], eps_block=None, threads=threads,
+                                    horizon=s + P['horizon_after'], optimizer=dict(name='sgd', lr=lr),
+                                    log=log_spec(protocol, seed, s)))
+                continue
             for j in P['streams']:
                 for arm, recipe in rec.items():
                     out.append(dict(protocol=protocol, seed=seed, step0=s, arm=arm, recipe=recipe, stream=j,
                                     eps_block=nm['nominated'] or nm['control'], threads=threads,
-                                    horizon=P['horizon'], optimizer=P['optimizer'], log=log_spec(protocol, seed, s)))
+                                    horizon=P.get('horizon') or s + P['horizon_after'], optimizer=P['optimizer'],
+                                    log=log_spec(protocol, seed, s)))
     return out, skipped
 
 
@@ -134,9 +163,39 @@ def run(protocol, seeds, procs, threads):
                 Path(prog).write_text(f'{protocol}: {done} of {len(ts)} runs\n')
 
 
+def _time_one(a):
+    import tempfile
+    import torch
+    from studies.induction_dynamics.seq import protocol as Pt
+    from studies.induction_dynamics.seq import run as R
+    threads, i, root = a
+    torch.set_num_threads(threads)
+    proto = Pt.Protocol(root, f'timing_{threads}', dict(timing=threads))
+    t0 = time.time()
+    R.branch_run(proto, 0, 400, 'ordinary', None, 20 + i, 0.0, 700, dict(name='adam'),
+                 dict(every=50, diag_every=200, dense=[(400, 500)]))
+    return time.time() - t0
+
+
+def timing(configs):
+    """Wall time of a 300-update ordinary branch with 101 dense held-out logs (seed 0, checkpoint 400), run as P
+    parallel copies with T threads each, for each P x T in configs. Prints seconds per run and runs per hour."""
+    import tempfile
+    for pt in configs:
+        P, T = map(int, pt.split('x'))
+        with tempfile.TemporaryDirectory() as d:
+            t0 = time.time()
+            with mp.get_context('spawn').Pool(P) as pool:
+                per = pool.map(_time_one, [(T, i, d) for i in range(P)])
+            wall = time.time() - t0
+        print(f'{P} procs x {T} threads: {sum(per) / P:.1f} s per run (300 updates + 101 evals), wall {wall:.1f} s, '
+              f'{3600 * P / wall:.0f} such runs per hour', flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('nominate', 'pulse', 'run', 'list'))
+    ap.add_argument('cmd', choices=('nominate', 'pulse', 'run', 'list', 'timing'))
+    ap.add_argument('--configs', nargs='+', default=['4x8', '8x4', '16x2'])
     ap.add_argument('protocol', nargs='?')
     ap.add_argument('--seed', type=int)
     ap.add_argument('--seeds', type=int, nargs='+', default=list(OLD))
@@ -153,6 +212,8 @@ def main():
     elif a.cmd == 'pulse':
         assert a.seed in NEW
         R.pulse(a.seed, nom_path=nom_file(a.seed), out_path=RES / 'step3' / f'pulse_s{a.seed}.json')
+    elif a.cmd == 'timing':
+        timing(a.configs)
     elif a.cmd == 'list':
         ts, sk = tasks(a.protocol, a.seeds, a.threads)
         for t in ts:

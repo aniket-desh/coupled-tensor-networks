@@ -1,0 +1,340 @@
+"""Summaries for the follow-up's sequence runs (PLAN.md sections 1-2), from saved run files only.
+
+    python -m studies.induction_dynamics.followup.analyze power     # pilot_2a: null spread, power, resolution
+    python -m studies.induction_dynamics.followup.analyze seeds     # seeds 3-7: gates, nominations, step-3 rules
+    python -m studies.induction_dynamics.followup.analyze rerun     # rerun_2a: paired shifts, jumps, growth, decision
+
+Outputs go to followup/results/stage2a/*.json. Conventions:
+  crossing   first logged update with held-out D >= D*; "exact" when the previous logged update is t - 1 (inside a
+             dense window), otherwise flagged; interpolated linearly between the straddling logged updates.
+  shift      t*_ordinary - t*_arm on the same (seed, checkpoint, stream): positive = the pulsed arm crosses earlier.
+  grid       the same quantities from the 50-update grid only (the first round's analysis), beside the per-update.
+  jump       Delta D(0) = D_arm(step0) - D_ordinary(step0), logged right after the pulse, before any update.
+  growth     Delta D(tau) / Delta D(0) at tau = 1..50 (dense) and 200, 500, 1000 (grid).
+  seed level per seed and arm, the mean over its checkpoints x streams; across seeds, mean, range and a two-sided
+             90% t-interval; the decision rule of PLAN.md section 2 with delta_min = 10 updates.
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+from scipy import stats
+
+HERE = Path(__file__).resolve().parent
+STUDY = HERE.parent
+OUT = HERE / 'results' / 'stage2a'
+D_STAR = 1.2575999
+DELTA_MIN = 10.0
+TAUS_GRID = (200, 500, 1000)
+
+
+def proto_runs(name, res=None):
+    from studies.induction_dynamics.followup import seqrun as S
+    d = Path(res or S.RES) / 'protocols' / name / 'runs'
+    return {p.stem: json.load(open(p)) for p in sorted(d.glob('*.json'))}
+
+
+def crossing(steps, D, ds=D_STAR):
+    """(t, t_interp, exact) for the first logged step with D >= ds; (None, None, None) if never (censored)."""
+    for i, (s, d) in enumerate(zip(steps, D)):
+        if d >= ds:
+            if i == 0:
+                return s, float(s), True
+            s0, d0 = steps[i - 1], D[i - 1]
+            return s, s0 + (ds - d0) / (d - d0) * (s - s0), s0 == s - 1
+    return None, None, None
+
+
+def grid(log, every=50):
+    keep = [i for i, s in enumerate(log['step']) if s % every == 0]
+    return [log['step'][i] for i in keep], [log['D'][i] for i in keep]
+
+
+def bank_log(log, bank):
+    """The (step, C, D) series of one probe bank: the held-out bank by default, or an extra bank (stage 3)."""
+    if bank in (None, 'held'):
+        return dict(step=log['step'], C=log['C'], D=log['D'])
+    return dict(step=log[f'{bank}_step'], C=log[f'{bank}_C'], D=log[f'{bank}_D'])
+
+
+def pairs(runs, bank=None):
+    """Paired records (arm vs ordinary on the same seed, checkpoint, optimizer, stream), on one probe bank."""
+    idx = {(r['run_spec']['seed'], r['run_spec']['step0'], r['run_spec']['optimizer'], r['run_spec']['stream'],
+            r['run_spec']['arm']): r for r in runs.values()}
+    out = []
+    for (seed, s0, opt, j, arm), r in sorted(idx.items()):
+        if arm == 'ordinary':
+            continue
+        o = idx.get((seed, s0, opt, j, 'ordinary'))
+        if o is None:
+            out.append(dict(seed=seed, step0=s0, optimizer=opt, stream=j, arm=arm, missing_ordinary=True))
+            continue
+        la, lo = bank_log(r['log'], bank), bank_log(o['log'], bank)
+        assert la['step'] == lo['step'], (seed, s0, j, arm)
+        st = la['step']
+        Da, Do = np.array(la['D']), np.array(lo['D'])
+        ta, tai, ea = crossing(st, la['D'])
+        to, toi, eo = crossing(st, lo['D'])
+        cens = ta is None or to is None
+        ga, gai, _ = crossing(*grid(la))
+        go, goi, _ = crossing(*grid(lo))
+        dD = dict(zip(st, (Da - Do).tolist()))
+        j0 = dD[s0]
+        growth = {t: dD[s0 + t] / j0 for t in list(range(1, 51)) + list(TAUS_GRID) if s0 + t in dD and j0 != 0}
+        out.append(dict(seed=seed, step0=s0, optimizer=opt, stream=j, arm=arm, bank=bank or 'held',
+                        block=r['run_spec']['recipe']['block'],
+                        eps=r['run_spec']['eps'], pre_D=r['pre']['D'] if bank in (None, 'held') else None, jump_D=j0,
+                        jump_C=la['C'][0] - lo['C'][0], dD={t: dD[s0 + t] for t in (1, 10, 50) + TAUS_GRID
+                                                             if s0 + t in dD},
+                        growth=growth, t_arm=ta, t_ord=to, t_arm_interp=tai, t_ord_interp=toi,
+                        exact=bool(ea and eo) if not cens else None, censored=cens,
+                        shift=None if cens else to - ta, shift_interp=None if cens else toi - tai,
+                        grid_shift=None if ga is None or go is None else go - ga,
+                        grid_shift_interp=None if ga is None or go is None else goi - gai))
+    return out
+
+
+def tint(xs, level=0.90):
+    xs = np.asarray(xs, float)
+    n = len(xs)
+    m = float(xs.mean())
+    if n < 2:
+        return dict(mean=m, n=n, lo=None, hi=None, sd=None)
+    sd = float(xs.std(ddof=1))
+    h = stats.t.ppf(0.5 + level / 2, n - 1) * sd / math.sqrt(n)
+    return dict(mean=m, n=n, lo=m - h, hi=m + h, sd=sd, min=float(xs.min()), max=float(xs.max()))
+
+
+def decide(seed_means, dmin=DELTA_MIN):
+    """PLAN.md section 2's decision rule on per-seed mean shifts (positive = earlier)."""
+    ci = tint(seed_means)
+    if ci['lo'] is None:
+        return dict(ci, verdict='inconclusive (one seed)')
+    if ci['mean'] >= dmin and ci['lo'] > 0:
+        v = 'meaningful acceleration'
+    elif ci['mean'] <= -dmin and ci['hi'] < 0:
+        v = 'meaningful delay'
+    elif all(-dmin < m < dmin for m in seed_means) and -dmin < ci['lo'] and ci['hi'] < dmin:
+        v = 'no meaningful timing change'
+    else:
+        v = 'inconclusive'
+    return dict(ci, verdict=v, seed_means=list(map(float, seed_means)))
+
+
+def seed_level(ps, arm, key='shift_interp'):
+    """Per-seed mean of `key` over that seed's uncensored pairs for `arm`, and the decision across seeds.
+    Censored pairs (either run never crosses D* by the horizon) are left out of the mean and counted. Pairs whose
+    crossing falls outside a dense window (exact = False) stay in, with the crossing interpolated between the
+    straddling logged updates (up to 50 apart), and are counted as flagged. A seed with every pair censored has no
+    mean and is counted; the decision uses the seeds that have one."""
+    by = {}
+    for p in ps:
+        if p['arm'] == arm and not p.get('missing_ordinary'):
+            by.setdefault(p['seed'], []).append(p)
+    means, per = [], {}
+    for seed, xs in sorted(by.items()):
+        vals = [x[key] for x in xs if x[key] is not None]
+        per[seed] = dict(n_pairs=len(xs), n_censored=sum(x['censored'] for x in xs),
+                         n_flagged=sum(x['exact'] is False for x in xs),
+                         mean=float(np.mean(vals)) if vals else None, values=vals)
+        if vals:
+            means.append(float(np.mean(vals)))
+    return dict(per_seed=per, decision=decide(means) if means else None)
+
+
+# ---------------------------------------------------------------------------------------------- power (pilot)
+def power(n_draws=10_000, rng_seed=0):
+    ps = pairs(proto_runs('pilot_2a'))
+    sham = [p for p in ps if p['arm'] == 'sham']
+    by = {}
+    for p in sham:
+        if p['shift_interp'] is not None:
+            by.setdefault(p['seed'], []).append(p['shift_interp'])
+    allv = np.concatenate([np.array(v) for v in by.values()])
+    centre = float(allv.mean())
+    rng = np.random.default_rng(rng_seed)
+    res = {}
+    for label, delta in (('true_shift_0', 0.0), ('true_shift_delta_min', DELTA_MIN)):
+        verdicts = {}
+        for _ in range(n_draws):
+            means = [float(np.mean(rng.choice(np.array(v) - centre, len(v)) + delta)) for v in by.values()]
+            vd = decide(means)['verdict']
+            verdicts[vd] = verdicts.get(vd, 0) + 1
+        res[label] = {k: v / n_draws for k, v in sorted(verdicts.items())}
+    # smallest shift detected as 'meaningful acceleration'-or-better with probability 0.8 is not defined when the rule
+    # needs mean >= delta_min; report instead the detection probability of a positive interval (lo > 0) by shift size
+    detect = {}
+    for delta in (2, 5, 10, 15, 20):
+        hit = 0
+        for _ in range(2000):
+            means = [float(np.mean(rng.choice(np.array(v) - centre, len(v)) + delta)) for v in by.values()]
+            ci = tint(means)
+            hit += ci['lo'] is not None and ci['lo'] > 0
+        detect[delta] = hit / 2000
+    ords = [r for r in proto_runs('pilot_2a').values() if r['run_spec']['arm'] == 'ordinary']
+    reso = []
+    for r in ords:
+        t, ti, ex = crossing(r['log']['step'], r['log']['D'])
+        g, gi, _ = crossing(*grid(r['log']))
+        reso.append(dict(seed=r['run_spec']['seed'], step0=r['run_spec']['step0'], stream=r['run_spec']['stream'],
+                         t=t, t_interp=ti, exact=ex, grid_t=g, grid_interp=gi,
+                         grid_interp_error=None if gi is None else gi - ti))
+    errs = [abs(x['grid_interp_error']) for x in reso if x['grid_interp_error'] is not None]
+    out = dict(n_sham_pairs=len(sham), n_censored=sum(p['censored'] for p in sham),
+               n_not_exact=sum(p['exact'] is False for p in sham),
+               sham_shift_interp=tint(allv), sham_shift_by_seed={s: tint(v) for s, v in by.items()},
+               sham_jump_D=tint([p['jump_D'] for p in sham]), sham_jump_C=tint([p['jump_C'] for p in sham]),
+               centre_subtracted=centre, decision_probabilities=res, p_interval_above_0_by_shift=detect,
+               resolution=dict(runs=reso, max_abs_grid_interp_error=max(errs) if errs else None,
+                               median_abs_grid_interp_error=float(np.median(errs)) if errs else None),
+               pairs=sham)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- rerun
+def vs_saved(runs):
+    """Seeds 0-2: each rerun against the first round's saved 50-update log of the same (checkpoint, arm, stream)."""
+    out = []
+    saved = {s: json.load(open(STUDY / 'seq' / 'results' / f'branch_s{s}.json'))['runs'] for s in (0, 1, 2)}
+    for r in runs.values():
+        rs = r['run_spec']
+        if rs['seed'] not in saved:
+            continue
+        o = saved[rs['seed']].get(f"{rs['step0']}_{rs['arm']}_stream{rs['stream']}")
+        if o is None:
+            continue
+        mine = dict(zip(r['log']['step'], r['log']['D']))
+        diffs = [abs(mine[s] - d) for s, d in zip(o['log']['step'], o['log']['D']) if s in mine]
+        g_new, gi_new, _ = crossing(*grid(r['log']))
+        g_old, gi_old, _ = crossing(o['log']['step'], o['log']['D'])
+        out.append(dict(seed=rs['seed'], step0=rs['step0'], arm=rs['arm'], stream=rs['stream'],
+                        max_abs_D_diff=max(diffs), D_diff_at_step0=abs(mine[rs['step0']] - o['log']['D'][0]),
+                        grid_t_new=g_new, grid_t_saved=g_old, grid_interp_new=gi_new, grid_interp_saved=gi_old,
+                        grid_interp_diff=None if gi_new is None or gi_old is None else gi_new - gi_old))
+    return out
+
+
+def rerun():
+    runs = proto_runs('rerun_2a')
+    ps = pairs(runs)
+    groups = {'seeds 0-2': (0, 1, 2), 'seeds 3-7': (3, 4, 5, 6, 7)}
+    out = dict(n_runs=len(runs), pairs=ps, groups={})
+    for g, seeds in groups.items():
+        gp = [p for p in ps if p['seed'] in seeds]
+        if not gp:
+            continue
+        arms = sorted({p['arm'] for p in gp})
+        rec = {}
+        for arm in arms:
+            ap = [p for p in gp if p['arm'] == arm]
+            rec[arm] = dict(n_pairs=len(ap), n_censored=sum(p['censored'] for p in ap),
+                            n_not_exact=sum(p['exact'] is False for p in ap),
+                            shift=seed_level(gp, arm, 'shift'), shift_interp=seed_level(gp, arm, 'shift_interp'),
+                            grid_shift=seed_level(gp, arm, 'grid_shift'),
+                            grid_shift_zero=f"{sum(p['grid_shift'] == 0 for p in ap)}/{len(ap)}",
+                            jump_D=tint([p['jump_D'] for p in ap]),
+                            growth={t: tint([p['growth'][t] for p in ap if t in p['growth']])
+                                    for t in (1, 10, 50) + TAUS_GRID})
+        out['groups'][g] = rec
+    out['vs_saved'] = vs_saved(runs)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- new seeds
+def seeds():
+    from studies.induction_dynamics.followup import seqrun as S
+    from studies.induction_dynamics.seq import summarize as Su
+    out = {}
+    for s in S.NEW:
+        p = S.RES / 'regen' / f'regen_s{s}.json'
+        if not p.exists():
+            out[s] = dict(status='no regeneration record')
+            continue
+        rg = json.load(open(p))
+        rec = dict(gate=rg['gate'], t90=rg['compare']['t90_regen'], bayes_acc=rg['compare']['bayes_ref']['acc'],
+                   t50=S.t50(s), device=rg.get('device'), threads=rg.get('threads'))
+        nf = S.nom_file(s)
+        if nf.exists():
+            nom = json.load(open(nf))
+            rec['branch_rule'], rec['branch_points'] = nom['branch_rule'], nom['branch_points']
+            rec['nominations'] = {k: dict(registered=v['nomination']['nominated'], control=v['nomination']['control'],
+                                          secondary=v['nomination_perp']['nominated'],
+                                          all_blocks=v['nomination_all_blocks']['nominated'], D=v['D'], C=v['C'])
+                                  for k, v in nom['per_ckpt'].items() if 'nomination' in v}
+            pf = S.RES / 'step3' / f'pulse_s{s}.json'
+            if pf.exists():
+                s3 = Su.step3(nom, json.load(open(pf)))
+                cases = {}
+                for k, r in s3.items():
+                    allb = nom['per_ckpt'][k]['nomination_all_blocks']['nominated']
+                    prod = nom['per_ckpt'][k]['products']
+                    maxP = max(prod, key=lambda b: prod[b]['P'])  # baseline: largest raw P_b over all 31 blocks
+                    w = r.get('top_equal_norm_all')
+                    cases[k] = dict(valid=r['valid'], all_block_nominee=allb, heldout_winner_31=w,
+                                    all_block_correct=None if not r['valid'] else allb == w,
+                                    baseline_root_correct=None if not r['valid'] else w == 'C',
+                                    baseline_maxP31=maxP, baseline_maxP31_correct=None if not r['valid'] else maxP == w,
+                                    registered_correct_11=r['nominee_top_equal_norm'],
+                                    sign_agree=r['sign_agree'], spearman_all=r['spearman_all'])
+                rec['step3'] = cases
+                rec['step3_counts'] = Su.counts(list(s3.values()))
+        out[s] = rec
+    tested = [r for r in out.values() if 'step3' in r]
+    cs = [c for r in tested for c in r['step3'].values() if c['valid']]
+    k = sum(bool(c['all_block_correct']) for c in cs)
+    k_root = sum(bool(c['baseline_root_correct']) for c in cs)
+    k_maxP = sum(bool(c['baseline_maxP31_correct']) for c in cs)
+    n = len(cs)
+    # PLAN.md section 1 amendment: supported if k >= 0.8 n and k exceeds both baselines; chance is 1/31 per case
+    verdict = None if n == 0 else ('supported' if k >= 0.8 * n and k > max(k_root, k_maxP) else 'not supported')
+    tally = dict(all_block=f'{k}/{n}', baseline_root=f'{k_root}/{n}', baseline_maxP31=f'{k_maxP}/{n}',
+                 chance_per_case=1 / 31, all_block_verdict=verdict,
+        all_block_cases=f"{sum(bool(c['all_block_correct']) for r in tested for c in r['step3'].values())}/"
+                        f"{sum(c['valid'] for r in tested for c in r['step3'].values())}",
+        all_block_seeds_all_correct=f"{sum(all(c['all_block_correct'] for c in r['step3'].values()) for r in tested)}"
+                                    f"/{len(tested)}",
+        registered_cases=f"{sum(bool(c['registered_correct_11']) for r in tested for c in r['step3'].values())}/"
+                         f"{sum(c['valid'] for r in tested for c in r['step3'].values())}")
+    return dict(seeds=out, tally=tally)
+
+
+# ---------------------------------------------------------------------------------------------- SGD LR pilot
+def sgd_lr(tol=0.05):
+    """PLAN.md section 3a: the largest LR stable and learning in all three seeds, else the largest stable one."""
+    per = {}
+    for r in proto_runs('sgd_pilot').values():
+        rs, lg = r['run_spec'], r['log']
+        assert lg['diag_step'][0] == rs['step0'], 'the diagnostic loss must be logged at the branch'
+        loss = lg['diag_loss']
+        stable = all(math.isfinite(x) for x in loss) and max(loss[1:]) <= loss[0] + tol
+        t, ti, _ = crossing(lg['step'], lg['D'])
+        per.setdefault(rs['lr'], {})[rs['seed']] = dict(stable=stable, learns=t is not None, t_cross=t,
+                                                        delay=None if t is None else t - rs['step0'],
+                                                        loss0=loss[0], max_loss_after=max(loss[1:]),
+                                                        final_D=lg['D'][-1], final_C=lg['C'][-1])
+    lrs = sorted(per)
+    full = [lr for lr in lrs if len(per[lr]) == 3]
+    ok = [lr for lr in full if all(v['stable'] and v['learns'] for v in per[lr].values())]
+    st = [lr for lr in full if all(v['stable'] for v in per[lr].values())]
+    choice = max(ok) if ok else (max(st) if st else None)
+    why = ('largest LR stable and learning in all three seeds' if ok else
+           'no LR learns in all three seeds: largest stable LR' if st else 'no stable LR: SGD dropped')
+    return dict(per_lr=per, chosen_lr=choice, why=why, tol=tol)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('what', choices=('power', 'seeds', 'rerun', 'sgd_lr'))
+    a = ap.parse_args()
+    res = dict(power=power, seeds=seeds, rerun=rerun, sgd_lr=sgd_lr)[a.what]()
+    OUT.mkdir(parents=True, exist_ok=True)
+    with open(OUT / f'{a.what}.json', 'w') as f:
+        json.dump(res, f, indent=1, default=float)
+    brief = {k: v for k, v in res.items() if k not in ('pairs', 'resolution', 'vs_saved')}
+    print(json.dumps(brief, indent=1, default=float)[:6000])
+
+
+if __name__ == '__main__':
+    main()
