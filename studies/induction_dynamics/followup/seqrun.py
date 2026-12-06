@@ -28,8 +28,11 @@ D_STAR = 1.2575999
 
 # ---------------------------------------------------------------------------------------------- protocols
 COMMON_2A = dict(horizon=4000, every=50, diag_every=200, optimizer=dict(name='adam'), banks=[], bank_every=None,
-                 dense_rule='every update in [step0, step0 + 50] and in [t50 - 200, t50 + 200], where t50 is the '
-                            'first 50-update grid step with held-out D >= D* in the seed\'s ordinary regen log',
+                 dense_rule='every update in [step0, step0 + 50]; every 10 updates in [t50 - 200, t50 + 200], where t50 '
+                            'is the first 50-update grid step with held-out D >= D* in the seed\'s ordinary regen log; '
+                            'the first logged D >= D* is refined to every update from the buffered states '
+                            '(PLAN.md amendment 2)',
+                 refine=[D_STAR, 10],
                  checkpoints='branch_points: historical rule for seeds 0-2, online plateau rule for seeds 3-7',
                  d_star='D_Bayes / 2 on the held-out bank (1.2576)', pulse='eps = 0.25 / ||grad_nominee C_disc||')
 PROTOCOLS = {
@@ -91,10 +94,11 @@ def checkpoints(protocol, seed, nom):
 
 def log_spec(protocol, seed, step0):
     P = PROTOCOLS[protocol]
-    spec = dict(every=P['every'], diag_every=P['diag_every'], banks=P['banks'], bank_every=P['bank_every'])
+    spec = dict(every=P['every'], diag_every=P['diag_every'], banks=P['banks'], bank_every=P['bank_every'],
+                refine=P.get('refine'))
     if protocol in ('rerun_2a', 'pilot_2a'):
         t = t50(seed)  # None if the ordinary regen never crossed D*: then only the post-pulse window is dense
-        spec['dense'] = [(step0, step0 + 50)] + ([(max(step0, t - 200), t + 200)] if t is not None else [])
+        spec['dense'] = [(step0, step0 + 50, 1)] + ([(max(step0, t - 200), t + 200, 10)] if t is not None else [])
     return spec
 
 

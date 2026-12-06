@@ -1,6 +1,6 @@
 # induction_dynamics follow-up status (session `seq`: brief sections 1-2 and new seeds 3-7)
 
-Stage 0 done; preparing the CPU worker for the new seeds and stage 2a.
+Stage 0 done and pushed (`eb9c4e2`). Worker `jnrkd0szhhyurx` (32 vCPU CPU pod, $0.96/h, cap 4 h) launched 22:07 UTC for seeds 3-7, stage 2a and the SGD pilot (`worker/EXPERIMENT.md`, approved at `84f6d38`).
 
 ## Questions asked before launch
 
@@ -17,8 +17,8 @@ Full table in [`STAGE0.md`](STAGE0.md). Every value the brief expected reproduce
 
 ## Spend
 
-$0 so far (allotment $8).
+Worker 1: $0.96/h from 22:07 UTC, worst case $3.84 at its 4 h cap. Projected session total about $3-3.5 for worker 1 plus about $2 for a stage-3 worker, under the $8 allotment.
 
 ## Next
 
-Commit the preregistration (`PLAN.md` sections 1-2), launch one 32-vCPU CPU worker: seeds 3-7 regeneration and nominations, then the pilot streams, then the 2a reruns.
+Phase A (regenerate and nominate seeds 3-7) is running; then commit their gates and nominations, then the pilot, the 2a reruns and the SGD pilot.

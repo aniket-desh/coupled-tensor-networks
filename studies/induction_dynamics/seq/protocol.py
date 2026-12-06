@@ -73,8 +73,10 @@ class Protocol:
     def path(self, run_spec):
         return self.dir / 'runs' / f'{self.key(run_spec)}.json'
 
-    def cached(self, run_spec, ckpt_sha, log_steps):
-        """The saved run if it exists and is valid; None if absent; raises if it exists but is not valid."""
+    def cached(self, run_spec, ckpt_sha, log_steps, max_refined=0):
+        """The saved run if it exists and is valid; None if absent; raises if it exists but is not valid. log_steps
+        are the steps the cadence implies; a run may also hold up to max_refined steps that its Logger inserted when
+        refining the first crossing, listed in log['refined_steps']."""
         p = self.path(run_spec)
         if not p.exists():
             return None
@@ -87,7 +89,9 @@ class Protocol:
         if rec.get('ckpt_sha256') != ckpt_sha:
             bad.append('checkpoint identity differs')
         steps = rec.get('log', {}).get('step', [])
-        if steps != list(log_steps):
+        refined = rec.get('log', {}).get('refined_steps', [])
+        if (len(refined) > max_refined or sorted(set(steps) - set(refined)) != list(log_steps)
+                or steps != sorted(steps) or not set(refined) <= set(steps)):
             bad.append(f'logged steps differ (terminal {steps[-1] if steps else None} vs {log_steps[-1]}, '
                        f'{len(steps)} vs {len(log_steps)} entries)')
         if bad:

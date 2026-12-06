@@ -103,39 +103,80 @@ def advance(model, opt, gen, proc, step, stop, peak_lr, on_step=None, lr_fn=None
 
 
 class Logger:
-    """Held-out probe C, D every `every` steps and at every step inside the inclusive `dense` windows [(lo, hi), ...]
-    (follow-up: per-update resolution near the crossing), C, D on the extra `banks` (probes.BANKS names) every
-    `bank_every` steps (default `every`), and the diagnostic loss/acc/KL (the original's 20,000-example set) every `diag_every` steps."""
+    """Held-out probe C, D every `every` steps and inside the `dense` windows, C, D on the extra `banks` (probes.BANKS
+    names) every `bank_every` steps (default `every`), and the diagnostic loss/acc/KL (the original's 20,000-example
+    set) every `diag_every` steps.
 
-    def __init__(self, c, every=LOG_EVERY, diag_every=LOG_EVERY, device='cpu', dense=(), banks=(), bank_every=None):
+    dense: windows (lo, hi) or (lo, hi, stride), inclusive; held-out C, D at lo, lo + stride, ... <= hi (stride 1 if
+    omitted). refine = (threshold, k) (follow-up): the model states of the last k steps are kept, and the first time a
+    logged held-out D reaches `threshold`, the held-out C, D of the buffered steps between the previous logged step
+    and this one are evaluated and inserted, so the first crossing is known at per-update resolution. The values are
+    the same as logging every update (evaluation is deterministic), at a fraction of the cost."""
+
+    def __init__(self, c, every=LOG_EVERY, diag_every=LOG_EVERY, device='cpu', dense=(), banks=(), bank_every=None,
+                 refine=None):
         sets = LT.eval_sets(c['process'], argparse.Namespace(n_diag=L.N_DIAG, n_test=L.N_TEST))
         self.sets = {k: tuple(t.to(device) if t is not None else None for t in v) for k, v in sets.items()}
         self.fam, x = Pr.bank('held')
         self.x = x.to(device)
-        self.every, self.diag_every, self.dense = every, diag_every, [tuple(w) for w in dense]
+        self.every, self.diag_every = every, diag_every
+        self.dense = [tuple(w) if len(w) == 3 else (w[0], w[1], 1) for w in dense]
         self.bank_every = bank_every or every
-        self.log = dict(step=[], C=[], D=[], diag_step=[], diag_loss=[], diag_acc=[], diag_kl=[])
+        self.log = dict(step=[], C=[], D=[], diag_step=[], diag_loss=[], diag_acc=[], diag_kl=[], refined_steps=[])
         self.banks = {}
         for b in banks:
             fam, xb = Pr.bank(b)
             self.banks[b] = (fam, xb.to(device))
             self.log.update({f'{b}_step': [], f'{b}_C': [], f'{b}_D': []})
+        self.refine = tuple(refine) if refine else None
+        self.buf, self.refined, self.scratch = [], False, None
+
+    def logs_at(self, s):
+        return s % self.every == 0 or any(lo <= s <= hi and (s - lo) % k == 0 for lo, hi, k in self.dense)
 
     def steps(self, start, stop):
-        """The steps at which C, D on the held-out bank are logged over a run from start to stop (inclusive)."""
-        return [s for s in range(start, stop + 1) if s % self.every == 0 or any(lo <= s <= hi for lo, hi in self.dense)]
+        """The steps at which C, D on the held-out bank are logged over a run from start to stop (inclusive), before
+        any refinement (which adds at most refine[1] - 1 steps)."""
+        return [s for s in range(start, stop + 1) if self.logs_at(s)]
+
+    def _cd(self, model, fam, x):
+        with torch.no_grad():
+            cd = Pr.CD(model, fam, x)
+        return cd['C'].item(), cd['D'].item()
 
     def __call__(self, model, s):
-        if s % self.every == 0 or any(lo <= s <= hi for lo, hi in self.dense):
-            with torch.no_grad():
-                cd = Pr.CD(model, self.fam, self.x)
-            self.log['step'].append(s), self.log['C'].append(cd['C'].item()), self.log['D'].append(cd['D'].item())
+        logged = self.logs_at(s)
+        if self.refine and not self.refined:
+            if logged:
+                C, D = self._cd(model, self.fam, self.x)
+                if D >= self.refine[0] and not self.log['step']:
+                    self.refined = True  # already above the threshold at the first log: nothing to refine
+                elif D >= self.refine[0]:
+                    prev = self.log['step'][-1]
+                    if self.scratch is None:
+                        import copy
+                        self.scratch = copy.deepcopy(model)
+                    for t, st in self.buf:
+                        if prev < t < s:
+                            self.scratch.load_state_dict(st)
+                            c, d = self._cd(self.scratch, self.fam, self.x)
+                            self.log['step'].append(t), self.log['C'].append(c), self.log['D'].append(d)
+                            self.log['refined_steps'].append(t)
+                    self.refined = True
+                    self.buf = []
+                self.log['step'].append(s), self.log['C'].append(C), self.log['D'].append(D)
+                if not self.refined:
+                    self.buf = []
+            else:
+                self.buf.append((s, {k: v.detach().clone() for k, v in model.state_dict().items()}))
+                self.buf = self.buf[-(self.refine[1] - 1):]
+        elif logged:
+            C, D = self._cd(model, self.fam, self.x)
+            self.log['step'].append(s), self.log['C'].append(C), self.log['D'].append(D)
         if s % self.bank_every == 0:
             for b, (fam, xb) in self.banks.items():
-                with torch.no_grad():
-                    cd = Pr.CD(model, fam, xb)
-                self.log[f'{b}_step'].append(s)
-                self.log[f'{b}_C'].append(cd['C'].item()), self.log[f'{b}_D'].append(cd['D'].item())
+                c, d = self._cd(model, fam, xb)
+                self.log[f'{b}_step'].append(s), self.log[f'{b}_C'].append(c), self.log[f'{b}_D'].append(d)
         if s % self.diag_every == 0:
             xd, yd, pd, _ = self.sets['diag']
             ev = T.evaluate(model, xd, yd, pd, 'lang')

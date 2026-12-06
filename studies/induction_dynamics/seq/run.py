@@ -259,11 +259,12 @@ def branch_run(proto, seed, step0, arm, recipe, stream, eps, horizon, optimizer,
     sha = protocol_sha(ckpt_path)
     run_spec = dict(seed=seed, step0=step0, arm=arm, stream=stream, optimizer=optimizer['name'],
                     lr=optimizer.get('lr'), recipe=recipe, eps=float(f'{eps:.10g}'), horizon=horizon,
-                    dense=[list(w) for w in log_spec.get('dense', ())])
+                    dense=[list(w) for w in log_spec.get('dense', ())], refine=log_spec.get('refine'))
     c = Tr.cfg(seed)
     lg = Tr.Logger(c, log_spec['every'], log_spec['diag_every'], device, log_spec.get('dense', ()),
-                   log_spec.get('banks', ()), log_spec.get('bank_every'))
-    if proto.cached(run_spec, sha, lg.steps(step0, horizon)) is not None:
+                   log_spec.get('banks', ()), log_spec.get('bank_every'), log_spec.get('refine'))
+    max_ref = log_spec['refine'][1] - 1 if log_spec.get('refine') else 0
+    if proto.cached(run_spec, sha, lg.steps(step0, horizon), max_ref) is not None:
         return 'cached'
     t0 = time.time()
     model, opt, gen, ck = Tr.load(ckpt_path, device)
