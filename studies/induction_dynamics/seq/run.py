@@ -113,22 +113,36 @@ def pulse_norm(gC, pid, model, b):
 
 def branch(seed, streams=STREAMS, horizon=HORIZON):
     """Step 4: from each branch checkpoint, ordinary training, nominated pulse + training and control pulse +
-    training, each on the same continuation streams, with the Adam state and LR schedule carried over."""
+    training, each on the same continuation streams, with the Adam state and LR schedule carried over. Where the
+    secondary rule (largest P_perp) names a block other than the primary nominee, it runs as a fourth arm
+    'secondary' at the same update norm (PLAN.md section 8.2); if that block is the control block, the arm would be
+    identical to the control arm, so it is recorded as an alias of it instead of being rerun."""
     nom = json.load(open(HERE / 'results' / f'nomination_s{seed}.json'))
     fd, xd = Pr.bank('disc')
     path = HERE / 'results' / f'branch_s{seed}.json'
-    out = json.load(open(path)) if path.exists() else dict(seed=seed, d_star=nom['d_star'], horizon=horizon, runs={})
+    out = json.load(open(path)) if path.exists() else dict(seed=seed, d_star=nom['d_star'], horizon=horizon, runs={},
+                                                           arms={})
     for s in nom['branch_points']:
-        nm = nom['per_ckpt'][str(s)]['nomination']
+        rec = nom['per_ckpt'][str(s)]
+        nm, n2 = rec['nomination'], rec['nomination_perp']
         m64 = model64(seed, s)
         _, _, gC, _, pid = Pu.grads(m64, fd, xd)
-        arms = {'ordinary': None}
         byname = {Pu.name(b): b for b in Pu.CANDIDATES}
         eps = pulse_norm(gC, pid, m64, byname[nm['nominated'] or nm['control']])
-        for arm in ('nominated', 'control'):
-            if nm[arm] is None:
+        blocks = {'ordinary': None, 'nominated': nm['nominated'], 'control': nm['control']}
+        sec = n2['nominated']
+        if sec is not None and sec != nm['nominated']:
+            blocks['secondary'] = sec
+        alias = {'secondary': 'control'} if blocks.get('secondary') == nm['control'] else {}
+        out['arms'][str(s)] = dict(blocks=blocks, eps=eps, alias=alias)
+        arms = {}
+        for arm, bn in blocks.items():
+            if arm in alias or (arm != 'ordinary' and bn is None):
                 continue
-            b = byname[nm[arm]]
+            if bn is None:
+                arms[arm] = None
+                continue
+            b = byname[bn]
             unit = Pu.block_view(gC, pid, m64, b)
             unit = (unit / unit.norm()).float()
 
@@ -143,7 +157,7 @@ def branch(seed, streams=STREAMS, horizon=HORIZON):
                 if key in out['runs']:
                     continue
                 pre, log = Tr.branch(ckpt(seed, s), horizon, stream=j, pulse=fn)
-                out['runs'][key] = dict(step0=s, arm=arm, stream=j, block=nm.get(arm), eps=eps if fn else 0.0,
+                out['runs'][key] = dict(step0=s, arm=arm, stream=j, block=blocks[arm], eps=eps if fn else 0.0,
                                         pre=pre, log=log)
                 T.dump(path, out)
                 print(key, f"D {pre['D']:.3f} -> {log['D'][0]:.3f}", flush=True)
