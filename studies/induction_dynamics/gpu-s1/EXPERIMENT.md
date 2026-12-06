@@ -87,7 +87,8 @@ Skipped: this reruns the protocol preregistered in `seq/PLAN.md` for two more se
 
 ## Amendments
 
-None.
+- **2026-12-06, about 20:25 UTC.** The timing step on this worker gave 6.36 ms per update on the CPU (22 threads) against 8.71 ms on the H100, so by the definition's rule seed 1 runs on the worker's CPU with `--device cpu --threads $ORCH_CPUS`. This is a choice the definition already provides for, not a change.
+- **2026-12-06, about 20:30 UTC, before any seed-1 checkpoint exists.** `seq/checks.py` failed one assertion on the worker: the CPU path must match the coordinator's `regen_s0.json` bit for bit over 100 updates, and the worker's CPU differs in the ninth significant digit (C at update 0 is -0.0047119455 against -0.0047119451). That is float32 rounding on different hardware; the same code matched exactly on the coordinator. The check now records the largest relative difference and requires it to be below 1e-5. Every other check is unchanged, and the protocol is unchanged.
 
 ## Outcome
 

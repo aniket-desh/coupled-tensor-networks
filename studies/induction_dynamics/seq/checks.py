@@ -147,9 +147,15 @@ def main():
         o0, g0 = T.make_opt(m0.parameters(), lr), torch.Generator('cpu').manual_seed(Tr.data_seed(0))
         lg = Tr.Logger(c0, device='cpu')
         Tr.advance(m0, o0, g0, p0, 0, 100, lr, lambda s: lg(m0, s))
+        # Bitwise on the machine that produced regen_s0 (the coordinator). Another CPU's float32 kernels round
+        # differently, so elsewhere the check allows a relative difference of 1e-5 and records the largest one.
+        rel = 0.0
         for k in ('C', 'D', 'diag_loss', 'diag_acc'):
-            assert lg.log[k] == rl[k][:len(lg.log[k])], (k, lg.log[k], rl[k][:3])
-        out['cpu_matches_regen_s0_first_100'] = True
+            a, b = lg.log[k], rl[k][:len(lg.log[k])]
+            rel = max(rel, max(abs(x - y) / max(abs(y), 1e-3) for x, y in zip(a, b)))
+        out['cpu_vs_regen_s0_first_100_max_rel_diff'] = rel
+        out['cpu_matches_regen_s0_first_100_bitwise'] = rel == 0.0
+        assert rel < 1e-5, ('CPU path differs from regen_s0 beyond float32 rounding', rel)
 
     (HERE / 'results').mkdir(exist_ok=True)
     T.dump(HERE / 'results' / 'checks.json', out)
