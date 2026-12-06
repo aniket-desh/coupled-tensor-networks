@@ -121,19 +121,35 @@ def main():
     nm = Pu.nominate(toy)
     assert nm['nominated'] == 'W2_1' and nm['control'] == 'W1_3', nm
 
-    # branch resumption is exact: continuous 0 -> 20 equals 0 -> 10, save, load, 10 -> 20 (same batches, Adam, LR)
-    c4 = Tr.cfg(0, r=4)
-    torch.manual_seed(0)
-    m1, p1 = L.build(c4), L.process(c4)
-    o1, g1 = T.make_opt(m1.parameters(), 1e-3), torch.Generator().manual_seed(5)
-    with tempfile.TemporaryDirectory() as d:
-        ck = Path(d) / 'ck.pt'
-        Tr.advance(m1, o1, g1, p1, 0, 20, 1e-3, lambda s: s == 10 and Tr.save(ck, m1, o1, g1, c4, s, 1e-3))
-        m2, o2, g2, _ = Tr.load(ck)
-        Tr.advance(m2, o2, g2, L.process(c4), 10, 20, 1e-3)
-    err = max((a - b).abs().max().item() for a, b in zip(m1.parameters(), m2.parameters()))
-    assert err == 0.0, err
-    out['branch_resume_max_abs_diff'] = err
+    # branch resumption is exact: continuous 0 -> 20 equals 0 -> 10, save, load, 10 -> 20 (same batches, Adam, LR),
+    # on the CPU and, when a GPU is present, on CUDA
+    for dev in ['cpu'] + (['cuda'] if torch.cuda.is_available() else []):
+        c4 = Tr.cfg(0, r=4)
+        torch.manual_seed(0)
+        m1, p1 = L.build(c4).to(dev), L.process(c4).to(dev)
+        o1, g1 = T.make_opt(m1.parameters(), 1e-3), torch.Generator(dev).manual_seed(5)
+        with tempfile.TemporaryDirectory() as d:
+            ck = Path(d) / 'ck.pt'
+            Tr.advance(m1, o1, g1, p1, 0, 20, 1e-3, lambda s: s == 10 and Tr.save(ck, m1, o1, g1, c4, s, 1e-3))
+            m2, o2, g2, _ = Tr.load(ck)
+            Tr.advance(m2, o2, g2, L.process(c4).to(dev), 10, 20, 1e-3)
+        err = max((a - b).abs().max().item() for a, b in zip(m1.parameters(), m2.parameters()))
+        assert err == 0.0 and str(next(m2.parameters()).device).startswith(dev), (dev, err)
+        out[f'branch_resume_max_abs_diff_{dev}'] = err
+
+    # the CPU default reproduces the committed seed-0 regeneration bit for bit over its first 100 updates
+    ref = HERE / 'results' / 'regen_s0.json'
+    if ref.exists():
+        rl = json.load(open(ref))['log']
+        c0, lr = Tr.cfg(0), Tr.original_lr(0)
+        torch.manual_seed(0)
+        m0, p0 = L.build(c0).to('cpu'), L.process(c0).to('cpu')
+        o0, g0 = T.make_opt(m0.parameters(), lr), torch.Generator('cpu').manual_seed(Tr.data_seed(0))
+        lg = Tr.Logger(c0, device='cpu')
+        Tr.advance(m0, o0, g0, p0, 0, 100, lr, lambda s: lg(m0, s))
+        for k in ('C', 'D', 'diag_loss', 'diag_acc'):
+            assert lg.log[k] == rl[k][:len(lg.log[k])], (k, lg.log[k], rl[k][:3])
+        out['cpu_matches_regen_s0_first_100'] = True
 
     (HERE / 'results').mkdir(exist_ok=True)
     T.dump(HERE / 'results' / 'checks.json', out)

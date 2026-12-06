@@ -55,19 +55,25 @@ def ckpt(seed, step):
     return Tr.OUT / f'retrieval_tree{Tr.R}_s{seed}' / f'ckpt_{step}.pt'
 
 
-def model64(seed, step):
-    return Tr.load(ckpt(seed, step))[0].double()
+def model64(seed, step, device='cpu'):
+    return Tr.load(ckpt(seed, step), device)[0].double()
 
 
-def nominate(seed):
+def meta(device):
+    """Device, dtypes and threads, recorded in every results file."""
+    return dict(device=device, device_name=T.device_note(device), threads=torch.get_num_threads(),
+                dtype_analysis='float64', dtype_training='float32', torch=torch.__version__)
+
+
+def nominate(seed, device='cpu'):
     """Products <grad_b C_disc, grad_b D_disc> for all 31 blocks at every checkpoint (descriptive), and the nominated
     and control blocks at the branch checkpoints."""
     ds, rg = d_star(), regen(seed)
     pts = branch_points(rg['log'], ds)
     fd, xd = Pr.bank('disc')
-    out = dict(seed=seed, d_star=ds, branch_points=pts, rule=Pu.__doc__, per_ckpt={})
+    out = dict(seed=seed, d_star=ds, branch_points=pts, rule=Pu.__doc__, meta=meta(device), per_ckpt={})
     for s in rg['ckpts']:
-        model = model64(seed, s)
+        model = model64(seed, s, device)
         C, D, gC, gD, pid = Pu.grads(model, fd, xd)
         prod = Pu.products(model, gC, gD, pid)
         rec = dict(C=C, D=D, products=prod)
@@ -78,16 +84,16 @@ def nominate(seed):
     T.dump(HERE / 'results' / f'nomination_s{seed}.json', out)
 
 
-def pulse(seed):
+def pulse(seed, device='cpu'):
     """Step 3 at each branch checkpoint: for every block, the held-out change in D under a common step along the
     block-restricted discovery grad C (central difference, three sizes) and under an equal-norm step, with the
     out-of-sample product <grad_b D_held, grad_b C_disc> computed afterwards for the derivative check."""
     nom = json.load(open(HERE / 'results' / f'nomination_s{seed}.json'))
     fd, xd = Pr.bank('disc')
     fh, xh = Pr.bank('held')
-    out = dict(seed=seed, alphas=ALPHAS, per_ckpt={})
+    out = dict(seed=seed, alphas=ALPHAS, meta=meta(device), per_ckpt={})
     for s in nom['branch_points']:
-        model = model64(seed, s)
+        model = model64(seed, s, device)
         _, _, gC, _, pid = Pu.grads(model, fd, xd)
         gnorm = math.sqrt(sum((t ** 2).sum().item() for t in gC.values()))
         rec = {}
@@ -111,7 +117,7 @@ def pulse_norm(gC, pid, model, b):
     return DELTA_C / Pu.block_view(gC, pid, model, b).norm().item()
 
 
-def branch(seed, streams=STREAMS, horizon=HORIZON):
+def branch(seed, streams=STREAMS, horizon=HORIZON, device='cpu'):
     """Step 4: from each branch checkpoint, ordinary training, nominated pulse + training and control pulse +
     training, each on the same continuation streams, with the Adam state and LR schedule carried over. Where the
     secondary rule (largest P_perp) names a block other than the primary nominee, it runs as a fourth arm
@@ -122,10 +128,11 @@ def branch(seed, streams=STREAMS, horizon=HORIZON):
     path = HERE / 'results' / f'branch_s{seed}.json'
     out = json.load(open(path)) if path.exists() else dict(seed=seed, d_star=nom['d_star'], horizon=horizon, runs={},
                                                            arms={})
+    out.setdefault('meta', meta(device))
     for s in nom['branch_points']:
         rec = nom['per_ckpt'][str(s)]
         nm, n2 = rec['nomination'], rec['nomination_perp']
-        m64 = model64(seed, s)
+        m64 = model64(seed, s, device)
         _, _, gC, _, pid = Pu.grads(m64, fd, xd)
         byname = {Pu.name(b): b for b in Pu.CANDIDATES}
         eps = pulse_norm(gC, pid, m64, byname[nm['nominated'] or nm['control']])
@@ -156,7 +163,7 @@ def branch(seed, streams=STREAMS, horizon=HORIZON):
                 key = f'{s}_{arm}_stream{j}'
                 if key in out['runs']:
                     continue
-                pre, log = Tr.branch(ckpt(seed, s), horizon, stream=j, pulse=fn)
+                pre, log = Tr.branch(ckpt(seed, s), horizon, stream=j, pulse=fn, device=device)
                 out['runs'][key] = dict(step0=s, arm=arm, stream=j, block=blocks[arm], eps=eps if fn else 0.0,
                                         pre=pre, log=log)
                 T.dump(path, out)
@@ -167,9 +174,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('step', choices=('nominate', 'pulse', 'branch'))
     p.add_argument('--seed', type=int, default=0)
+    p.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
+    p.add_argument('--threads', type=int, default=1)
     a = p.parse_args()
-    torch.set_num_threads(1)
-    dict(nominate=nominate, pulse=pulse, branch=branch)[a.step](a.seed)
+    torch.set_num_threads(a.threads)
+    dict(nominate=nominate, pulse=pulse, branch=branch)[a.step](a.seed, device=a.device)
 
 
 if __name__ == '__main__':

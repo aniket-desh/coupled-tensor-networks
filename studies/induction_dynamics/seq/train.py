@@ -5,14 +5,17 @@ REGENERATED here. Configuration as there: untied 16-leaf TreeTN, r = 32, identit
 seed index s, Adam, batch 256, peak LR 3e-4 (the original pilot's choice, read from results/analysis.json), 100-update
 warmup then cosine to 0.1 x peak over a 60,000-update schedule (studies.rhm.train.lr_at), float32, online data from
 a generator seeded with ONLINE_SEED + 1000 s. We stop early (default 6,000 updates) but keep the 60,000-update
-schedule, so the LR at every step equals the original's. The original stream came from a CUDA generator; this one is
-a CPU generator, so minibatches differ and the curve can only match within seed-to-seed spread.
+schedule, so the LR at every step equals the original's. The data generator is torch.Generator(device) seeded as in
+studies/lang/train.py run(). The original stream came from a CUDA generator; on --device cpu (the default, used for
+seed 0) minibatches differ, so the curve can only match within seed-to-seed spread. --device cuda constructs the
+stream exactly as the original code did (whether it matches bitwise also depends on the torch build and GPU).
 
-A checkpoint at step s is the state after s updates: model, Adam state, the data generator's state and the step, so a
-branch resumes exactly (same minibatches, same Adam moments, same LR schedule position).
+A checkpoint at step s is the state after s updates: model, Adam state, the data generator's state (of the device's
+generator), the device and the step, so a branch resumes exactly on that device (same minibatches, same Adam moments,
+same LR schedule position).
 
     python -m studies.induction_dynamics.seq.train --seed 0 --steps 6000            # regenerate
-    python -m studies.induction_dynamics.seq.train --pilot 40                       # time updates, write nothing
+    python -m studies.induction_dynamics.seq.train --pilot 300 --device cuda        # time updates, write nothing
 """
 import argparse
 import json
@@ -51,18 +54,22 @@ def data_seed(seed):
 
 
 def save(path, model, opt, gen, c, step, lr):
-    torch.save(dict(cfg=c, step=step, lr=lr, sched_T=SCHED_T, state={k: v.detach().clone() for k, v in model.state_dict().items()},
+    torch.save(dict(cfg=c, step=step, lr=lr, sched_T=SCHED_T, device=str(gen.device),
+                    state={k: v.detach().cpu().clone() for k, v in model.state_dict().items()},
                     opt=opt.state_dict(), gen=gen.get_state()), path)
 
 
-def load(path):
-    """(model, opt, gen, ckpt dict) restored from a checkpoint."""
-    ck = torch.load(path, weights_only=False)
-    model = L.build(ck['cfg'])
+def load(path, device=None):
+    """(model, opt, gen, ckpt dict) restored from a checkpoint, on `device` (default: the device it was saved on).
+    The generator is restored on the checkpoint's device type (CPU and CUDA generator states are not interchangeable),
+    so continuing the saved stream needs the same device; branch() with stream > 0 can use any device."""
+    ck = torch.load(path, map_location='cpu', weights_only=False)
+    device = device or ck.get('device', 'cpu')
+    model = L.build(ck['cfg']).to(device)
     model.load_state_dict(ck['state'])
     opt = T.make_opt(model.parameters(), ck['lr'])
     opt.load_state_dict(ck['opt'])
-    gen = torch.Generator().manual_seed(0)
+    gen = torch.Generator(ck.get('device', 'cpu')).manual_seed(0)
     gen.set_state(ck['gen'])
     return model, opt, gen, ck
 
@@ -88,9 +95,11 @@ class Logger:
     """Held-out probe C, D every `every` steps, and the diagnostic loss/acc/KL (the original's 20,000-example set)
     every `diag_every` steps."""
 
-    def __init__(self, c, every=LOG_EVERY, diag_every=LOG_EVERY):
-        self.sets = LT.eval_sets(c['process'], argparse.Namespace(n_diag=L.N_DIAG, n_test=L.N_TEST))
-        self.fam, self.x = Pr.bank('held')
+    def __init__(self, c, every=LOG_EVERY, diag_every=LOG_EVERY, device='cpu'):
+        sets = LT.eval_sets(c['process'], argparse.Namespace(n_diag=L.N_DIAG, n_test=L.N_TEST))
+        self.sets = {k: tuple(t.to(device) if t is not None else None for t in v) for k, v in sets.items()}
+        self.fam, x = Pr.bank('held')
+        self.x = x.to(device)
         self.every, self.diag_every = every, diag_every
         self.log = dict(step=[], C=[], D=[], diag_step=[], diag_loss=[], diag_acc=[], diag_kl=[])
 
@@ -107,19 +116,22 @@ class Logger:
                 self.log[f'diag_{k}'].append(ev[k])
 
 
-def branch(ckpt_path, stop, stream=0, pulse=None, every=LOG_EVERY, diag_every=200):
-    """Resume a checkpoint to update `stop`, optionally after a pulse. stream 0 continues the saved minibatch stream;
-    stream j > 0 a fresh stream seeded from (data seed, j), identical across arms. pulse(model) edits the parameters
-    in place; the Adam moments and step count are carried over unchanged. Returns (pre-pulse C, D, log)."""
-    model, opt, gen, ck = load(ckpt_path)
+def branch(ckpt_path, stop, stream=0, pulse=None, every=LOG_EVERY, diag_every=200, device=None):
+    """Resume a checkpoint to update `stop`, optionally after a pulse. stream 0 continues the saved minibatch stream
+    (on the checkpoint's device); stream j > 0 a fresh stream on `device` seeded from (data seed, j), identical
+    across arms. pulse(model) edits the parameters in place; the Adam moments and step count are carried over
+    unchanged. Returns (pre-pulse C, D, log)."""
+    model, opt, gen, ck = load(ckpt_path, device)
+    device = str(next(model.parameters()).device)
     if stream:
-        gen = torch.Generator().manual_seed(data_seed(ck['cfg']['seed']) + 100 * stream)
-    lg = Logger(ck['cfg'], every, diag_every)
+        gen = torch.Generator(device).manual_seed(data_seed(ck['cfg']['seed']) + 100 * stream)
+    assert torch.device(gen.device).type == torch.device(device).type, 'stream 0 continues on the checkpoint device'
+    lg = Logger(ck['cfg'], every, diag_every, device)
     with torch.no_grad():
         pre = {k: v.item() for k, v in Pr.CD(model, lg.fam, lg.x).items() if k in ('C', 'D')}
     if pulse:
         pulse(model)
-    advance(model, opt, gen, L.process(ck['cfg']), ck['step'], stop, ck['lr'], lambda s: lg(model, s))
+    advance(model, opt, gen, L.process(ck['cfg']).to(device), ck['step'], stop, ck['lr'], lambda s: lg(model, s))
     return pre, lg.log
 
 
@@ -163,26 +175,33 @@ def main():
     p.add_argument('--steps', type=int, default=6000)
     p.add_argument('--pilot', type=int, default=0, help='time this many updates (plus one log) and exit')
     p.add_argument('--out', default=str(OUT))
+    p.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
+    p.add_argument('--threads', type=int, default=1)
     a = p.parse_args()
-    torch.set_num_threads(1)
+    torch.set_num_threads(a.threads)
+    dev = a.device
     c, lr = cfg(a.seed), original_lr(a.seed)
-    torch.manual_seed(0)
-    model, proc = L.build(c), L.process(c)
+    torch.manual_seed(0)  # as studies/lang/train.py run()
+    model, proc = L.build(c).to(dev), L.process(c).to(dev)
     opt = T.make_opt(model.parameters(), lr)
-    gen = torch.Generator().manual_seed(data_seed(a.seed))
+    gen = torch.Generator(dev).manual_seed(data_seed(a.seed))
+    sync = torch.cuda.synchronize if dev == 'cuda' else (lambda: None)
     if a.pilot:
-        lg = Logger(c)
+        lg = Logger(c, device=dev)
         t = time.time()
         lg(model, 0)
+        sync()
         t_log = time.time() - t
         t = time.time()
         advance(model, opt, gen, proc, 0, a.pilot, lr)
+        sync()
         ms = (time.time() - t) / a.pilot * 1e3
-        print(json.dumps(dict(r=R, lr=lr, ms_per_update=ms, s_per_log=t_log, threads=torch.get_num_threads())))
+        print(json.dumps(dict(r=R, lr=lr, device=dev, ms_per_update=ms, s_per_log=t_log, updates=a.pilot,
+                              threads=torch.get_num_threads(), device_name=T.device_note(dev))))
         return
     run = Path(a.out) / f'retrieval_tree{R}_s{a.seed}'
     run.mkdir(parents=True, exist_ok=True)
-    lg = Logger(c)
+    lg = Logger(c, device=dev)
     t0 = time.time()
 
     def on_step(s):
@@ -195,7 +214,8 @@ def main():
 
     advance(model, opt, gen, proc, 0, a.steps, lr, on_step)
     res = dict(origin='regenerated', cfg=c, lr=lr, sched_T=SCHED_T, steps=a.steps, data_seed=data_seed(a.seed),
-               device='cpu', threads=1, seconds=time.time() - t0, ckpts=[s for s in CKPTS if s <= a.steps],
+               device=dev, device_name=T.device_note(dev), dtype='float32', threads=torch.get_num_threads(),
+               torch=torch.__version__, seconds=time.time() - t0, ckpts=[s for s in CKPTS if s <= a.steps],
                log=lg.log, compare=compare(lg.log))
     res['gate'] = gate(res['compare'])
     T.dump(run / 'result.json', res)
