@@ -1,0 +1,1 @@
+{"protocol": "sgd_pilot", "spec": {"horizon_after": 4000, "every": 50, "diag_every": 100, "banks": [], "bank_every": null, "lrs": [0.003, 0.01, 0.03, 0.1, 0.3], "arms": ["ordinary"], "streams": [6], "checkpoints": "historical plateau of seeds 0-2", "optimizer": "sgd, constant LR, from the same weights"}, "created_utc": "2026-12-06T23:23:03Z", "commit": ""}

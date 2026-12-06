@@ -57,7 +57,8 @@ def fig7():
         ax.set_xticks(range(len(seeds)), [f'seed {s}' for s in seeds])
         ax.set_title(title)
     axs[0].set_ylabel('crossing shift (updates)\npositive = pulsed arm earlier')
-    axs[1].legend(loc='upper right', fontsize=7, ncol=2, frameon=False)
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h, l, loc='lower center', ncol=4, fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.06))
     axs[0].text(-0.45, DMIN, '±10 updates (δ_min)', color=MUTED, fontsize=7, va='bottom')
     fig.suptitle('Stage 2a: paired shifts of the D* crossing, each dot a (checkpoint, stream) pair; bar = seed mean',
                  fontsize=9)
