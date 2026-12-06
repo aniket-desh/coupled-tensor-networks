@@ -1,0 +1,26 @@
+{
+ "values": {
+  "data": "ok",
+  "CD_identity_err": 5.551115123125783e-17,
+  "loss_decomposition_err": 6.245004513516506e-17,
+  "G_fd_err_attn2": 1.8106670100716173e-14,
+  "g_perturbation_rel_err_attn2": 0.0031352985857120617,
+  "G_fd_err_shift1": 2.207567082693901e-14,
+  "g_perturbation_rel_err_shift1": 0.000827472033721146,
+  "causality_err": 0.0,
+  "n_params": {
+   "attn2": 20480,
+   "attn1": 12288,
+   "shift1": 15552
+  }
+ },
+ "tolerances": {
+  "CD_identity_err": 1e-12,
+  "loss_decomposition_err": 1e-12,
+  "G_fd_err_attn2": 1e-08,
+  "G_fd_err_shift1": 1e-08,
+  "g_perturbation_rel_err_attn2": 0.01,
+  "g_perturbation_rel_err_shift1": 0.01,
+  "causality_err": 0.0
+ }
+}
