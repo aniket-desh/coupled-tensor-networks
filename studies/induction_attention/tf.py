@@ -40,10 +40,15 @@ def vocab(task=TASK):
 
 
 # ------------------------------------------------------------------ data
-def sample(n, gen, device='cpu', task=TASK, families=False):
+def sample(n, gen, device='cpu', task=TASK, families=False, exch=False):
     """n prompts (or n families of 4 prompts). Returns tokens (N, L), v_m, v_o (N,) in {-1, +1}, and positions.
     gen: a torch.Generator on `device`. Families repeat each base prompt with (v_m, v_o) in
-    (+,+), (+,-), (-,+), (-,-)."""
+    (+,+), (+,-), (-,+), (-,-).
+    exch=False is pilot 1's sampler (the matching pair is placed first, so an edge position has 8 legal partners and an
+    interior one 7, and the two roles are distinguishable from position alone: D = 1/1200 for a key-blind Bayes
+    predictor, pilot2_step0.py). exch=True (pilot 2) places the two sources the same way and then lets a fair coin
+    choose which of them matches the query, so (p_m, p_o) is exchangeable. exch=False leaves the random stream as it
+    was, so pilot 1 regenerates exactly."""
     L, NK, NF = task['L'], task['NK'], task['NF']
     voc = vocab(task)
     kw = dict(generator=gen, device=device)
@@ -52,6 +57,9 @@ def sample(n, gen, device='cpu', task=TASK, families=False):
     pm = torch.randint(0, L - 2, (n,), **kw)
     ok = (pos[None] - pm[:, None]).abs() >= 2
     po = torch.where(ok, torch.rand(n, L - 2, **kw), torch.full((n, L - 2), -1.0, device=device)).argmax(1)
+    if exch:  # fair coin: swap the roles of the two placed sources
+        c = torch.rand(n, **kw) < 0.5
+        pm, po = torch.where(c, po, pm), torch.where(c, pm, po)
     km = torch.randint(0, NK, (n,), **kw)
     ko = (km + torch.randint(1, NK, (n,), **kw)) % NK
     toks = torch.randint(NK, NK + NF, (n, L), **kw)
@@ -94,9 +102,11 @@ class AttnOnly(nn.Module):
             h = h + self.Eprev[prev]
         return h
 
-    def forward(self, toks, delta=None, trace=False):
+    def forward(self, toks, delta=None, trace=False, patch=None):
         """Margin F at the last position. delta: (d, d) added to the last layer's score form M (for the gain
-        matrix G = dD/dM). trace: also return per-layer attention and head outputs."""
+        matrix G = dD/dM). trace: also return per-layer attention and head outputs, and the residual stream 'h' after
+        each layer. patch: (idx, vec) replaces the residual stream after layer 1 at position idx[i] of prompt i by
+        vec[i] (activation patching, pilot 2)."""
         h = self.embed(toks)
         L = toks.shape[1]
         mask = torch.ones(L, L, dtype=torch.bool, device=toks.device).tril()
@@ -108,9 +118,12 @@ class AttnOnly(nn.Module):
                 s = s + h @ delta @ h.transpose(1, 2)
             a = torch.softmax(s.masked_fill(~mask, float('-inf')), -1)
             out = (a @ v) @ self.WO[l]
-            if trace:
-                tr.append(dict(attn=a, out=out))
             h = h + out
+            if patch is not None and l == 0:
+                h = h.clone()
+                h[torch.arange(len(h), device=h.device), patch[0]] = patch[1]
+            if trace:
+                tr.append(dict(attn=a, out=out, h=h))
         F = h[:, -1] @ (self.U[1] - self.U[0])
         return (F, tr) if trace else F
 
@@ -132,11 +145,12 @@ def loss_fn(model, batch):
 
 
 # ------------------------------------------------------------------ readouts
-def CD(F, bank):
-    """C = E[X F]/2, D = E[Z F]/2 on a family bank, with standard errors over families."""
+def CD(F, bank, group=4):
+    """C = E[X F]/2, D = E[Z F]/2 on a family bank, with standard errors over families (group=4) or, for pilot 2's
+    exchangeable bank, over layouts (group=8: both query choices x four value assignments)."""
     X, Z = bank['vm'] + bank['vo'], bank['vm'] - bank['vo']
-    c = (X * F).view(-1, 4).mean(1) / 2
-    d = (Z * F).view(-1, 4).mean(1) / 2
+    c = (X * F).view(-1, group).mean(1) / 2
+    d = (Z * F).view(-1, group).mean(1) / 2
     n = len(c)
     return dict(C=c.mean().item(), D=d.mean().item(), C_se=(c.std() / n ** 0.5).item(), D_se=(d.std() / n ** 0.5).item())
 

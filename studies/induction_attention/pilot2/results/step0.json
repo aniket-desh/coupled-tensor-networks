@@ -1,0 +1,48 @@
+{
+ "shortcut": {
+  "n_partners": {
+   "0": 8,
+   "1": 7,
+   "2": 7,
+   "3": 7,
+   "4": 7,
+   "5": 7,
+   "6": 7,
+   "7": 7,
+   "8": 7,
+   "9": 8
+  },
+  "D_exact": "1/1200",
+  "D_exact_float": 0.0008333333333333334,
+  "D_via_tfCD": 0.0008333333333333332,
+  "C_via_tfCD": 0.5,
+  "posterior_examples": {
+   "P(match at 0 | {0,5})": "7/15",
+   "P(match at 5 | {5,0})": "8/15"
+  },
+  "n_layouts": 72,
+  "sampler_max_abs_dev_from_enumeration": 0.000285714285714285,
+  "sampler_binomial_se_max": 0.00011866605518454392,
+  "sampler_draws": 1000000,
+  "sampler_chi2": 71.97759,
+  "sampler_chi2_dof": 71
+ },
+ "routing_probe": {
+  "member_used": {
+   "vm": [
+    1.0
+   ],
+   "vo": [
+    1.0
+   ]
+  },
+  "predecessor_token_types": {
+   "key": 910
+  },
+  "comparison_position": "uniform among positions < p_m holding a filler (resampled to another filler)",
+  "predecessor_change": "key at p_m = j-1 resampled to another key",
+  "n_prompts_used": 910,
+  "frac_with_a_comparison_filler": 0.9813186813186813,
+  "frac_of_families_dropped_pm0": 0.111328125
+ }
+}
