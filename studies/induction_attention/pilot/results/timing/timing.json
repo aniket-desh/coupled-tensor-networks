@@ -1,0 +1,38 @@
+{
+ "cpu_x1": {
+  "processes": 1,
+  "max_wall": 7.338331937789917,
+  "total": 8.787977695465088,
+  "steps_per_s_aggregate": 34.13753755480954
+ },
+ "cpu_x3": {
+  "processes": 3,
+  "max_wall": 4.588167905807495,
+  "total": 6.077017307281494,
+  "steps_per_s_aggregate": 148.09890544770738
+ },
+ "cpu_x7": {
+  "processes": 7,
+  "max_wall": 4.924450397491455,
+  "total": 6.692978143692017,
+  "steps_per_s_aggregate": 313.7616029927768
+ },
+ "cuda_x1": {
+  "processes": 1,
+  "max_wall": 4.575882911682129,
+  "total": 5.873316764831543,
+  "steps_per_s_aggregate": 51.078445520578164
+ },
+ "cuda_x3": {
+  "processes": 3,
+  "max_wall": 5.474459648132324,
+  "total": 7.19797682762146,
+  "steps_per_s_aggregate": 125.03510540232676
+ },
+ "cuda_x7": {
+  "processes": 7,
+  "max_wall": 7.818514347076416,
+  "total": 9.952869653701782,
+  "steps_per_s_aggregate": 210.99437853826663
+ }
+}

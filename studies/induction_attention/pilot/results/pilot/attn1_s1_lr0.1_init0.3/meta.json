@@ -1,0 +1,30 @@
+{
+ "model": "attn1",
+ "seed": 1,
+ "lr": 0.1,
+ "init": 0.3,
+ "steps": 30000,
+ "batch": 128,
+ "log_every": 100,
+ "ckpt_every": 1000,
+ "n_params": 12288,
+ "task": {
+  "L": 12,
+  "NK": 24,
+  "NF": 24
+ },
+ "d": 64,
+ "dh": 32,
+ "optimizer": "SGD, constant lr, no momentum/weight decay",
+ "time": "t = lr * step",
+ "bank_seeds": {
+  "discovery": 101,
+  "selection": 202,
+  "evaluation": 303
+ },
+ "n_families": 1024,
+ "train_gen_seed": [
+  1,
+  1
+ ]
+}
