@@ -21,10 +21,24 @@ Full table in [`STAGE0.md`](STAGE0.md). Every value the brief expected reproduce
 - Simulated decisions (10,000 resamples): true shift 0 → "no meaningful timing change" with probability 1.00. True shift 10 (= δ_min) → "meaningful acceleration" 0.47-0.50, a threshold effect (the rule needs the mean to reach 10); the smallest shift called "meaningful acceleration" with power ≥ 0.8 is 10.25 updates, and any shift ≥ 2 updates gives a 90% interval above 0 in every draw. So the rerun is underpowered only exactly at δ_min, and only because of the threshold itself.
 - Resolution: on the 27 pilot ordinary runs the first round's interpolated 50-update-grid crossing differs from the per-update crossing by a median of 7.1 updates and at most 29.9.
 
+## Stage 2a, seeds 0-2 (81 reruns, done)
+
+- Nominated pulse: exact paired shifts, seed means −5.89 / −1.33 / +1.33 updates, mean −1.96, 90% t-interval [−8.1, 4.2]: **no meaningful timing change** (δ_min = 10). On the 50-update grid 27/27 pairs shift by 0, as published.
+- Control: seed means −8.56 / −1.33 / −2.33, interval [−10.7, 2.5]: inconclusive (seed 0's plateau control delays the crossing by 12-28 updates).
+- The regenerated runs follow the first round's saved 50-update logs to within 1.4e-6 in D, with identical grid crossings in all 81.
+
+## Seeds 3-7
+
+All five pass their gates (t90 2,150 / 2,000 / 2,150 / 2,150 / 2,150) and are nominated (committed at `81bbc04`). Step 3 done on the worker; their 2a reruns are running.
+
+## Stage 3
+
+SGD pilot picked LR 0.1. Preregistration, code and definition (`worker-mech/EXPERIMENT.md`) committed and approved at `04fe505`; launches when worker 1 is deleted.
+
 ## Spend
 
 Worker 1: $0.96/h from 22:07 UTC, worst case $3.84 at its 4 h cap. Projected session total about $3-3.5 for worker 1 plus about $2 for a stage-3 worker, under the $8 allotment.
 
 ## Next
 
-Phase A (regenerate and nominate seeds 3-7) is running; then commit their gates and nominations, then the pilot, the 2a reruns and the SGD pilot.
+Worker 1 finishes seeds 3-7's 2a reruns (about 00:45 UTC); then finish it, launch the stage-3 worker (cap 3.5 h, $3.5).
