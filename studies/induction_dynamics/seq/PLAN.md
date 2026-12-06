@@ -206,3 +206,16 @@ These are committed together with the code, before any regenerated checkpoint, n
    - whether the nominated block has the largest held-out equal-norm response among the candidates, and whether the control's held-out response is smaller in magnitude than the nominated block's.
 4. **Step-4 summaries** are those in section 4. The jump ΔD(0) and the persistence ratios are reported separately from the crossing shift, with censored runs counted.
 5. **Scale.** Responses are reported as ⟨∇_b D, ∇_b C⟩ and in units of D on this model's logit scale (Bayes D = 2.5152); no factor of 4. Every step-4 result carries the Adam caveat of section 4.
+
+## Amendments
+
+**2026-12-06, about 20:15 UTC, before any seed-1 or seed-2 checkpoint or outcome existed.** At the user's request, seeds 1 and 2 run on two GPU workers in parallel (definitions `studies/induction_dynamics/gpu-s1/EXPERIMENT.md` and `gpu-s2/EXPERIMENT.md`), not on the coordinator CPU after seed 0. Seed 0 stays on the coordinator CPU as already run, with one thread and a CPU data generator.
+
+- The code gains `--device` and `--threads` options. The CPU default is bit-for-bit the code seed 0 used, which `seq/checks.py` confirms.
+- On each worker the device is CUDA if a 300-update timing step shows it faster than the worker's CPU, and the worker's CPU otherwise. Each result JSON records the device, dtype and threads used.
+- On CUDA the minibatch generator is a CUDA `torch.Generator`, seeded as in the original `studies/lang/train.py`. The seed-1 and seed-2 minibatch streams therefore differ from what the CPU code would have drawn. Pairing across step-4 arms is unchanged, since all arms share each stream.
+- dtype is unchanged: float32 for training, float64 for gradients, products and finite differences.
+- Nothing else changes: the probe banks and seeds, the nomination and control rules, the branch-point rule, the threshold D* = 1.2576 with censoring at update 4,000, the pulse norm, the horizon, the reproduction gate against the original run, and the section 8 decisions.
+- The order within each seed is kept. Regeneration, the gate and nomination run first, and the nomination file is committed on the coordinator before that seed's pulse or branch runs.
+
+The write-up will say that seed 0 ran on CPU and seeds 1-2 on GPU (or on the worker CPU, if the timing step chose it).
