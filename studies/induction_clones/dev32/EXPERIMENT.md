@@ -86,6 +86,8 @@ skipped: a development run whose outputs are exploratory by design; the decision
 
 **1. 2026-12-07 15:40 UTC (worker running; no forecast had finished).** The single-thread forecasts run about three times slower than planned under the full arm load (no gamma finished in 45 min, against about 17 min per gamma measured on the coordinator), so the eight convergence forecasts queued behind the primaries would end after the 3.5 h cap. They are skipped in the driver's queue (placeholder files, deleted afterwards) and rerun once the arm runs have finished, as one step with 3 threads per process and t_end = 100 instead of 250 (every development flow levels off well before t = 100 on the coordinator, and the ordinary arm crosses D* near t = 50 at LR 0.05): `uv run --frozen python -m studies.induction_clones.driver dev_conv --out $EXP_DIR/results --procs 8 --fthreads 3` (removes the placeholders, then runs the eight). The primary forecasts (8,192 draws, rtol 1e-6, t_end 250) are unchanged.
 
+**2. 2026-12-07 16:26 UTC.** The eight primary forecasts had not finished one gamma in 95 min on single threads under the arm load, and at that pace neither they nor the convergence set could finish before the cap (18:08). They were stopped (killed at 16:26, logged as FAILED rc=-15 in `results/driver.log`), which also frees CPU for the arm runs. All 16 forecasts move to a second worker, `../devfc32/EXPERIMENT.md`, on a GPU in float64. This worker is finished as soon as the 240 arm runs are done, so they are collected before the cap.
+
 <!-- Each change made during the run, with the time and the reason, recorded and committed before acting on it. -->
 
 ## Outcome

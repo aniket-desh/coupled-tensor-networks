@@ -66,10 +66,10 @@ def arm_cmd(ckpt, arm, lr, horizon, stream, out, threads, sub=True, n_pred=8192)
             '--n_pred', str(n_pred), '--out', str(out), '--threads', str(threads)]
 
 
-def fc_cmd(ckpt, out, n_pred, rtol, t_end, threads, linear=True):
+def fc_cmd(ckpt, out, n_pred, rtol, t_end, threads, linear=True, device=None):
     cmd = [sys.executable, '-m', 'studies.induction_clones.forecast', '--ckpt', str(ckpt), '--out', str(out),
            '--n_pred', str(n_pred), '--rtol', str(rtol), '--t_end', str(t_end), '--threads', str(threads)]
-    return cmd + ([] if linear else ['--no_linear'])
+    return cmd + ([] if linear else ['--no_linear']) + (['--device', device] if device else [])
 
 
 def dev_tasks(out, threads, fthreads):
@@ -146,7 +146,7 @@ def run_pool(cmds, procs, logdir):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('what', choices=('dev_fork', 'dev', 'dev_conv', 'list', 'heldout'))
+    p.add_argument('what', choices=('dev_fork', 'dev', 'dev_fc', 'dev_conv', 'list', 'heldout'))
     p.add_argument('phase', nargs='?')
     p.add_argument('--out', default=str(HERE / 'dev32' / 'results'))
     p.add_argument('--procs', type=int, default=12)
@@ -155,6 +155,7 @@ def main():
     p.add_argument('--fthreads', type=int, default=1)
     p.add_argument('--r', type=int, default=32)
     p.add_argument('--seeds', type=int, nargs='+')
+    p.add_argument('--device', default=None, help='forecast device for dev_fc / dev_conv')
     a = p.parse_args()
     if a.what == 'dev_fork':
         return dev_fork()
@@ -167,8 +168,13 @@ def main():
                 o = out / 'forecasts' / f's{s}_n{n}_rtol{rt:.0e}.json'
                 if o.exists() and 'placeholder' in json.load(open(o)):
                     o.unlink()
-                cmds.append(fc_cmd(dev_ckpt(s, forks[s]), o, n, rt, 100.0, a.fthreads, linear=False))
+                cmds.append(fc_cmd(dev_ckpt(s, forks[s]), o, n, rt, 100.0, a.fthreads, linear=False, device=a.device))
         failed = run_pool(cmds, a.procs, out / 'logs')
+        print('failed', failed)
+        sys.exit(1 if failed else 0)
+    if a.what == 'dev_fc':  # dev32 amendment 2: the primary development forecasts on the second worker
+        fc = [c + (['--device', a.device] if a.device else []) for c in dev_tasks(out, a.threads, a.fthreads)[0][:8]]
+        failed = run_pool(fc, a.procs, out / 'logs')
         print('failed', failed)
         sys.exit(1 if failed else 0)
     if a.what == 'heldout':
