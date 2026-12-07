@@ -25,7 +25,7 @@ Everything below followed `PREREG.md` (final at `ad67798`, reviewed by an indepe
 - **Model and bond.** Untied 16-leaf `TreeTN` on the retrieval task, r = 32 (471,552 parameters) and r = 64 (3,712,000). A = `model.W[2][0]`, B = `model.C`. Clones gamma = 1/2, 1, 2 and an orthogonal rotation on the same bond.
 - **Trunks.** The first round's Adam configuration (peak LR 3e-4 at r = 32, 1e-4 at r = 64) to the online fork rule: the first 100-update checkpoint with selection-bank D in [0.25 D*, D*). Every held-out trunk triggered: update 800 at width 32 (D = 0.26-0.34 D*), update 700 at width 64 (D = 0.33-0.47 D*).
 - **Forecasts, committed before any arm.** From the fork checkpoint alone, in float64: exact initial rates (on the 8,192-draw prediction bank and on a 262,144-draw rate bank), the reduced model of BRIEF.md section 3 (U built once from grad L, grad C, grad D per group, k = 9, LSODA to t = 250), its linearized-logit variant, and the initial-slope extrapolation. Width 32 at `4076d9b`, width 64 at `9f1d157`.
-- **Arms.** Plain SGD at eta = 0.05 (no momentum or weight decay) from the fork, four arms (ordinary, gamma = 1/2, gamma = 2, rotation) on identical minibatches, 5,000 updates. Onset T_gamma = first crossing of D* by a centered 21-log moving average of scoring-bank D (+- 200 updates). Width 32 at `ea60c86`, width 64 at `W64_RES`.
+- **Arms.** Plain SGD at eta = 0.05 (no momentum or weight decay) from the fork, four arms (ordinary, gamma = 1/2, gamma = 2, rotation) on identical minibatches, 5,000 updates. Onset T_gamma = first crossing of D* by a centered 21-log moving average of scoring-bank D (+- 200 updates). Width 32 at `ea60c86`, width 64 at `b4f3b0a`.
 - **Why these settings** (development, seeds 0-7 at width 32, `DEV.md`): LR 0.2 destabilized gamma = 2 and 0.1 did not, so the pre-stated rule took half; the moving average cut the stream-to-stream spread of the ordinary crossing from 53 to 26 updates; delta_min = 50 updates is twice that spread.
 
 ## The clones separate, reproducibly, in the direction the initial slope gets wrong
@@ -102,7 +102,7 @@ Checked: stage 0 on development checkpoints (bit-identical clone logits and SGD 
 | `4076d9b` | width-32 forecasts, before any width-32 arm |
 | `ea60c86` | width-32 arms and scores |
 | `9f1d157` | width-64 forecasts, before any width-64 arm |
-| W64_RES | width-64 arms and scores, figures, this README |
+| `b4f3b0a` | width-64 arms and scores, figures, this README |
 
 Workers: `dev32/` (32-vCPU CPU, development arms), `devfc32/` (A40, development forecasts and timing), `held/` (A40, held-out trunks, forecasts and arms at both widths; launched at `2ec54d7`, with later code, including the chunked Jacobian of amendment 1, sent to it with `orch push` before the jobs that used it). All workers are deleted. Spend: about $5.45 of the $12 allotment ($3.18 development arms on CPU, including a $0.13 duplicate pod; $0.47 development forecasts; about $1.80 held-out).
 

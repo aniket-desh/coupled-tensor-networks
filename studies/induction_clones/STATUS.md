@@ -10,6 +10,6 @@ Answer: two retrieval TreeTNs with identical logits do have reproducibly differe
 - Claims 2-3 (finite-time forecast and width transfer): fail. The nine-coordinate model and its linearized variant level off at 0.29-0.37 D* (width 32) and 0.42-0.59 D* (width 64) and predict no crossing on any seed. Slope extrapolation has the wrong sign everywhere it predicts (5/8 seeds at width 32, 8/8 at width 64). Curve ordering never beats a constant sign. The best timing baseline at both widths is "Delta = 0".
 - Exploratory: the clones lie on one D-versus-held-out-loss curve and descend it at different speeds. Delta / T_1 is similar at both widths (median -0.23 and -0.25, noticed after scoring).
 
-Commits: PREREG `ad67798` (amendment 1 at `8bac691`); width-32 forecasts `4076d9b`, arms and scores `ea60c86`; width-64 forecasts `9f1d157`; width-64 arms, scores, figures and README in the commit after that.
+Commits: PREREG `ad67798` (amendment 1 at `8bac691`); width-32 forecasts `4076d9b`, arms and scores `ea60c86`; width-64 forecasts `9f1d157`; width-64 arms, scores, figures and README `b4f3b0a`.
 
 Blocked: nothing.
