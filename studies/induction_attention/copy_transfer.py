@@ -586,6 +586,11 @@ if __name__ == '__main__':
         CT.mkdir(parents=True, exist_ok=True)
         res = measure(seeds_arg(a.seeds), interv=a.interv)
         json.dump(res, open(CT / f'measure_{a.seeds}.json', 'w'), indent=1)
+    elif a.cmd == 'measure_fresh':
+        res = measure([s for s in seeds_arg(a.seeds) if (RUNS / 'fresh_trunks' / f's{s}' / 'trigger').exists()],
+                      root=RUNS / 'fresh_trunks', offsets=(0.0,), interv='interv_fresh')
+        out = CT / 'fresh' / f'measure_fresh_{a.seeds}.json'
+        json.dump(res, open(out, 'w'), indent=1)
     elif a.cmd == 'summarize_measure':
         summarize_measure(sorted(CT.glob('measure_*-*.json')), CT / 'measure_dev.json')
     elif a.cmd == 'spec':

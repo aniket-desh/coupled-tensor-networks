@@ -1,0 +1,48 @@
+{
+ "fresh_seeds": [
+  200,
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  208,
+  209,
+  210,
+  211,
+  212,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219
+ ],
+ "banks": {
+  "intervention": 5151,
+  "evaluation": 5252
+ },
+ "n_layouts": {
+  "intervention": 256,
+  "evaluation": 1024
+ },
+ "branch_rule": "first log (every 10 steps) with C >= 0.25 on bank 5151, rising at each of the two previous logs, D on bank 5252 below 0.05; trunk stops there",
+ "group": "final_vo",
+ "window_length": 20.0,
+ "horizon_t": 6000.0,
+ "D_star": 0.05,
+ "onset": "first log with D >= D* on bank 5252, interpolated linearly in log D from the previous log",
+ "tolerance_delay_rel": 0.4,
+ "tolerance_R": 0.15,
+ "tolerance_delta": 0.1,
+ "min_seeds": 14,
+ "trajectory_seed": 200,
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 0,
+  "interval": "2.5-97.5 percentiles of the difference of medians of absolute errors, paired over seeds"
+ }
+}
