@@ -83,6 +83,11 @@ def seed_record(r, seed, res, w32):
         rec['obs_void'] = obs
         return rec
     obs['sd_pair'] = P.SD_PAIR
+    # exploratory (not preregistered): held-out cross-entropy at each clone's crossing, interpolated between the
+    # cross-entropy logs; equal values mean the clones reach D* at the same loss, i.e. they move at different speeds
+    # along one D-versus-loss curve
+    obs['ce_at_cross'] = {g: (float(np.interp(T[g], runs[ARM[g]]['log']['ce_step'], runs[ARM[g]]['log']['ce']))
+                              if T[g] is not None else None) for g in G}
     # curve ordering at t* = ETA x SHARED_T: sign of D_1/2 - D_2, forecast (discovery bank) and observed (scoring
     # bank, the preregistered moving average, interpolated to update SHARED_T)
     ts = P.ETA * P.SHARED_T

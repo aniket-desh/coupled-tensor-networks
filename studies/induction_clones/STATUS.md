@@ -1,10 +1,16 @@
 # Status: function-identical clone experiment
 
-Stage 2 (held-out width 32) running on worker 9uno5a8feo1djk (A40, $0.59/h, cap 5 h / $5.5, launched 18:46 UTC). PREREG.md final at ad67798 (reviewed; all P1s fixed and re-checked) before any held-out trunk. CUDA check passed (development seed 0's ordinary crossing 1,002.89 on CUDA against 1,002.89 on CPU; rotation within 0.0001 update). All 8 width-32 trunks triggered at update 800 (D = 0.26-0.34 D*). Forecasts running; next: commit and push them, then the arms.
+Stage 3 (held-out width 64) running on worker 9uno5a8feo1djk (A40, $0.59/h, cap 5 h / $5.5, launched 18:46 UTC): all 8 width-64 trunks triggered at update 700 (D = 0.33-0.47 D*); fork checks and forecasts running (about 2 h), then commit and push the forecasts, then the arms.
 
-Spend: about $3.6 before this worker; projected total about $6.5 of the $12 allotment.
+Stage 2 (held-out width 32) done and pushed. PREREG at ad67798; forecasts committed at 4076d9b before any arm; arms and scores at ea60c86.
+- Claim 1 (initial slope, exact check): holds at all 8 forks (worst error 2.6e-10 of the terms' magnitudes).
+- Observed: gamma = 1/2 first and gamma = 2 last on 8/8 seeds, T_1/2 - T_2 = -102 to -406 updates (median -252); no censoring, no unstable arm; rotation within 0.0002 update of ordinary.
+- Claim 2 (finite-time forecast): fails. The nine-coordinate model levels off at 0.29-0.37 D* and predicts no crossing on any seed; the linearized model likewise. Slope extrapolation: 5/8 predicted, wrong sign on all 5; initial-rate sign wrong on 8/8; shared onset (0) median error 252. The curve-ordering readout: 1/8 (flow), 4/8 (linearized), against 8/8 for a constant sign.
+- Exploratory: at matched held-out cross-entropy the three clones have the same D; the cross-entropy at each clone's crossing differs by 0.003-0.018 nats, so the clones move at different speeds along one D-versus-loss curve.
 
-## Headline from development (exploratory, DEV.md)
+Spend: about $3.6 before this worker plus about $0.3 so far on it; projected total about $6 of the $12 allotment.
+
+## Development (exploratory, DEV.md)
 
 - The clones separate robustly, in the opposite order to their initial slopes: at SGD LR 0.05, gamma = 1/2 (fourfold step on the subtree core A) crosses D* first and gamma = 2 (fourfold step on the root) last on all 8 seeds and 4 streams, T_1/2 - T_2 = -80 to -626 updates (9-36% of the ordinary time), stream-to-stream SD 26 updates. The rotation control tracks the ordinary arm to 1e-6 in D.
 - The nine-coordinate reduced model never reaches D*: every flow levels off at 0.29-0.43 D* by t of about 20-50 (ordinary SGD crosses near t = 50), identically for the three clones; solver tolerance changes nothing and larger banks lower the level slightly.
