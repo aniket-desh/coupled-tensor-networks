@@ -118,4 +118,15 @@ None.
 
 ## Outcome
 
-Not run yet.
+Done (worker `ksqqn6psqm7jh4`, about 35 min including setup, about $0.6 of the $2 budget; results `d4f4ffe`; scored by
+`copy_forecast score` -> `../fresh_result.json`). 20/20 trunks triggered, 60/60 arms finished, none censored or missing.
+- Primary (lasting delay): **not supported.** 13/20 within 40% (14 needed); median absolute error 227 against zero 527
+  and overlap 548 (bootstrap intervals below 0: beats both) but against the constant baseline 96 (model minus constant
+  +130, interval [-44, +186]: does not beat it; the constant puts 14/20 within 40% of its own forecast).
+- Ratio: not supported, 11/20 within 0.15 (constant 17/20). Gain deficit: not supported, 16/20 within 0.10 but the
+  constant has 17/20.
+- Absolute onset: T_ord median error 138 against constant 143 (no reliable difference) and slope (no finite forecast
+  on most seeds; beats it). T_sub 309 against constant 252 (no reliable difference).
+- Sham: median |delay| 6.0, largest 33.0; 0/20 exceed the smallest forecast sub delay (230).
+- The effect itself replicates: observed sub delays 276-947, median 527, 20/20 positive.
+Write-up: `../README.md`.
