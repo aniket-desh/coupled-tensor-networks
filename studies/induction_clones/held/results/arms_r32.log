@@ -1,0 +1,34 @@
+32 of 32 tasks to run with 8 processes
+ok r32_s9_g0.5.json 37s
+ok r32_s8_g0.5.json 39s
+ok r32_s9_rot.json 40s
+ok r32_s9_g2.json 41s
+ok r32_s9_g1.json 41s
+ok r32_s8_rot.json 42s
+ok r32_s8_g1.json 42s
+ok r32_s8_g2.json 44s
+ok r32_s10_g0.5.json 36s
+ok r32_s10_g1.json 38s
+ok r32_s10_rot.json 38s
+ok r32_s11_g0.5.json 40s
+ok r32_s10_g2.json 44s
+ok r32_s11_g1.json 44s
+ok r32_s11_rot.json 43s
+ok r32_s11_g2.json 50s
+ok r32_s12_g1.json 33s
+ok r32_s12_g0.5.json 33s
+ok r32_s13_g0.5.json 28s
+ok r32_s12_g2.json 35s
+ok r32_s12_rot.json 34s
+ok r32_s13_g1.json 32s
+ok r32_s13_g2.json 37s
+ok r32_s13_rot.json 32s
+ok r32_s14_g1.json 36s
+ok r32_s14_g0.5.json 35s
+ok r32_s15_g0.5.json 31s
+ok r32_s15_g1.json 32s
+ok r32_s14_rot.json 35s
+ok r32_s15_rot.json 29s
+ok r32_s14_g2.json 41s
+ok r32_s15_g2.json 33s
+failed 0
