@@ -1,26 +1,46 @@
 # induction_attention pilot 2 status
 
-In progress: step 1 (worker definition `retrain/EXPERIMENT.md` approved, launching).
+In progress: step 4 (preregistering the branch next). Steps 0-3 done and pushed.
 
 ## Step 0 (coordinator, $0): both criticisms hold
 
-- (a) Enumerating pilot 1's sampler (72 legal placements, 8 partners at the edge positions 0 and 9, 7 inside) gives
-  D = 1/1200 exactly for the key-blind Bayes predictor (posterior 8/15 vs 7/15 for an interior vs edge source), by
-  hand and through `tf.CD`; the sampler's empirical placement frequencies match the enumeration (chi-square 72.0 on
-  71 dof, 10^6 draws). `results/step0.json`.
-- (b) `tf.routing` uses only the (+,+) member of each family (one of four), resamples the key at j-1 to another key,
-  and compares it with resampling a filler at an earlier position to another filler. So it compares a key change with
-  a filler change, as the theory agent says.
+- (a) Pilot 1's sampler: D = 1/1200 exactly for the key-blind Bayes predictor (by hand and through `tf.CD`;
+  72 placements, 8 partners at the edges, 7 inside; sampler matches the enumeration, chi-square 72.0 on 71 dof).
+- (b) `tf.routing` uses only the (+,+) member of each family and compares a key change at j-1 with a filler change.
 
-## Code (checks pass)
+## Step 1 (worker `p2-retrain`, 24 runs, development seeds): the excess persists
 
-`tf.sample(exch=True)`, `tf.forward(patch=...)` (options, defaults unchanged: old sampler stream and old routing index
-byte-identical before/after), `tf2.py` (exchangeable bank, type-matched routing, patching, growth decomposition),
-`pilot2.py`, `pilot2_checks.py`, `pilot2_step0.py`.
+- attn2 lr 0.1 init 1, median forward log-slope / 2g (logs with 0.001 < D < 0.05): new sampler 2.85-4.0
+  (10 seeds), old sampler 2.95-4.0 (6 seeds, paired); forecast/actual 5.8-9.0 and 5.9-8.8. Onset times
+  per seed nearly identical across samplers (T_D* 800-1680; e.g. seed 0: 1190 vs 1200). No censoring, no divergence.
+- shift1 init 0.3: slope/2g 1.02-1.16 (new), 1.04-1.17 (old).
+- So the positional shortcut did not cause the excess.
+
+## Step 2: predecessor information matters from the start, predecessor routing does not form until after onset
+
+- Type-matched routing rho_tm = 0.502 at D = 0.002 and 0.506 at D* = 0.05 (10 seeds, range 0.497-0.513); 0.53 at
+  D = 0.25. Layer-1 attention from the value position: 0.126 to the predecessor key, 0.126 to the comparison key.
+- Patching layer 1's residual at the matching value position from a run with a different predecessor key removes
+  1.25-1.53 x D at D = 0.002 (1.24-1.39 x at D*); the same at the other value position: 0.000.
+- Pilot 1's index rises 0.55 -> 0.71 by D* because both type-matched effects grow together (key sensitivity), not
+  because of a preference for the predecessor.
+
+## Step 3: where the growth comes from
+
+- Path attribution (replayed SGD, per-step first-order terms with the applied minibatch gradients, closure 0.2-1.7%),
+  D from 0.001 to 0.05, in units of int 2gD dt, attn2 new sampler (10 seeds): actual 2.01 [1.65, 2.32]; final Q/K
+  0.46, layer 1 0.45 (V/O 0.41), final V/O 0.20, embeddings+readout 0.85 (token embedding 0.65, readout 0.23,
+  positions ~0). Shares of the growth are stable across the approach: final Q/K 0.25, layer 1 0.23, final V/O
+  0.15 -> 0.10, embeddings+readout 0.37 -> 0.46. shift1: actual 1.01, final Q/K 0.55.
+- Second-order SGD term: <= 0.047 x 2gD for the full step, ~0 per group (20 checkpoints, K = 64).
+- Validation: decomposition vs full-gradient step exact (rel. err ~1e-4 at eta = 0.01); the per-log snapshots of
+  -<grad_b D, grad_b L> fluctuate by tens of 2gD (iterate noise, same with independent banks), and D and L on one
+  bank bias final Q/K up by ~25-30% in attn2 (correlated bank noise), so the path attribution is the one used.
 
 ## Spend
 
-$0 so far of the $14.78 allotment (soft stop at $6).
+Two CPU workers (32 vCPU, $0.96/h): retrain ~55 min, path ~35 min, about $1.45 in all. Allotment $14.78, soft stop
+at $6. No worker running.
 
 ## Notes
 
