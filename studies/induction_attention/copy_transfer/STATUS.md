@@ -1,18 +1,27 @@
 # copy_transfer status (session `ttn-copy`: brief parts 2-4)
 
-In progress: stage 2b. Rule preregistered and pushed (`2538437`, reviewed); fresh trunks 200-219 trained to their branch points (20/20 triggered); per-seed forecasts committed (this commit; delays 230-1339, T_ord 809-1872); worker `copy-fresh` (60 arms) launching. Part 3 done.
+FINAL: done
 
-## Stage 2a (development, seeds 0-9)
-- Trunks retrained from initialization with dense early checkpoints (coordinator). C reaches 0.25 at t = 3-4 and ~0.49
-  by t0 + 20; D < 2e-4 throughout. Branch rule fires at t0 = 3-4 in 10/10 seeds.
-- Decomposition exact on the balanced bank (<= 8e-16 in the gradient); update verification passes (`checks.json`).
-- Nominated group: final V/O (`DEV_NOTES.md`): per unit of copying it raises the matching head's gain most
-  (4.5 [3.8, 5.3] on seeds 0-5); its immediate response J1 has no consistent sign.
-- Development arms (worker `copy-dev`, done, deleted): sub delay median 429 (270-1041), 10/10 positive; sham median
-  |delay| 6.9 (max 43). Gain deficit 0.30-0.53 at window end, persistent. Lasting shift: yes.
+Parts 2, 3 and 4 done and pushed. No worker of this session is running (both deleted).
 
-## Part 3 (exploratory, done, `129a075`)
-- Key swap at the later value position moves D by <= 3% of D (median 1.5% at onset); a third key there removes 36-45%.
+## Part 2 (copy-specific transfer test)
+- Development (seeds 0-9, definition `5ab7b48` before any arm): removing the copy term from final V/O for 20 time
+  units at t0 = 3-4 delays onset by 270-1041 (median 429, 10/10); sham median |delay| 6.9.
+- Fresh seeds 200-219 (rule `2538437` before any fresh seed trained; per-seed forecasts `d133c3b` before any arm;
+  results `d4f4ffe`, scored `07774e2`): the effect replicates 20/20 (delay 276-947, median 527; sham <= 33; none
+  censored or missing). Preregistered per-seed forecast **not supported**: 13/20 within 40% (14 needed); median error
+  227, beats zero (527) and overlap (548) but not the constant baseline (96). R 11/20 and gain deficit 16/20 within
+  tolerance, both fewer than the constant. Absolute onset: no better than the population median (138 vs 143).
+- Post hoc: R = (1 - delta)^-0.665 from the deficit measured at t0 + 20 puts 20/20 fresh ratios within 0.15.
+
+## Part 3 (exploratory, `129a075`)
+- Key swap at the later value position moves D by <= 2.7% of D up to onset; a third key there removes 36-45%.
+
+## Part 4
+- Figure `studies/induction_post/figures/fig_post.{pdf,png}`, draft `studies/induction_post/ZULIP_DRAFT.md`, handoff
+  `studies/induction_post/README.md`, write-up `README.md` here.
+- Sequence-TTN lines in the draft are provisional (`98e714d`; `ttn-seq` stage 3 still running).
+- `EXPERIMENTS.md` left uncommitted: `ttn-seq`'s status is not FINAL.
 
 ## Spend
-This session: about $0.4 (copy-dev worker). Allotment $8. Projected total about $1.5.
+This session: $0.62 (development $0.19, fresh $0.43, orch estimates) of the $8 allotment.

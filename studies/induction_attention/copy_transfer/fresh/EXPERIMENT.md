@@ -1,7 +1,7 @@
 ---
 name: copy-fresh
 title: Copy-specific transfer test, preregistered fresh seeds 200-219
-status: approved
+status: done
 cpu: 32
 count: 1
 hours: 2
@@ -10,6 +10,9 @@ disk_gb: 40
 data:
 secrets:
 approved_utc: 2026-12-07T01:06:33Z
+result: not-supported
+finished_utc: 2026-12-07T01:37:55Z
+writeup: studies/induction_attention/copy_transfer/README.md
 ---
 
 # Copy-specific transfer test, preregistered fresh seeds 200-219
@@ -118,7 +121,7 @@ None.
 
 ## Outcome
 
-Done (worker `ksqqn6psqm7jh4`, about 35 min including setup, about $0.6 of the $2 budget; results `d4f4ffe`; scored by
+Done (worker `ksqqn6psqm7jh4`, about 27 min of worker time, about $0.43 of the $2 budget (orch estimate); results `d4f4ffe`; scored by
 `copy_forecast score` -> `../fresh_result.json`). 20/20 trunks triggered, 60/60 arms finished, none censored or missing.
 - Primary (lasting delay): **not supported.** 13/20 within 40% (14 needed); median absolute error 227 against zero 527
   and overlap 548 (bootstrap intervals below 0: beats both) but against the constant baseline 96 (model minus constant

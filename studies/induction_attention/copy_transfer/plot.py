@@ -72,17 +72,31 @@ def dev():
 def fresh():
     res = json.load(open(HERE / 'fresh_result.json'))
     rows = [r for r in res['rows'] if not r['missing']]
-    fig, ax = plt.subplots(1, 3, figsize=(11, 3.1))
-    for a, (fk, ok, lab) in zip(ax, (('delay_sub', 'delay_sub', 'paired delay (time units)'), ('R_sub', 'R_obs', 'R'),
-                                      ('delta_end', 'delta_obs', 'gain deficit at window end'))):
+    cal = json.load(open(HERE / 'fresh' / 'calibration.json'))['calibration']
+    ph = json.load(open(HERE / 'fresh_posthoc.json'))
+    consts = dict(delay_sub=(cal['R_const'] - 1) * cal['Trem_const'], R_sub=cal['R_const'], delta_end=cal['delta_const'])
+    fig, ax = plt.subplots(1, 4, figsize=(13, 3.1))
+    panels = (('delay_sub', 'delay_sub', 'paired delay (time units)'), ('R_sub', 'R_obs', 'R'),
+              ('delta_end', 'delta_obs', 'gain deficit at window end'))
+    for a, (fk, ok, lab) in zip(ax, panels):
         x = [r['forecast'][fk] for r in rows]
         y = [r[ok] for r in rows]
         a.plot(x, y, 'o', ms=4, mfc='none', color=C_SUB)
         lo, hi = min(x + y), max(x + y)
         pad = 0.08 * (hi - lo)
         a.plot([lo - pad, hi + pad], [lo - pad, hi + pad], color=MUTED, lw=0.7, ls='--')
-        a.set(xlabel=f'forecast {lab}', ylabel=f'observed {lab}')
-    for a, l in zip(ax, 'abc'):
+        a.axvline(consts[fk], color=MUTED, lw=0.6, ls=':')
+        a.text(consts[fk], hi + pad, ' constant', fontsize=6.5, color=MUTED, va='top')
+        a.set(xlabel=f'forecast {lab} (from the checkpoint)', ylabel=f'observed {lab}')
+    a = ax[3]
+    x, y = ph['R_from_obs_delta'], ph['R_obs']
+    a.plot(x, y, 'o', ms=4, mfc='none', color=C_SUB)
+    lo, hi = min(x + y), max(x + y)
+    pad = 0.08 * (hi - lo)
+    a.plot([lo - pad, hi + pad], [lo - pad, hi + pad], color=MUTED, lw=0.7, ls='--')
+    a.set(xlabel=r'$(1-\delta_{measured})^{-p}$, $p$ from development', ylabel='observed R')
+    a.text(0.03, 0.97, 'post hoc', transform=a.transAxes, fontsize=7, color=MUTED, va='top')
+    for a, l in zip(ax, 'abcd'):
         a.set_title(l, loc='left', fontweight='bold')
     fig.tight_layout()
     save(fig, 'fig2_fresh')

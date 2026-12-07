@@ -1,7 +1,7 @@
 ---
 name: copy-dev
 title: Copy-specific transfer test, development arms (seeds 0-9)
-status: approved
+status: done
 cpu: 32
 count: 1
 hours: 1.5
@@ -10,6 +10,9 @@ disk_gb: 40
 data:
 secrets:
 approved_utc: 2026-12-07T00:43:35Z
+result: supported
+finished_utc: 2026-12-07T01:37:54Z
+writeup: studies/induction_attention/copy_transfer/README.md
 ---
 
 # Copy-specific transfer test, development arms (seeds 0-9)
@@ -155,7 +158,7 @@ None.
 
 ## Outcome
 
-Done (worker `s0wrhh84jqif86`, about 25 min including setup, about $0.4 of the $1.5 budget; results `83d2844`).
+Done (worker `s0wrhh84jqif86`, about 12 min of worker time, about $0.19 of the $1.5 budget (orch estimate); results `83d2844`).
 - Checks passed on the worker. 30 of 30 arms finished; none censored, missing or diverged.
 - Lasting copy-specific shift present: median sub delay 429 (range 270-1041), 10/10 positive; median |sham delay| 6.9
   (range -42.9 to +11.9). Details and the gain deficits: `../DEV_NOTES.md`.
