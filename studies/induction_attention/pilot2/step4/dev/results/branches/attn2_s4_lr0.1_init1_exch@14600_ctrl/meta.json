@@ -1,0 +1,34 @@
+{
+ "model": "attn2",
+ "seed": 4,
+ "lr": 0.1,
+ "init": 1.0,
+ "horizon": 2960.0,
+ "steps": 29600,
+ "exch": true,
+ "batch": 128,
+ "log_every": 50,
+ "n_params": 20480,
+ "task": {
+  "L": 12,
+  "NK": 24,
+  "NF": 24
+ },
+ "d": 64,
+ "dh": 32,
+ "optimizer": "SGD, constant lr, no momentum/weight decay",
+ "time": "t = lr * step",
+ "bank_seeds": {
+  "discovery": 2111,
+  "selection": 2121,
+  "fresh_eval": 3131
+ },
+ "n_layouts": 1024,
+ "train_gen_seed": 4001,
+ "start": "/workspace/coupled-tensor-networks/runs/induction_attention/pilot2/attn2_s4_lr0.1_init1_exch/ckpt_14600.pt",
+ "start_step": 14600,
+ "frozen": [],
+ "stop": "D_sel >= 0.4 for 10 logs",
+ "trigger": null,
+ "fresh_eval": false
+}
