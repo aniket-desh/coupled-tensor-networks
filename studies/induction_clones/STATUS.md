@@ -1,18 +1,18 @@
 # Status: function-identical clone experiment
 
-Stage 1 (development at width 32) running: worker 98fmr2vtbjegpr (32 vCPU CPU, $0.96/h, cap 3.5 h / $3.5), job `dev` started 14:44 UTC (240 arm runs, 16 forecasts). Stage 0 done and pushed (dac11f3).
+Stage 1 (development, width 32) done; PREREG.md drafted and under independent review (19:00 UTC). No worker running. Next: fix the review's findings, commit and push PREREG.md, then launch the held-out worker (`held/EXPERIMENT.md`, one A40 for stages 2 and 3).
 
-Spend: about $0.1 so far (a duplicate pod that never answered SSH was deleted after 5 min); projected for this round about $2.4 for stage 1, about $8-9 in total, of the $12 allotment.
+Spend: about $3.6 of the $12 allotment (dev32 CPU worker $3.0 including a $0.13 duplicate pod that never answered SSH; devfc32 A40 $0.47). Projected total about $6.5 (held-out worker about $2.4-3 on an A40).
 
-Exploratory note (coordinator, seed 0 at update 800, 2,048-draw prediction bank): the nine-coordinate reduced flow levels off by t = 20 at D = 0.37 D* (from 0.31 D*) and never reaches D*, while ordinary SGD reaches D* in about t = 80. The worker's forecasts check whether this holds at the preregistered bank size on every development seed.
+## Headline from development (exploratory, DEV.md)
 
-## Stage 0 (results/stage0.json, `python -m studies.induction_clones.checks --ckpts 0:800 2:900 5:800`)
+- The clones separate robustly, in the opposite order to their initial slopes: at SGD LR 0.05, gamma = 1/2 (fourfold step on the subtree core A) crosses D* first and gamma = 2 (fourfold step on the root) last on all 8 seeds and 4 streams, T_1/2 - T_2 = -80 to -626 updates (9-36% of the ordinary time), stream-to-stream SD 26 updates. The rotation control tracks the ordinary arm to 1e-6 in D.
+- The nine-coordinate reduced model never reaches D*: every flow levels off at 0.29-0.43 D* by t of about 20-50 (ordinary SGD crosses near t = 50), identically for the three clones; solver tolerance changes nothing and larger banks lower the level slightly.
+- The initial-rate identity is exact (stage 0), but the rate on a finite bank is dominated by noise in the shared S_rest term; even on a 262K-draw bank gamma = 2 has the largest initial rate on 7 of 8 seeds, so slope extrapolation gets the sign of the delay wrong on 7 of 8.
+- Locked for held-out: eta = 0.05 (LR 0.2 unstable for gamma = 2, 0.1 stable, the pre-stated rule takes half), horizon 5,000 updates, onset = first crossing of a centered 21-log moving average, delta_min = 50 updates, prediction bank 8,192, rate bank 262,144, LSODA rtol 1e-5.
 
-- Clones gamma = 1/2 and 2 give bit-identical logits to the original in float32 and float64 on prediction-bank draws, the discovery bank, the held-out position-1 layout and 4,096 uniformly random token strings: multiplying by a power of two is exact in binary floating point. The rotation control agrees to 4.4e-7 relative in float32 and 1.2e-15 in float64 (rounding of the 32-term sums).
-- Slope identity dX_gamma/dt(0) = gamma^-2 S_A + gamma^2 S_B + S_rest for X = C, D: central differences along an actual gradient step on each clone agree to 1e-10 to 5e-9 relative at step 1e-4 (error falls as step^2, so the residual is the difference scheme, not the identity). This is the chain rule: a check, not a finding.
-- 10 identical SGD steps (LR 0.1) on the actual clones equal SGD on the original with the steps multiplied by M_gamma bit for bit, in float32 and float64 (again exact because gamma is a power of two). The rotation control tracks ordinary SGD to 1e-15 in parameters (float64) and 3.6e-7 (float32), 3.8e-6 in logits (float32).
-- Initial rates on these checkpoints: dD/dt(0) for gamma = 1/2, 1, 2 is 0.106, 0.111, 0.154 (seed 0, update 800), 0.014, 0.019, 0.039 (seed 2, 900), 0.060, 0.066, 0.078 (seed 5, 800). The root's term S_B is positive in all three, so gamma = 2 starts fastest.
+## Stage 0 (results/stage0.json)
 
-## Next
+Clones gamma = 1/2, 2 are bit-identical in logits and under SGD (powers of two scale exactly); the rotation agrees to float32 rounding (4e-7) and 1e-15 in float64; the slope identity agrees with central differences to 1e-10 to 5e-9.
 
-Development worker at width 32 (seeds 0-7): learning-rate grid and ordinary-run spread, and the reduced-model forecasts with their convergence checks.
+Blocked: nothing.
