@@ -28,7 +28,7 @@ arms, the window, the forecast onsets (ticks) and the observed onsets (dots).*
 | part 1: layer-1 freeze, R = 1.303 | `../induction_attention/pilot2/README.md` | missed on development seeds (median 1.478, 2/10 in tolerance); fresh phase not run |
 | part 2: copy term removed from final V/O | `../induction_attention/copy_transfer/README.md` | effect 20/20 fresh seeds (median delay 527, sham <= 33); per-seed forecast not supported (13/20 within 40%, loses to the constant baseline 227 vs 96) |
 | part 3: key swap at the later value position | same | swap moves D by <= 2.7% of D up to onset; third key removes 36-45% (exploratory) |
-| sequence TTN: timing of the nominated pulse | `../induction_dynamics/followup/` | no meaningful timing change, seeds 0-2 and 3-7 (provisional at `98e714d`; stage 3 still running) |
+| sequence TTN: timing of the nominated pulse | `../induction_dynamics/followup/README.md` | no meaningful timing change at per-update resolution, seeds 0-2 (-1.96 updates, -8.1 to +4.2) and 3-7 (-1.24, -5.2 to +2.7); stage 3: the same null under SGD at the rise (-0.1, -0.4 to +0.1), inconclusive at the plateau; a fourfold or sustained pulse delays the plateau crossing by 35 and 31 updates (`05c3ed6`) |
 
 ## Forecast and result commits
 
@@ -44,6 +44,7 @@ Each forecast commit precedes the runs it forecast (all on branch `induction-fol
 | part 2, per-seed forecasts and arms spec | `d133c3b` (after the trunks reached their branch points, before any arm) | arms `d4f4ffe`, scored `07774e2` |
 | part 3 | none (exploratory) | `129a075` |
 | sequence TTN stage 2a | `81bbc04` (nominations) | `98e714d` |
+| sequence TTN stage 3 | `04fe505` (preregistration and definition) | runs `07d15d6`, analysed `05c3ed6` |
 
 ## Reproduce
 
@@ -78,15 +79,15 @@ forecasts, scoring and part 3 run on one thread in minutes.
 ## Spend for this round
 
 The user's budget for the round, verbatim: "1. budget: $30 / 2. yep add them / 3. go ahead and parallelize / 4. yeah
-push after each stage". Worker pods only, orch estimates (hourly rate x time) at 01:38 UTC on 2026-12-07; the shared
+push after each stage". Worker pods only, orch estimates (hourly rate x time) after every worker was deleted; the shared
 coordinator is not counted.
 
 | session | workers | spend |
 |---|---|---|
-| `ttn-seq` (sequence TTN) | `jnrkd0szhhyurx` $2.36; `g7x2qwkq9oen3r` about $1.00 so far, still running | about $3.4 (provisional) |
+| `ttn-seq` (sequence TTN) | `jnrkd0szhhyurx` $2.38; `g7x2qwkq9oen3r` $1.98 | $4.36 |
 | attention, pilot 1 (stage 4a) | `oqoxvk4xwohq9t` | $0.22 |
 | `ttn-attn2` (pilot 2, part 1) | retrain $0.81, path $0.27, step 4 $0.17 | $1.25 |
 | `ttn-copy` (parts 2-4) | development $0.19, fresh $0.43 | $0.62 |
-| total | | about $5.5 of $30, with one worker still running |
+| total | | about $6.45 of $30; no worker left running |
 
 No interactive artifact was made for the post; the brief asked for the figure and the draft only.

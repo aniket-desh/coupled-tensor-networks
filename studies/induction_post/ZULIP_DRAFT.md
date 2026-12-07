@@ -1,8 +1,8 @@
 <!--
 Draft for the training-dynamics channel; not posted. Zulip conversion: $...$ -> $$...$$ for inline math, upload
 figures/fig_post.png in place of the relative image link, and replace repository paths with GitHub links at the commit
-named in ../induction_post/README.md. Lines marked "provisional" use the sequence-TTN session's latest pushed result
-(98e714d); its stage 3 was still running when this was written.
+named in ../induction_post/README.md. The sequence-TTN lines use that session's final results (stage 2a at 98e714d,
+stage 3 at 05c3ed6).
 -->
 
 *TL;DR: in a two-layer attention-only transformer, taking away the copy term's update to the final head's value/output
@@ -39,7 +39,9 @@ Numbers:
 - Given that measured deficit $\delta$, the rule $R = (1-\delta)^{-0.665}$ (exponent fitted on development seeds; the
   TTN has 1) puts all 20 fresh ratios within 0.15. That check is post hoc.
 - In the sequence TTN, the nominated pulse still shifts the crossing by about nothing: -1.96 updates [-8.1, 4.2] on
-  seeds 0-2 and -1.24 [-5.2, 2.7] on seeds 3-7 (provisional, stage 3 running).
+  seeds 0-2 and -1.24 [-5.2, 2.7] on seeds 3-7, located to the single update (positive would be earlier). Swapping Adam
+  for SGD doesn't change that at the rise checkpoint (-0.1 [-0.4, 0.1]) and is too noisy to call at the plateau. A pulse
+  four times larger, or the same total spread over 200 updates, delays the plateau crossing by 35 and 31 updates.
 
 **Caveats.** The registered layer-1 freeze missed: we predicted $R = 1.303$ and observed 1.48, with 2 of 10 seeds in
 tolerance. For the copy test, the forecast computed from each seed's checkpoint with three development-calibrated
