@@ -223,3 +223,9 @@ studies.induction_attention.pilot_posthoc` and `python -m studies.induction_atte
   targeted intervention: not tested; the model is ineligible (routing forms with, not before, selective copying;
   0 of 8 attn2 pilot runs have an eligible log, 4 of 8 never reach onset).
 - Learning unconditional copying causes lasting acceleration: not tested (stage 4b did not run).
+
+## Pilot 2 (after this round's verdict)
+
+A follow-up pilot on development seeds, prompted by the theory agent's assessment of stage 4a, is written up in
+`pilot2/README.md`. It asks where the excess growth of selective copying in the two-layer model comes from, and does
+not change the stage 4a verdict above.

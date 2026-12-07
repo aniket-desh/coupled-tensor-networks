@@ -1,7 +1,7 @@
 ---
 name: p2-branch
 title: Pilot 2 step 4: layer-1 freeze branch (preregistered) and conditional fresh-seed forecast
-status: approved
+status: done
 cpu: 32
 count: 1
 hours: 2.5
@@ -10,6 +10,9 @@ disk_gb: 40
 data:
 secrets:
 approved_utc: 2026-12-07T00:19:28Z
+result: not-supported
+finished_utc: 2026-12-07T00:34:19Z
+writeup: studies/induction_attention/pilot2/README.md
 ---
 
 # Pilot 2 step 4: layer-1 freeze branch (preregistered) and conditional fresh-seed forecast
@@ -128,4 +131,10 @@ None.
 
 ## Outcome
 
-Not run yet.
+Done: the preregistered prediction missed (not-supported). Write-up: `../README.md`.
+
+- Phase A: R median 1.478 (range 1.433-1.613) vs R_pred 1.303 +- 0.10; 2 of 10 seeds within 0.15 (7 required).
+  All 20 arms crossed D*; no missing or censored seeds; control arms matched their trunks to 0.52 time units.
+- Phases B and C not run (prediction missed); fresh seeds 100-119 and bank 3131 untouched.
+- The first phase-A job failed before any arm trained (trunk meta.json not pushed) and was rerun unchanged.
+- Cost: about 20 min, about $0.17 (orch estimate) of the $2.5 budget.

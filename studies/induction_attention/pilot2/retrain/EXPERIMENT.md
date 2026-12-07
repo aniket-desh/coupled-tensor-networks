@@ -1,7 +1,7 @@
 ---
 name: p2-retrain
 title: Pilot 2 steps 1-3: exchangeable sampler retrain with routing, patching and growth decomposition
-status: approved
+status: done
 cpu: 32
 count: 1
 hours: 2
@@ -10,6 +10,9 @@ disk_gb: 40
 data:
 secrets:
 approved_utc: 2026-12-06T22:55:04Z
+result: supported
+finished_utc: 2026-12-07T00:34:16Z
+writeup: studies/induction_attention/pilot2/README.md
 ---
 
 # Pilot 2 steps 1-3: exchangeable sampler retrain with routing, patching and growth decomposition
@@ -143,4 +146,12 @@ None.
 
 ## Outcome
 
-Not run yet.
+Done (exploratory; "supported" in orch's field means the run answered its descriptive questions). Write-up: `../README.md`.
+
+- Checks passed on the worker; 24/24 runs finished, none diverged or raised, none censored.
+- Step 1: attn2 lr 0.1 median slope / 2g 2.85-4.0 (new sampler, 10 seeds) vs 2.95-4.0 (old, 6 paired seeds);
+  onset times per seed nearly unchanged. The excess does not go away (criterion: below 1.5).
+- Step 2: rho_tm 0.497-0.513 through D* = 0.05; patching removes 1.25-1.53 x D at D = 0.002.
+- Step 3: logged snapshot decomposition validated against full-gradient steps but too noisy to attribute; replaced
+  by the path attribution (`../path/EXPERIMENT.md`).
+- Cost: about 57 min on a 32-vCPU CPU worker, about $0.81 (orch estimate) of the $2.5 budget.

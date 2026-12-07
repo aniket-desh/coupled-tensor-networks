@@ -1,7 +1,7 @@
 ---
 name: p2-path
 title: Pilot 2 step 3: growth of D attributed to parameter groups along the replayed SGD path
-status: approved
+status: done
 cpu: 32
 count: 1
 hours: 1.5
@@ -10,6 +10,9 @@ disk_gb: 40
 data:
 secrets:
 approved_utc: 2026-12-06T23:54:13Z
+result: supported
+finished_utc: 2026-12-07T00:34:18Z
+writeup: studies/induction_attention/pilot2/README.md
 ---
 
 # Pilot 2 step 3: growth of D attributed to parameter groups along the replayed SGD path
@@ -113,4 +116,9 @@ None.
 
 ## Outcome
 
-Not run yet.
+Done (exploratory). Write-up: `../README.md`.
+
+- 20/20 replays reached D_disc >= 0.05 with closure 0.2-1.7%; 10/10 second-order estimates done.
+- attn2 (new sampler): actual growth 2.01 x int 2gD; final Q/K 0.46, layer 1 0.45, final V/O 0.20,
+  embeddings+readout 0.85. shift1: 1.01, final Q/K 0.55. Second-order SGD term <= 0.047 x 2gD.
+- Cost: about 25 min, about $0.27 (orch estimate) of the $1.5 budget.
