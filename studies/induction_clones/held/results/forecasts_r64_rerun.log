@@ -1,0 +1,7 @@
+5 of 8 tasks to run with 3 processes
+ok r64_s0.json 2727s
+ok r64_s1.json 2728s
+ok r64_s4.json 2878s
+ok r64_s7.json 1862s
+ok r64_s5.json 1863s
+failed 0

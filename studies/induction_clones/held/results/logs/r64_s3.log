@@ -1,0 +1,6 @@
+trunk64_s3 flows gamma 0.5: t_cross None D_max/D* 0.451 nfev 477 1177s
+trunk64_s3 linear gamma 0.5: t_cross None D_max/D* 0.437 nfev 471 38s
+trunk64_s3 flows gamma 1.0: t_cross None D_max/D* 0.451 nfev 423 1078s
+trunk64_s3 linear gamma 1.0: t_cross None D_max/D* 0.437 nfev 372 20s
+trunk64_s3 flows gamma 2.0: t_cross None D_max/D* 0.449 nfev 571 1073s
+trunk64_s3 linear gamma 2.0: t_cross None D_max/D* 0.436 nfev 519 2s

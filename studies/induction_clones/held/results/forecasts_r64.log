@@ -1,0 +1,10 @@
+8 of 8 tasks to run with 4 processes
+FAILED rc=1 r64_s1.json 1285s
+FAILED rc=1 r64_s0.json 1338s
+FAILED rc=1 r64_s5.json 1053s
+FAILED rc=1 r64_s4.json 1353s
+FAILED rc=1 r64_s7.json 79s
+ok r64_s2.json 3439s
+ok r64_s3.json 3469s
+ok r64_s6.json 1643s
+failed 5

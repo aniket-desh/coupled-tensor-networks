@@ -1,0 +1,1 @@
+r64 s7 step 0: D/D* -0.000 loss 2.082 (0s)rr64 s7 step 100: D/D* 0.001 loss 1.960 (2s)rr64 s7 step 200: D/D* 0.007 loss 1.722 (4s)rr64 s7 step 300: D/D* 0.016 loss 1.682 (6s)rr64 s7 step 400: D/D* 0.040 loss 1.645 (8s)rr64 s7 step 500: D/D* 0.088 loss 1.595 (9s)rr64 s7 step 600: D/D* 0.184 loss 1.537 (11s)rr64 s7 step 700: D/D* 0.383 loss 1.443 (12s)
