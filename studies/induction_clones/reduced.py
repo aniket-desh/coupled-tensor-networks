@@ -28,7 +28,7 @@ TOL = 1e-6
 
 def basis(model, gL, gC, gD, tol=TOL):
     """U (P x k) and the group and source of each column, plus the residual ratios of dropped vectors."""
-    gid = K.group_ids(model)
+    gid = K.group_ids(model).to(gL.device)
     cols, info = [], []
     for k, gname in enumerate(K.GROUPS):
         mask = gid == k
@@ -57,6 +57,9 @@ class Reduced:
 
     def __init__(self, model64, pred, disc, tol=TOL):
         self.model = model64
+        self.dev = next(model64.parameters()).device
+        pred = tuple(t.to(self.dev) for t in pred)
+        disc = (disc[0], disc[1].to(self.dev))
         self.pred, self.disc = pred, disc
         self.names = [n for n, _ in model64.named_parameters()]
         self.shapes = [p.shape for _, p in model64.named_parameters()]
@@ -89,15 +92,16 @@ class Reduced:
         return torch.cat([functional_call(self.model, p, (x[i:i + chunk],)) for i in range(0, len(x), chunk)])
 
     def mdiag(self, gamma):
-        return torch.tensor([gamma ** -2, gamma ** 2, 1.0], dtype=torch.float64)[self.gid_col]
+        return torch.tensor([gamma ** -2, gamma ** 2, 1.0], dtype=torch.float64)[self.gid_col].to(self.dev)
 
     def loss_grad(self, z):
-        z = z.detach().requires_grad_(True)
+        z = z.detach().to(self.dev).requires_grad_(True)
         L = F.cross_entropy(self.logits(z, self.pred[0]), self.pred[1])
         g, = torch.autograd.grad(L, z)
         return L.item(), g
 
     def cd(self, z):
+        z = z.to(self.dev)
         fam, x = self.disc
         with torch.no_grad():
             lg = self.logits(z, x.reshape(-1, 16)).reshape(x.shape[0], 4, -1)
@@ -105,6 +109,7 @@ class Reduced:
         return r['C'].item(), r['D'].item()
 
     def pred_loss(self, z):
+        z = z.to(self.dev)
         with torch.no_grad():
             return F.cross_entropy(self.logits(z, self.pred[0]), self.pred[1]).item()
 
@@ -113,10 +118,10 @@ class Reduced:
         """d logits / dz on the prediction bank, (N, O, k), by forward-mode JVPs along each column."""
         if self._J is None:
             x = self.pred[0]
-            z0 = torch.zeros(self.k, dtype=torch.float64)
+            z0 = torch.zeros(self.k, dtype=torch.float64, device=self.dev)
             cols = []
             for i in range(self.k):
-                e = torch.zeros(self.k, dtype=torch.float64)
+                e = torch.zeros(self.k, dtype=torch.float64, device=self.dev)
                 e[i] = 1.0
                 _, t = jvp(lambda z: self.logits(z, x), (z0,), (e,))
                 cols.append(t.detach())
@@ -127,6 +132,7 @@ class Reduced:
 
     def lin_loss_grad(self, z):
         J = self.J()
+        z = z.to(self.dev)
         lg = self.z_lin0 + J @ z
         p = torch.softmax(lg, 1)
         p[torch.arange(len(p)), self.pred[1]] -= 1.0
@@ -134,6 +140,7 @@ class Reduced:
         return F.cross_entropy(self.z_lin0 + J @ z, self.pred[1]).item(), g
 
     def lin_cd(self, z):
+        z = z.to(self.dev)
         return self.C0 + (self.uC @ z).item(), self.D0 + (self.uD @ z).item()
 
 
@@ -145,8 +152,8 @@ def integrate(red, gamma, t_end, method='RK45', rtol=1e-6, atol=1e-9, linear=Fal
 
     def rhs(t, z):
         calls[0] += 1
-        _, g = fn(torch.from_numpy(z))
-        return (-m * g).numpy()
+        _, g = fn(torch.from_numpy(z).to(red.dev))
+        return (-m * g).cpu().numpy()
 
     sol = solve_ivp(rhs, (0.0, t_end), np.zeros(red.k), method=method, rtol=rtol, atol=atol, dense_output=True,
                     max_step=max_step)

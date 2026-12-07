@@ -83,7 +83,7 @@ def rotation(r, seed=ROT_SEED, dtype=torch.float64):
 
 def rotate(model, Q):
     m = copy.deepcopy(model)
-    Q = Q.to(m.C.dtype)
+    Q = Q.to(m.C)
     with torch.no_grad():
         m.W[2][0].copy_(torch.einsum('ia,abc->ibc', Q, m.W[2][0]))
         m.C.copy_(torch.einsum('oab,ia->oib', m.C, Q))
@@ -145,8 +145,8 @@ def cd(model, bank):
 def slopes(model, pred, disc):
     """Per-group S_b = -<grad_b X, grad_b L> for X = C, D, with L on the prediction bank and C, D on the discovery
     bank, and the predicted dC/dt(0), dD/dt(0) of each clone.  Also returns the flat gradients."""
-    gid = group_ids(model)
     gL = flat_grad(model, ce(model, *pred))
+    gid = group_ids(model).to(gL.device)
     C, D = cd(model, disc)
     gC = flat_grad(model, C, retain=True)
     gD = flat_grad(model, D)

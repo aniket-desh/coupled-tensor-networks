@@ -28,14 +28,14 @@ def grid(t_end):
                                                np.arange(50, t_end + 1e-9, 2.5)]), 6).tolist()) | {float(t_end)})
 
 
-def forecast(ckpt, n_pred, rtol, t_end, method='LSODA', linear=True, gammas=K.GAMMAS):
+def forecast(ckpt, n_pred, rtol, t_end, method='LSODA', linear=True, gammas=K.GAMMAS, device='cpu'):
     t0 = time.time()
     m32, _, _, ck = Tr.load(ckpt, 'cpu')
-    m64 = K.clone(m32, 1.0).double()
+    m64 = K.clone(m32, 1.0).double().to(device)
     pred = K.pred_bank(ck['cfg'], n_pred)
     disc = K.probe_bank(K.DISC_SEED)
     red = R.Reduced(m64, pred, disc)
-    slopes, _ = K.slopes(m64, pred, disc)
+    slopes, _ = K.slopes(m64, red.pred, red.disc)
     out = dict(ckpt=str(ckpt), seed=ck['cfg']['seed'], r=ck['cfg']['r'], step0=ck['step'], n_pred=n_pred,
                pred_seed=K.PRED_SEED, disc_seed=K.DISC_SEED, d_star=K.D_STAR, rtol=rtol, atol=rtol * 1e-3,
                method=method, t_end=t_end, tol_basis=R.TOL, k=red.k, col_groups=red.col_groups,
@@ -58,7 +58,8 @@ def forecast(ckpt, n_pred, rtol, t_end, method='LSODA', linear=True, gammas=K.GA
             print(f"{Path(ckpt).parent.name} {kind} gamma {gm}: t_cross {rec['t_cross']} D_max/D* "
                   f"{rec['D_max'] / K.D_STAR:.3f} nfev {calls} {rec['seconds']:.0f}s", flush=True)
     out['seconds'] = time.time() - t0
-    out['meta'] = dict(torch=torch.__version__, threads=torch.get_num_threads(), dtype='float64')
+    out['meta'] = dict(torch=torch.__version__, threads=torch.get_num_threads(), dtype='float64', device=device,
+                       device_name=T.device_note(device))
     return out
 
 
@@ -71,13 +72,14 @@ def main():
     p.add_argument('--t_end', type=float, default=250.0)
     p.add_argument('--no_linear', action='store_true')
     p.add_argument('--threads', type=int, default=1)
+    p.add_argument('--device', default='cpu')
     a = p.parse_args()
     torch.set_num_threads(a.threads)
     out = Path(a.out)
     if out.exists():
         print('exists', out)
         return
-    res = forecast(a.ckpt, a.n_pred, a.rtol, a.t_end, linear=not a.no_linear)
+    res = forecast(a.ckpt, a.n_pred, a.rtol, a.t_end, linear=not a.no_linear, device=a.device)
     out.parent.mkdir(parents=True, exist_ok=True)
     T.dump(out, res)
 

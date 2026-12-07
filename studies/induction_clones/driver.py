@@ -97,8 +97,34 @@ def dev_tasks(out, threads, fthreads):
     return fc, arms
 
 
+def heldout_tasks(phase, r, seeds, out, threads, P):
+    """Held-out phases with the preregistered parameters P (PREREG.md): 'trunks' (to the fork rule), 'forecasts'
+    (from each fork checkpoint), 'arms' (g0.5, g1, g2, rot on the preregistered stream)."""
+    from studies.induction_clones import arms as Ar
+    cmds = []
+    for s in seeds:
+        run = Ar.RUNS / f'trunk{r}_s{s}'
+        if phase == 'trunks':
+            cmds.append([sys.executable, '-m', 'studies.induction_clones.arms', 'trunk', '--r', str(r), '--seed', str(s),
+                         '--device', P['trunk_device'], '--threads', str(threads), '--out', str(run)])
+            continue
+        tj = run / 'trunk.json'
+        if not tj.exists() or json.load(open(tj))['fork'] is None:
+            continue  # untriggered (or not trained): no forecast, no arms
+        ck = run / f"ckpt_{json.load(open(tj))['fork']}.pt"
+        if phase == 'forecasts':
+            cmds.append(fc_cmd(ck, out / 'forecasts' / f'r{r}_s{s}.json', P['n_pred'], P['rtol'], P['eta'] * P['horizon'],
+                               threads) + ['--device', P['fc_device']])
+        elif phase == 'arms':
+            for arm in ('g1', 'g0.5', 'g2', 'rot'):
+                cmds.append(arm_cmd(ck, arm, P['eta'], P['horizon'], P['stream'], out / 'arms' / f'r{r}_s{s}_{arm}.json',
+                                    threads, n_pred=P['n_pred']) + ['--device', P['arm_device']])
+    return cmds
+
+
 def out_of(cmd):
-    return Path(cmd[cmd.index('--out') + 1])
+    o = Path(cmd[cmd.index('--out') + 1])
+    return o / 'trunk.json' if cmd[3] == 'trunk' else o
 
 
 def run_pool(cmds, procs, logdir):
@@ -120,17 +146,44 @@ def run_pool(cmds, procs, logdir):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('what', choices=('dev_fork', 'dev', 'list'))
+    p.add_argument('what', choices=('dev_fork', 'dev', 'dev_conv', 'list', 'heldout'))
     p.add_argument('phase', nargs='?')
     p.add_argument('--out', default=str(HERE / 'dev32' / 'results'))
     p.add_argument('--procs', type=int, default=12)
     p.add_argument('--threads', type=int, default=2)
     p.add_argument('--fprocs', type=int, default=8)
     p.add_argument('--fthreads', type=int, default=1)
+    p.add_argument('--r', type=int, default=32)
+    p.add_argument('--seeds', type=int, nargs='+')
     a = p.parse_args()
     if a.what == 'dev_fork':
         return dev_fork()
     out = Path(a.out)
+    if a.what == 'dev_conv':  # dev32 amendment 1: the convergence forecasts after the arms, t_end = 100
+        forks = {int(k): v['fork'] for k, v in json.load(open(HERE / 'results' / 'dev_fork.json'))['seeds'].items()}
+        cmds = []
+        for s in (0, 1):
+            for n, rt in ((8192, 1e-5), (8192, 1e-7), (2048, 1e-6), (16384, 1e-6)):
+                o = out / 'forecasts' / f's{s}_n{n}_rtol{rt:.0e}.json'
+                if o.exists() and 'placeholder' in json.load(open(o)):
+                    o.unlink()
+                cmds.append(fc_cmd(dev_ckpt(s, forks[s]), o, n, rt, 100.0, a.fthreads, linear=False))
+        failed = run_pool(cmds, a.procs, out / 'logs')
+        print('failed', failed)
+        sys.exit(1 if failed else 0)
+    if a.what == 'heldout':
+        from studies.induction_clones import prereg
+        cmds = heldout_tasks(a.phase, a.r, a.seeds, out, a.threads, prereg.params(a.r))
+        failed = run_pool(cmds, a.procs, out / 'logs')
+        if a.phase == 'trunks':  # copy the trunk records into the results folder
+            from studies.induction_clones import arms as Ar
+            for s in a.seeds:
+                tj = Ar.RUNS / f'trunk{a.r}_s{s}' / 'trunk.json'
+                if tj.exists():
+                    (out / 'trunks').mkdir(parents=True, exist_ok=True)
+                    (out / 'trunks' / f'r{a.r}_s{s}.json').write_text(tj.read_text())
+        print('failed', failed)
+        sys.exit(1 if failed else 0)
     fc, arms = dev_tasks(out, a.threads, a.fthreads)
     if a.what == 'list':
         for c in fc + arms:

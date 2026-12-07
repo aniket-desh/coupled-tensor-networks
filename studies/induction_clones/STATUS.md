@@ -1,8 +1,10 @@
 # Status: function-identical clone experiment
 
-Stage 0 done (coordinator, no cost); stage 1 (development at width 32) being prepared.
+Stage 1 (development at width 32) running: worker 98fmr2vtbjegpr (32 vCPU CPU, $0.96/h, cap 3.5 h / $3.5), job `dev` started 14:44 UTC (240 arm runs, 16 forecasts). Stage 0 done and pushed (dac11f3).
 
-Spend: $0 of the $12 allotment. No worker running.
+Spend: about $0.1 so far (a duplicate pod that never answered SSH was deleted after 5 min); projected for this round about $2.4 for stage 1, about $8-9 in total, of the $12 allotment.
+
+Exploratory note (coordinator, seed 0 at update 800, 2,048-draw prediction bank): the nine-coordinate reduced flow levels off by t = 20 at D = 0.37 D* (from 0.31 D*) and never reaches D*, while ordinary SGD reaches D* in about t = 80. The worker's forecasts check whether this holds at the preregistered bank size on every development seed.
 
 ## Stage 0 (results/stage0.json, `python -m studies.induction_clones.checks --ckpts 0:800 2:900 5:800`)
 
