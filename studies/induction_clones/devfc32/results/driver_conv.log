@@ -1,0 +1,10 @@
+8 of 8 tasks to run with 8 processes
+ok s0_n2048_rtol1e-06.json 423s
+ok s1_n2048_rtol1e-06.json 463s
+ok s1_n8192_rtol1e-05.json 732s
+ok s0_n8192_rtol1e-05.json 770s
+ok s1_n8192_rtol1e-07.json 917s
+ok s0_n8192_rtol1e-07.json 1009s
+ok s1_n16384_rtol1e-06.json 1149s
+ok s0_n16384_rtol1e-06.json 1153s
+failed 0

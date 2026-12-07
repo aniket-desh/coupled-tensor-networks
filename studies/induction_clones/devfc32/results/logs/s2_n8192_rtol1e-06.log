@@ -1,0 +1,6 @@
+retrieval_tree32_s2 flows gamma 0.5: t_cross None D_max/D* 0.396 nfev 647 447s
+retrieval_tree32_s2 linear gamma 0.5: t_cross None D_max/D* 0.386 nfev 417 30s
+retrieval_tree32_s2 flows gamma 1.0: t_cross None D_max/D* 0.395 nfev 460 329s
+retrieval_tree32_s2 linear gamma 1.0: t_cross None D_max/D* 0.386 nfev 532 42s
+retrieval_tree32_s2 flows gamma 2.0: t_cross None D_max/D* 0.393 nfev 665 419s
+retrieval_tree32_s2 linear gamma 2.0: t_cross None D_max/D* 0.384 nfev 488 28s

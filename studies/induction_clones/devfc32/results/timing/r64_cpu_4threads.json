@@ -1,0 +1,1 @@
+{"r": 64, "device": "cpu", "device_name": "cpu", "threads": 4, "ms_per_adam_update": 89.96133009592693, "ms_per_sgd_update": 73.63530794779459, "s_per_score_eval": 1.4827921390533447, "s_per_ce_eval": 2.7145192623138428, "s_reduced_build": 15.603992700576782, "s_per_reduced_grad_8192": 5.05919919013977, "s_per_reduced_cd_f64": 3.0175533294677734}
