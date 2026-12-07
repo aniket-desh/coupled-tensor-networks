@@ -1,0 +1,4 @@
+r32 s9 step 0: D/D* -0.000 loss 2.083 (0s)
+r32 s14 step 100: D/D* 0.002 loss 1.928 (2s)rr32 s14 step 200: D/D* 0.005 loss 1.741 (3sr3r32 s14 step 300: D/D* 0.008 loss 1.702 (4r32r32 s14 step 400: D/D* 0.017 loss 1.671 (r32 r32 s14 step 500: D/D* 0.043 loss 1.637 r32 srr32 s11 step 600: D/D* 0.072 loss 1.60r32 s9rr32 s11 step 700: D/D* 0.137 loss 1.5r32 s9 r32 s14 step 800: D/D* 0.336 loss 1.484 (9s)
+
+

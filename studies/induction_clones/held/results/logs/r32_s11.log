@@ -1,0 +1,6 @@
+trunk32_s11 flows gamma 0.5: t_cross None D_max/D* 0.294 nfev 506 366s
+trunk32_s11 linear gamma 0.5: t_cross None D_max/D* 0.286 nfev 369 26s
+trunk32_s11 flows gamma 1.0: t_cross None D_max/D* 0.294 nfev 512 344s
+trunk32_s11 linear gamma 1.0: t_cross None D_max/D* 0.286 nfev 461 34s
+trunk32_s11 flows gamma 2.0: t_cross None D_max/D* 0.294 nfev 622 363s
+trunk32_s11 linear gamma 2.0: t_cross None D_max/D* 0.286 nfev 606 2s

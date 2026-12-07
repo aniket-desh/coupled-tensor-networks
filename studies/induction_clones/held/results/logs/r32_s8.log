@@ -1,0 +1,6 @@
+trunk32_s8 flows gamma 0.5: t_cross None D_max/D* 0.333 nfev 539 376s
+trunk32_s8 linear gamma 0.5: t_cross None D_max/D* 0.329 nfev 517 40s
+trunk32_s8 flows gamma 1.0: t_cross None D_max/D* 0.333 nfev 398 300s
+trunk32_s8 linear gamma 1.0: t_cross None D_max/D* 0.329 nfev 525 38s
+trunk32_s8 flows gamma 2.0: t_cross None D_max/D* 0.333 nfev 428 313s
+trunk32_s8 linear gamma 2.0: t_cross None D_max/D* 0.330 nfev 443 38s
