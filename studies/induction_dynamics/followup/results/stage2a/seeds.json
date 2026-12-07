@@ -57,6 +57,53 @@
      "D": 0.697702213933667,
      "C": 3.4908007473985907
     }
+   },
+   "step3": {
+    "400": {
+     "valid": true,
+     "all_block_nominee": "C",
+     "heldout_winner_31": "C",
+     "all_block_correct": true,
+     "baseline_root_correct": true,
+     "baseline_maxP31": "C",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 29,
+     "spearman_all": 0.997177419354839
+    },
+    "800": {
+     "valid": true,
+     "all_block_nominee": "W1_0",
+     "heldout_winner_31": "W1_0",
+     "all_block_correct": true,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "A_15",
+     "baseline_maxP31_correct": false,
+     "registered_correct_11": true,
+     "sign_agree": 30,
+     "spearman_all": 0.9983870967741936
+    },
+    "900": {
+     "valid": true,
+     "all_block_nominee": "W1_0",
+     "heldout_winner_31": "W1_0",
+     "all_block_correct": true,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "A_15",
+     "baseline_maxP31_correct": false,
+     "registered_correct_11": true,
+     "sign_agree": 31,
+     "spearman_all": 0.997983870967742
+    }
+   },
+   "step3_counts": {
+    "n": 3,
+    "n_valid": 3,
+    "n_invalid": 0,
+    "nominee_top_equal_norm": 3,
+    "control_smaller": 3,
+    "sign_agree": 90,
+    "sign_n": 93
    }
   },
   "4": {
@@ -116,6 +163,53 @@
      "D": 0.6855449328190654,
      "C": 3.2607616127331767
     }
+   },
+   "step3": {
+    "400": {
+     "valid": true,
+     "all_block_nominee": "C",
+     "heldout_winner_31": "C",
+     "all_block_correct": true,
+     "baseline_root_correct": true,
+     "baseline_maxP31": "C",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 30,
+     "spearman_all": 0.9955645161290323
+    },
+    "800": {
+     "valid": true,
+     "all_block_nominee": "W1_2",
+     "heldout_winner_31": "W1_2",
+     "all_block_correct": true,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "W1_2",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 31,
+     "spearman_all": 0.997177419354839
+    },
+    "900": {
+     "valid": true,
+     "all_block_nominee": "W1_2",
+     "heldout_winner_31": "W1_2",
+     "all_block_correct": true,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "W1_2",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 31,
+     "spearman_all": 0.9987903225806452
+    }
+   },
+   "step3_counts": {
+    "n": 3,
+    "n_valid": 3,
+    "n_invalid": 0,
+    "nominee_top_equal_norm": 3,
+    "control_smaller": 3,
+    "sign_agree": 92,
+    "sign_n": 93
    }
   },
   "5": {
@@ -175,6 +269,53 @@
      "D": 0.6607704055088016,
      "C": 3.187643293773289
     }
+   },
+   "step3": {
+    "500": {
+     "valid": true,
+     "all_block_nominee": "C",
+     "heldout_winner_31": "C",
+     "all_block_correct": true,
+     "baseline_root_correct": true,
+     "baseline_maxP31": "C",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 29,
+     "spearman_all": 0.997983870967742
+    },
+    "800": {
+     "valid": true,
+     "all_block_nominee": "W1_2",
+     "heldout_winner_31": "W1_2",
+     "all_block_correct": true,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "W1_2",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": false,
+     "sign_agree": 31,
+     "spearman_all": 0.9987903225806452
+    },
+    "900": {
+     "valid": true,
+     "all_block_nominee": "W1_2",
+     "heldout_winner_31": "W1_2",
+     "all_block_correct": true,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "W1_2",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 31,
+     "spearman_all": 0.997983870967742
+    }
+   },
+   "step3_counts": {
+    "n": 3,
+    "n_valid": 3,
+    "n_invalid": 0,
+    "nominee_top_equal_norm": 2,
+    "control_smaller": 3,
+    "sign_agree": 91,
+    "sign_n": 93
    }
   },
   "6": {
@@ -234,6 +375,53 @@
      "D": 0.7548065229290292,
      "C": 3.509642041002421
     }
+   },
+   "step3": {
+    "500": {
+     "valid": true,
+     "all_block_nominee": "C",
+     "heldout_winner_31": "C",
+     "all_block_correct": true,
+     "baseline_root_correct": true,
+     "baseline_maxP31": "C",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 30,
+     "spearman_all": 0.9983870967741936
+    },
+    "800": {
+     "valid": true,
+     "all_block_nominee": "W1_0",
+     "heldout_winner_31": "W1_0",
+     "all_block_correct": true,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "W1_0",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": false,
+     "sign_agree": 30,
+     "spearman_all": 1.0
+    },
+    "1000": {
+     "valid": true,
+     "all_block_nominee": "W1_0",
+     "heldout_winner_31": "W1_0",
+     "all_block_correct": true,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "W1_0",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 31,
+     "spearman_all": 0.9995967741935484
+    }
+   },
+   "step3_counts": {
+    "n": 3,
+    "n_valid": 3,
+    "n_invalid": 0,
+    "nominee_top_equal_norm": 2,
+    "control_smaller": 3,
+    "sign_agree": 91,
+    "sign_n": 93
    }
   },
   "7": {
@@ -293,17 +481,64 @@
      "D": 0.7119455004401979,
      "C": 3.663669800129178
     }
+   },
+   "step3": {
+    "500": {
+     "valid": true,
+     "all_block_nominee": "C",
+     "heldout_winner_31": "C",
+     "all_block_correct": true,
+     "baseline_root_correct": true,
+     "baseline_maxP31": "C",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 31,
+     "spearman_all": 0.997983870967742
+    },
+    "800": {
+     "valid": true,
+     "all_block_nominee": "W1_2",
+     "heldout_winner_31": "W1_1",
+     "all_block_correct": false,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "W1_1",
+     "baseline_maxP31_correct": true,
+     "registered_correct_11": true,
+     "sign_agree": 30,
+     "spearman_all": 0.9995967741935484
+    },
+    "1000": {
+     "valid": true,
+     "all_block_nominee": "W1_2",
+     "heldout_winner_31": "W1_1",
+     "all_block_correct": false,
+     "baseline_root_correct": false,
+     "baseline_maxP31": "W1_2",
+     "baseline_maxP31_correct": false,
+     "registered_correct_11": false,
+     "sign_agree": 31,
+     "spearman_all": 0.9995967741935484
+    }
+   },
+   "step3_counts": {
+    "n": 3,
+    "n_valid": 3,
+    "n_invalid": 0,
+    "nominee_top_equal_norm": 2,
+    "control_smaller": 3,
+    "sign_agree": 92,
+    "sign_n": 93
    }
   }
  },
  "tally": {
-  "all_block": "0/0",
-  "baseline_root": "0/0",
-  "baseline_maxP31": "0/0",
+  "all_block": "13/15",
+  "baseline_root": "5/15",
+  "baseline_maxP31": "12/15",
   "chance_per_case": 0.03225806451612903,
-  "all_block_verdict": null,
-  "all_block_cases": "0/0",
-  "all_block_seeds_all_correct": "0/0",
-  "registered_cases": "0/0"
+  "all_block_verdict": "supported",
+  "all_block_cases": "13/15",
+  "all_block_seeds_all_correct": "4/5",
+  "registered_cases": "12/15"
  }
 }
