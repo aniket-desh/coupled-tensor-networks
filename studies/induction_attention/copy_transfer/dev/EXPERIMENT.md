@@ -155,4 +155,7 @@ None.
 
 ## Outcome
 
-Not run yet.
+Done (worker `s0wrhh84jqif86`, about 25 min including setup, about $0.4 of the $1.5 budget; results `83d2844`).
+- Checks passed on the worker. 30 of 30 arms finished; none censored, missing or diverged.
+- Lasting copy-specific shift present: median sub delay 429 (range 270-1041), 10/10 positive; median |sham delay| 6.9
+  (range -42.9 to +11.9). Details and the gain deficits: `../DEV_NOTES.md`.

@@ -173,9 +173,11 @@ def readout(model, banks):
     return r
 
 
-def trunk(seed, t_max=60.0, log_every=10, out=None, interv='interv_dev', score='selection'):
+def trunk(seed, t_max=60.0, log_every=10, out=None, interv='interv_dev', score='selection', stop_at_branch=False):
     """Train from initialization to t_max, logging C, D on the intervention and scoring banks every log_every steps
-    and checkpointing (weights and data-stream state) at every log."""
+    and checkpointing (weights and data-stream state) at every log. stop_at_branch: stop at the first log where the
+    online rule (branch_point) fires, so nothing trains past the branch point (fresh seeds); a trunk that reaches t_max
+    without firing writes 'untriggered'."""
     out = Path(out or RUNS / 'trunks' / f's{seed}')
     out.mkdir(parents=True, exist_ok=True)
     model = build(seed)
@@ -186,12 +188,19 @@ def trunk(seed, t_max=60.0, log_every=10, out=None, interv='interv_dev', score='
     json.dump(dict(seed=seed, model=MODEL, lr=LR, init=INIT, batch=BATCH, t_max=t_max, log_every=log_every,
                    train_gen_seed=seed * 1000 + 1, banks={'int': interv, 'sel': score}), open(out / 'meta.json', 'w'))
     log = open(out / 'log.jsonl', 'w')
+    rows = []
     for step in range(steps + 1):
         if step % log_every == 0:
-            log.write(json.dumps(dict(step=step, t=LR * step, **readout(model, banks))) + '\n')
+            rows.append(dict(step=step, t=LR * step, **readout(model, banks)))
+            log.write(json.dumps(rows[-1]) + '\n')
             log.flush()
             torch.save(dict(model=model.state_dict(), step=step, gen=gen.get_state()), out / f'ckpt_{step}.pt')
+            if stop_at_branch and branch_point(rows) is not None:
+                (out / 'trigger').write_text(str(step))
+                break
         if step == steps:
+            if stop_at_branch:
+                (out / 'untriggered').write_text(str(step))
             break
         b = tf.sample(BATCH, gen, exch=True)
         opt.zero_grad()
@@ -567,7 +576,12 @@ if __name__ == '__main__':
         checks()
     elif a.cmd == 'trunk':
         for s in seeds_arg(a.seeds):
-            trunk(s, t_max=a.t_max, interv=a.interv, score=a.score)
+            if s in FRESH_SEEDS:
+                assert a.interv == 'interv_fresh' and a.score == 'eval_fresh'
+                trunk(s, t_max=a.t_max, interv=a.interv, score=a.score, stop_at_branch=True,
+                      out=RUNS / 'fresh_trunks' / f's{s}')
+            else:
+                trunk(s, t_max=a.t_max, interv=a.interv, score=a.score)
     elif a.cmd == 'measure':
         CT.mkdir(parents=True, exist_ok=True)
         res = measure(seeds_arg(a.seeds), interv=a.interv)
