@@ -1,0 +1,178 @@
+{
+ "branches": [
+  {
+   "seed": 200,
+   "step": 40,
+   "t0": 4.0,
+   "C0": 0.3367400045779725,
+   "D0_score": -6.679252520423846e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s200/ckpt_40.pt"
+  },
+  {
+   "seed": 201,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.27145653895926647,
+   "D0_score": -3.546641405222074e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s201/ckpt_30.pt"
+  },
+  {
+   "seed": 202,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.3281118276778956,
+   "D0_score": -0.00010072921191248814,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s202/ckpt_30.pt"
+  },
+  {
+   "seed": 203,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.2918846301045748,
+   "D0_score": -6.263631565432172e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s203/ckpt_30.pt"
+  },
+  {
+   "seed": 204,
+   "step": 40,
+   "t0": 4.0,
+   "C0": 0.34946637908375733,
+   "D0_score": -4.005884653837132e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s204/ckpt_40.pt"
+  },
+  {
+   "seed": 205,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.28737568427295435,
+   "D0_score": -2.1476586719266876e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s205/ckpt_30.pt"
+  },
+  {
+   "seed": 206,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.26809668551268484,
+   "D0_score": -8.32717335222053e-06,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s206/ckpt_30.pt"
+  },
+  {
+   "seed": 207,
+   "step": 40,
+   "t0": 4.0,
+   "C0": 0.33878777945916994,
+   "D0_score": -1.2891792313041052e-06,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s207/ckpt_40.pt"
+  },
+  {
+   "seed": 208,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.2822231996034586,
+   "D0_score": -2.116816320502275e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s208/ckpt_30.pt"
+  },
+  {
+   "seed": 209,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.3395865853890158,
+   "D0_score": -8.507504524018495e-06,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s209/ckpt_30.pt"
+  },
+  {
+   "seed": 210,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.3578365215296928,
+   "D0_score": -2.8057199636884466e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s210/ckpt_30.pt"
+  },
+  {
+   "seed": 211,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.3262490243340815,
+   "D0_score": -0.00011603427997337694,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s211/ckpt_30.pt"
+  },
+  {
+   "seed": 212,
+   "step": 40,
+   "t0": 4.0,
+   "C0": 0.31425079199682526,
+   "D0_score": 1.353029086126912e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s212/ckpt_40.pt"
+  },
+  {
+   "seed": 213,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.2840247658716012,
+   "D0_score": -0.00013852892979557692,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s213/ckpt_30.pt"
+  },
+  {
+   "seed": 214,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.32448871815805624,
+   "D0_score": 2.3248960547979083e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s214/ckpt_30.pt"
+  },
+  {
+   "seed": 215,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.2904296318506798,
+   "D0_score": 1.1929671302754169e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s215/ckpt_30.pt"
+  },
+  {
+   "seed": 216,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.34507824537453496,
+   "D0_score": 7.244833813678574e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s216/ckpt_30.pt"
+  },
+  {
+   "seed": 217,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.2530917877830824,
+   "D0_score": -1.2942288190582357e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s217/ckpt_30.pt"
+  },
+  {
+   "seed": 218,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.31194122534196095,
+   "D0_score": -1.5947335050587672e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s218/ckpt_30.pt"
+  },
+  {
+   "seed": 219,
+   "step": 40,
+   "t0": 4.0,
+   "C0": 0.30183624187864544,
+   "D0_score": -9.39726021952639e-05,
+   "start": "runs/induction_attention/copy_transfer/fresh_trunks/s219/ckpt_40.pt"
+  }
+ ],
+ "untriggered": [],
+ "group": "final_vo",
+ "params": [
+  "WV.1",
+  "WO.1"
+ ],
+ "window_length": 20.0,
+ "horizon": 6000.0,
+ "interv": "interv_fresh",
+ "scores": [
+  "eval_fresh"
+ ],
+ "C_branch": 0.25,
+ "D_star": 0.05
+}

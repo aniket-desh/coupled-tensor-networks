@@ -1,7 +1,7 @@
 ---
 name: copy-fresh
 title: Copy-specific transfer test, preregistered fresh seeds 200-219
-status: draft
+status: approved
 cpu: 32
 count: 1
 hours: 2
@@ -9,6 +9,7 @@ budget_usd: 2
 disk_gb: 40
 data:
 secrets:
+approved_utc: 2026-12-07T01:06:33Z
 ---
 
 # Copy-specific transfer test, preregistered fresh seeds 200-219
