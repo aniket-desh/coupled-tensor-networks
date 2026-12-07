@@ -1,0 +1,16 @@
+sgd_pilot: 15 runs for seeds [0, 1, 2] on 11 processes x 2 threads; 0 arm-checkpoints skipped
+[1/15 299 s] s0 400 ordinary_lr0.03 stream6: ran in 297 s
+[2/15 299 s] s0 400 ordinary_lr0.3 stream6: ran in 297 s
+[3/15 299 s] s1 500 ordinary_lr0.3 stream6: ran in 297 s
+[4/15 308 s] s0 400 ordinary_lr0.01 stream6: ran in 306 s
+[5/15 309 s] s1 500 ordinary_lr0.003 stream6: ran in 307 s
+[6/15 309 s] s0 400 ordinary_lr0.1 stream6: ran in 307 s
+[7/15 311 s] s2 500 ordinary_lr0.003 stream6: ran in 309 s
+[8/15 312 s] s0 400 ordinary_lr0.003 stream6: ran in 310 s
+[9/15 315 s] s1 500 ordinary_lr0.01 stream6: ran in 313 s
+[10/15 315 s] s1 500 ordinary_lr0.03 stream6: ran in 313 s
+[11/15 318 s] s1 500 ordinary_lr0.1 stream6: ran in 316 s
+[12/15 511 s] s2 500 ordinary_lr0.3 stream6: ran in 203 s
+[13/15 530 s] s2 500 ordinary_lr0.1 stream6: ran in 230 s
+[14/15 545 s] s2 500 ordinary_lr0.01 stream6: ran in 246 s
+[15/15 551 s] s2 500 ordinary_lr0.03 stream6: ran in 251 s
