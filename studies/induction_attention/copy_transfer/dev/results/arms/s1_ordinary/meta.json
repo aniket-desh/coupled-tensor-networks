@@ -1,0 +1,1 @@
+{"seed": 1, "start": "/workspace/coupled-tensor-networks/runs/induction_attention/copy_transfer/trunks/s1/ckpt_40.pt", "step0": 40, "t0": 4.0, "mode": "ordinary", "group": "final_vo", "window": [4.0, 24.0], "horizon": 4000.0, "interv": "interv_dev", "scores": ["selection"], "stop": "selection D >= 0.1 for 5 logs"}
