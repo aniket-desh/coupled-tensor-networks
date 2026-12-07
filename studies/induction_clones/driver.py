@@ -116,9 +116,12 @@ def heldout_tasks(phase, r, seeds, out, threads, P):
             cmds.append(fc_cmd(ck, out / 'forecasts' / f'r{r}_s{s}.json', P['n_pred'], P['rtol'], P['eta'] * P['horizon'],
                                threads) + ['--device', P['fc_device']])
         elif phase == 'arms':
+            if not (out / 'forecasts' / f'r{r}_s{s}.json').exists():
+                continue  # not forecast: no arms (PREREG section 7, counting)
             for arm in ('g1', 'g0.5', 'g2', 'rot'):
                 cmds.append(arm_cmd(ck, arm, P['eta'], P['horizon'], P['stream'], out / 'arms' / f'r{r}_s{s}_{arm}.json',
-                                    threads, n_pred=P['n_pred']) + ['--device', P['arm_device']])
+                                    threads, n_pred=P['n_pred']) + ['--device', P['arm_device']]
+                            + (['--forecast_commit', P['forecast_commit']] if P.get('forecast_commit') else []))
     return cmds
 
 
@@ -156,6 +159,7 @@ def main():
     p.add_argument('--r', type=int, default=32)
     p.add_argument('--seeds', type=int, nargs='+')
     p.add_argument('--device', default=None, help='forecast device for dev_fc / dev_conv')
+    p.add_argument('--forecast_commit', default=None, help='heldout arms: the commit of this width\'s forecasts')
     a = p.parse_args()
     if a.what == 'dev_fork':
         return dev_fork()
@@ -179,7 +183,8 @@ def main():
         sys.exit(1 if failed else 0)
     if a.what == 'heldout':
         from studies.induction_clones import prereg
-        cmds = heldout_tasks(a.phase, a.r, a.seeds, out, a.threads, prereg.params(a.r))
+        cmds = heldout_tasks(a.phase, a.r, a.seeds, out, a.threads,
+                             dict(prereg.params(a.r), forecast_commit=a.forecast_commit))
         failed = run_pool(cmds, a.procs, out / 'logs')
         if a.phase == 'trunks':  # copy the trunk records into the results folder
             from studies.induction_clones import arms as Ar

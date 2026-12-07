@@ -35,8 +35,10 @@ def logits_check(model, prompts):
     out = {}
     Q = K.rotation(model.r)
     variants = {'gamma_0.5': K.clone(model, 0.5), 'gamma_2': K.clone(model, 2.0), 'rotation': K.rotate(model, Q)}
+    dev = next(model.parameters()).device
     with torch.no_grad():
         for pname, x in prompts.items():
+            x = x.to(dev)
             z0 = model(x)
             scale = z0.abs().max().item()
             out[pname] = dict(n=len(x), max_abs_logit=scale)
@@ -63,17 +65,23 @@ def slope_check(m64, pred, disc, eps_list=(1e-2, 1e-3, 1e-4)):
                 vals.append((C.item(), D.item()))
             K.set_flat(cl, th)
             fdC, fdD = (vals[0][0] - vals[1][0]) / (2 * eps), (vals[0][1] - vals[1][1]) / (2 * eps)
-            rec['fd'][f'{eps:g}'] = dict(C=fdC, D=fdD, relerr_C=abs(fdC - rec['pred_C']) / abs(rec['pred_C']),
-                                         relerr_D=abs(fdD - rec['pred_D']) / abs(rec['pred_D']))
+            # relative to the sum of the magnitudes of the three terms, so a rate near 0 (cancelling terms) is
+            # not divided by ~0 (PREREG claim 1)
+            sc = {X: gm ** -2 * abs(pred_s[f'S_{X}']['A']) + gm ** 2 * abs(pred_s[f'S_{X}']['B'])
+                  + abs(pred_s[f'S_{X}']['rest']) for X in ('C', 'D')}
+            rec['fd'][f'{eps:g}'] = dict(C=fdC, D=fdD, relerr_C=abs(fdC - rec['pred_C']) / sc['C'],
+                                         relerr_D=abs(fdD - rec['pred_D']) / sc['D'], scale_C=sc['C'], scale_D=sc['D'])
         out['per_gamma'][str(gm)] = rec
     return out
 
 
 def sgd_check(model, proc, xcheck, steps=10, lr=0.1, seed=12345):
     """Max deviation of parameters (original coordinates) and logits after `steps` identical minibatches."""
+    dev = next(model.parameters()).device
+
     def batches():
         g = torch.Generator().manual_seed(seed)
-        return [proc.sample_xy(T.BATCH, g) for _ in range(steps)]
+        return [tuple(t.to(dev) for t in proc.sample_xy(T.BATCH, g)) for _ in range(steps)]
     bs = batches()
     out = {}
     Q = K.rotation(model.r, dtype=K.flat(model).dtype)
@@ -102,13 +110,13 @@ def main():
     p.add_argument('--paths', nargs='+', help='checkpoint files (held-out forks) instead of --ckpts')
     p.add_argument('--slopes_only', action='store_true', help='only the slope identity (held-out checkpoints)')
     p.add_argument('--threads', type=int, default=1)
-    p.add_argument('--device', default='cpu', help='device for --slopes_only (float64 throughout)')
+    p.add_argument('--device', default='cpu')
     p.add_argument('--n_pred', type=int, default=4096)
     p.add_argument('--out', default=str(HERE / 'results' / 'stage0.json'))
     a = p.parse_args()
     torch.set_num_threads(a.threads)
-    res = dict(meta=dict(torch=torch.__version__, threads=a.threads, device=a.device if a.slopes_only else 'cpu'),
-               ckpts={})
+    res = dict(meta=dict(torch=torch.__version__, threads=a.threads, device=a.device, n_pred=a.n_pred,
+                         tf32=torch.backends.cuda.matmul.allow_tf32), ckpts={})
     specs = a.paths or a.ckpts
     for spec in specs:
         t0 = time.time()
@@ -118,11 +126,9 @@ def main():
         else:
             seed, step = map(int, spec.split(':'))
             m32, _, _, ck = Tr.load(ckpt_path(seed, step), 'cpu')
+        m32 = m32.to(a.device)
         m64 = K.clone(m32, 1.0).double()
-        pred = K.pred_bank(ck['cfg'], a.n_pred)
-        if a.slopes_only:
-            m64 = m64.to(a.device)
-            pred = tuple(t.to(a.device) for t in pred)
+        pred = tuple(t.to(a.device) for t in K.pred_bank(ck['cfg'], a.n_pred))
         disc = K.probe_bank(K.DISC_SEED)
         g = torch.Generator().manual_seed(999)
         rand = torch.randint(0, Pr.V + 1, (4096, 16), generator=g)
@@ -138,7 +144,7 @@ def main():
         rec['sgd_f64'] = sgd_check(m64, proc, pred[0][:2048])
         rec['sgd_f32'] = sgd_check(m32, proc, pred[0][:2048])
         print(seed, step, 'sgd done', f'{time.time() - t0:.0f}s', flush=True)
-        res['ckpts'][spec] = rec
+        res['ckpts'][f'r{ck["cfg"]["r"]}_s{seed}:{step}' if a.paths else spec] = rec
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     T.dump(a.out, res)
     print(json.dumps(res, indent=1)[:6000])

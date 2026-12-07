@@ -1,7 +1,7 @@
 ---
 name: clones-held
 title: Clone experiment stages 2-3: held-out width 32 (seeds 8-15) and width 64 (seeds 0-7), forecasts before arms
-status: draft
+status: approved
 gpu: NVIDIA A40,NVIDIA L40S
 count: 1
 min_gpu_gb: 40
@@ -10,6 +10,7 @@ budget_usd: 5.5
 disk_gb: 60
 data:
 secrets:
+approved_utc: 2026-12-07T18:46:18Z
 ---
 
 # Clone experiment stages 2-3: held-out width 32 (seeds 8-15) and width 64 (seeds 0-7), forecasts before arms
@@ -28,7 +29,7 @@ PREREG.md section 7 (three separately scored claims: the exact initial slope, th
 
 ## Method
 
-PREREG.md sections 1-6, unchanged: trunks with the first round's configuration on the GPU to the online fork rule; from each fork checkpoint, the exact rates (prediction and rate banks), the reduced model and its linearized variant (float64, LSODA rtol 1e-6, t_end 250) and the slope extrapolation, committed and pushed before any arm; then four arms per triggered seed (ordinary, gamma = 1/2, 2, rotation), plain SGD at eta = 0.05 for 5,000 updates on stream 1; scoring by `score.py`. Width 64 starts after the width-32 scores are committed.
+PREREG.md sections 1-6, unchanged: trunks with the first round's configuration on the GPU to the online fork rule; from each fork checkpoint, the exact rates (prediction and rate banks), the reduced model and its linearized variant (float64, LSODA rtol 1e-5, t_end 250) and the slope extrapolation, committed and pushed before any arm; then four arms per triggered seed (ordinary, gamma = 1/2, 2, rotation), plain SGD at eta = 0.05 for 5,000 updates on stream 1; scoring by `score.py`. Width 64 starts after the width-32 scores are committed.
 
 ## Inputs
 
@@ -39,14 +40,14 @@ No data tars. For the smoke test only, the development checkpoint `runs/inductio
 From the project root; `R=$EXP_DIR/results`. Steps marked (coordinator) run on the coordinator between worker steps.
 
 0. (coordinator) `orch push $id runs/induction_dynamics/seq/retrieval_tree32_s0/ckpt_800.pt`
-1. smoke: `set -euo pipefail; R=$EXP_DIR/results; mkdir -p $R/smoke; for a in g2 rot; do uv run --frozen python -m studies.induction_clones.arms arm --ckpt runs/induction_dynamics/seq/retrieval_tree32_s0/ckpt_800.pt --arm $a --lr 0.05 --horizon 40 --stream 1 --every 20 --ce_every 20 --sub_every 20 --n_pred 512 --device cuda --out $R/smoke/$a.json; done`
-2. width-32 trunks, slope checks, forecasts: `set -euo pipefail; R=$EXP_DIR/results; S="8 9 10 11 12 13 14 15"; uv run --frozen python -m studies.induction_clones.driver heldout trunks --r 32 --seeds $S --out $R --procs 8 --threads 1 > $R/trunks_r32.log 2>&1; uv run --frozen python -m studies.induction_clones.checks --slopes_only --device cuda --paths $(ls runs/induction_clones/trunk32_s*/ckpt_*.pt) --out $R/slopes_r32.json > $R/slopes_r32.log 2>&1; uv run --frozen python -m studies.induction_clones.driver heldout forecasts --r 32 --seeds $S --out $R --procs 8 --threads 1 > $R/forecasts_r32.log 2>&1`
+1. smoke and the CUDA crossing check: `set -euo pipefail; R=$EXP_DIR/results; mkdir -p $R/smoke; for a in g2 rot; do uv run --frozen python -m studies.induction_clones.arms arm --ckpt runs/induction_dynamics/seq/retrieval_tree32_s0/ckpt_800.pt --arm $a --lr 0.05 --horizon 40 --stream 1 --every 20 --ce_every 20 --sub_every 20 --n_pred 512 --device cuda --out $R/smoke/$a.json; done; uv run --frozen python -m studies.induction_clones.arms arm --ckpt runs/induction_dynamics/seq/retrieval_tree32_s0/ckpt_800.pt --arm g1 --lr 0.05 --horizon 5000 --stream 1 --every 20 --ce_every 100 --sub_every 0 --device cuda --out $R/smoke/dev_s0_g1_cuda.json; uv run --frozen python -c "import json,sys; from studies.induction_clones import analyze as A; T=A.crossing(json.load(open(sys.argv[1])),10); print('cuda crossing',T,'cpu 1002.9'); sys.exit(T is None or abs(T-1002.9)>51.4)" $R/smoke/dev_s0_g1_cuda.json`
+2. width-32 trunks, slope checks, forecasts: `set -euo pipefail; R=$EXP_DIR/results; S="8 9 10 11 12 13 14 15"; uv run --frozen python -m studies.induction_clones.driver heldout trunks --r 32 --seeds $S --out $R --procs 8 --threads 1 > $R/trunks_r32.log 2>&1; uv run --frozen python -m studies.induction_clones.checks --device cuda --n_pred 8192 --paths $(ls runs/induction_clones/trunk32_s*/ckpt_*.pt) --out $R/slopes_r32.json > $R/slopes_r32.log 2>&1; uv run --frozen python -m studies.induction_clones.driver heldout forecasts --r 32 --seeds $S --out $R --procs 8 --threads 1 > $R/forecasts_r32.log 2>&1`
 3. (coordinator) fetch `trunks/`, `forecasts/r32_*`, `slopes_r32.*` and the logs (`orch ssh $id 'tar cf - -C $EXP_DIR/results ...' | tar xf - -C studies/induction_clones/held/results`), commit "held-out width-32 forecasts" by pathspec and push. Its commit id is the forecast commit.
-4. width-32 arms: `set -euo pipefail; R=$EXP_DIR/results; uv run --frozen python -m studies.induction_clones.driver heldout arms --r 32 --seeds 8 9 10 11 12 13 14 15 --out $R --procs 8 --threads 2 > $R/arms_r32.log 2>&1`
+4. width-32 arms (FC = the forecast commit of step 3): `set -euo pipefail; R=$EXP_DIR/results; uv run --frozen python -m studies.induction_clones.driver heldout arms --r 32 --seeds 8 9 10 11 12 13 14 15 --out $R --procs 8 --threads 2 --forecast_commit FC > $R/arms_r32.log 2>&1`
 5. (coordinator) fetch `arms/r32_*`, `python -m studies.induction_clones.score --r 32 --res studies/induction_clones/held/results`, commit and push (the width-32 result commit, and the width-32 median delay that width 64's last baseline uses).
 6. width-64 trunks, slope checks, forecasts: as step 2 with `--r 64`, seeds 0-7, `trunk64_s*`, `slopes_r64`, and `--procs 4` for the forecasts (7.6 GB of GPU memory each).
 7. (coordinator) as step 3 for width 64.
-8. width-64 arms: as step 4 with `--r 64`, seeds 0-7, `--procs 4`.
+8. width-64 arms: as step 4 with `--r 64`, seeds 0-7, `--procs 4` and step 7's forecast commit.
 9. `orch finish $id`; (coordinator) `python -m studies.induction_clones.score --r 64 --res studies/induction_clones/held/results --w32 studies/induction_clones/held/results/score_r32.json`, commit and push.
 
 ## Expected outputs
@@ -59,7 +60,7 @@ Per seed: the ordinary arm (gamma = 1) with the same minibatches and starting fu
 
 ## Success and failure criteria
 
-The run succeeds if every trunk is trained to its fork or recorded as untriggered and every triggered seed has its forecast (committed before its arms) and its four arms, or each missing piece is reported. Scientific success criteria: PREREG.md section 7. Fails if the smoke test fails, or if any forecast is not committed before the arms of its width start (then that width's scores are void and reported as such).
+The run succeeds if every trunk is trained to its fork or recorded as untriggered and every triggered seed has its forecast (committed before its arms) and its four arms, or each missing piece is reported. Scientific success criteria: PREREG.md section 7. Fails if the smoke test or the CUDA crossing check fails, or if any forecast is not committed before the arms of its width start (then that width's scores are void and reported as such).
 
 ## Time and cost
 

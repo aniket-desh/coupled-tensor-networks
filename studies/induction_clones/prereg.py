@@ -9,6 +9,7 @@ RTOL = 1e-5            # LSODA rtol (atol = 1e-3 rtol), float64
 W = 10                 # observed crossing: centered moving average over 2W + 1 logs (logs every t = 1 = 20 updates)
 DELTA_MIN = 50         # smallest timing difference worth claiming (updates): 2 x pooled stream SD of ordinary T
 SD_PAIR = 25.7         # development pooled stream SD of the paired delay T_1/2 - T_2 (updates), w = 10
+ROT_TOL = 20          # a seed whose rotation control crosses more than this many updates from the ordinary arm is void
 SHARED_T = 1080.0      # shared-onset baseline: median development ordinary crossing (updates after the fork)
 FIG_SEEDS = {32: (8, 9, 10, 11, 12, 13, 14, 15), 64: (0, 1, 2, 3, 4, 5, 6, 7)}  # first triggered seed is shown
 HELDOUT = {32: tuple(range(8, 16)), 64: tuple(range(8))}

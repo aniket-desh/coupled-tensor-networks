@@ -63,7 +63,11 @@ def forecast(ckpt, n_pred, rtol, t_end, method='LSODA', linear=True, gammas=K.GA
             out[kind][str(gm)] = rec
             print(f"{Path(ckpt).parent.name} {kind} gamma {gm}: t_cross {rec['t_cross']} D_max/D* "
                   f"{rec['D_max'] / K.D_STAR:.3f} nfev {calls} {rec['seconds']:.0f}s", flush=True)
+    with torch.no_grad():
+        out['C0_score'], out['D0_score'] = (v.item() for v in K.cd(m64, K.probe_bank(K.SCORE_SEED)))
     out['seconds'] = time.time() - t0
+    out['started_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t0))
+    out['finished_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     out['meta'] = dict(torch=torch.__version__, threads=torch.get_num_threads(), dtype='float64', device=device,
                        device_name=T.device_note(device))
     return out

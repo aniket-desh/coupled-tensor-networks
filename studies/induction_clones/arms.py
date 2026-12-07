@@ -181,7 +181,9 @@ def run_arm(ckpt, arm, lr, horizon, stream, every=10, ce_every=50, sub_every=100
                 stream_seed=stream_seed(seed, stream), every=every, ce_every=ce_every, sub_every=sub_every,
                 stop_after=stop_after, stop_frac=STOP_FRAC, stopped_at=k,
                 n_pred=n_pred, score_seed=K.SCORE_SEED, d_star=K.D_STAR, log=log, subspace=sub,
-                seconds=time.time() - t0, meta=meta(device))
+                seconds=time.time() - t0, meta=meta(device),
+                started_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t0)),
+                finished_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
 
 
 def main():
@@ -201,6 +203,7 @@ def main():
     p.add_argument('--out')
     p.add_argument('--device', default='cpu')
     p.add_argument('--threads', type=int, default=2)
+    p.add_argument('--forecast_commit', default=None, help='held-out arms: the commit holding this seed\'s forecast')
     a = p.parse_args()
     torch.set_num_threads(a.threads)
     if a.what == 'trunk':
@@ -211,6 +214,7 @@ def main():
         print('exists', out)
         return
     res = run_arm(a.ckpt, a.arm, a.lr, a.horizon, a.stream, a.every, a.ce_every, a.sub_every, a.n_pred, a.device)
+    res['forecast_commit'] = a.forecast_commit
     out.parent.mkdir(parents=True, exist_ok=True)
     T.dump(out, res)
     print('done', out, f"{res['seconds']:.0f}s")
