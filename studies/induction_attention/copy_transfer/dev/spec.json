@@ -1,0 +1,98 @@
+{
+ "branches": [
+  {
+   "seed": 0,
+   "step": 40,
+   "t0": 4.0,
+   "C0": 0.33307696430585587,
+   "D0_score": 5.694237615462174e-05,
+   "start": "runs/induction_attention/copy_transfer/trunks/s0/ckpt_40.pt"
+  },
+  {
+   "seed": 1,
+   "step": 40,
+   "t0": 4.0,
+   "C0": 0.30618306627513525,
+   "D0_score": 4.420382670210259e-05,
+   "start": "runs/induction_attention/copy_transfer/trunks/s1/ckpt_40.pt"
+  },
+  {
+   "seed": 2,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.2865369980305952,
+   "D0_score": -6.025086063103412e-05,
+   "start": "runs/induction_attention/copy_transfer/trunks/s2/ckpt_30.pt"
+  },
+  {
+   "seed": 3,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.31671477256282865,
+   "D0_score": -2.340018686990173e-06,
+   "start": "runs/induction_attention/copy_transfer/trunks/s3/ckpt_30.pt"
+  },
+  {
+   "seed": 4,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.2651561136270597,
+   "D0_score": -5.428464985463937e-05,
+   "start": "runs/induction_attention/copy_transfer/trunks/s4/ckpt_30.pt"
+  },
+  {
+   "seed": 5,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.27314460994719786,
+   "D0_score": -2.2088979171714796e-05,
+   "start": "runs/induction_attention/copy_transfer/trunks/s5/ckpt_30.pt"
+  },
+  {
+   "seed": 6,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.25503463465788845,
+   "D0_score": -1.968921903741903e-05,
+   "start": "runs/induction_attention/copy_transfer/trunks/s6/ckpt_30.pt"
+  },
+  {
+   "seed": 7,
+   "step": 40,
+   "t0": 4.0,
+   "C0": 0.34941641894691156,
+   "D0_score": -0.00013779939523030134,
+   "start": "runs/induction_attention/copy_transfer/trunks/s7/ckpt_40.pt"
+  },
+  {
+   "seed": 8,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.3286016826828656,
+   "D0_score": -5.56789626812286e-05,
+   "start": "runs/induction_attention/copy_transfer/trunks/s8/ckpt_30.pt"
+  },
+  {
+   "seed": 9,
+   "step": 30,
+   "t0": 3.0,
+   "C0": 0.27119803965950373,
+   "D0_score": -1.9434843677402355e-06,
+   "start": "runs/induction_attention/copy_transfer/trunks/s9/ckpt_30.pt"
+  }
+ ],
+ "untriggered": [],
+ "group": "final_vo",
+ "params": [
+  "WV.1",
+  "WO.1"
+ ],
+ "window_length": 20.0,
+ "horizon": 4000.0,
+ "interv": "interv_dev",
+ "scores": [
+  "selection"
+ ],
+ "C_branch": 0.25,
+ "D_star": 0.05
+}
