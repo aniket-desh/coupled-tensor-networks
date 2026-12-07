@@ -131,6 +131,44 @@ def fig4():
     save(fig, 'fig4_step3')
 
 
+def fig5():
+    S = io.load_json(HERE / 'step4' / 'dev_scores.json')
+    rows = S['rows']
+    R = S['R_pred']
+    br = HERE / 'step4' / 'dev' / 'results' / 'branches'
+    fig, ax = plt.subplots(1, 3, figsize=(10.5, 2.8))
+    r = rows[0]
+    for arm, c in (('ctrl', INK), ('frozen', C_EX)):
+        L = [json.loads(l) for l in open(br / f"{r['tag']}@{int(round(r['t0'] / 0.1))}_{arm}" / 'log.jsonl')]
+        ax[0].plot([x['t'] for x in L], [x['sel_D'] for x in L], color=c, label='control' if arm == 'ctrl' else 'layer 1 frozen')
+    tr = [json.loads(l) for l in open(LOGS / r['tag'] / 'log.jsonl')]
+    tr = [x for x in tr if x['t'] <= r['t0']]
+    ax[0].plot([x['t'] for x in tr], [x['sel_D'] for x in tr], color=MUTED, lw=0.9, label='trunk')
+    ax[0].axvline(r['T_forecast_frozen_given_ctrl'], color=C_EX, ls='--', lw=0.8, label='predicted frozen onset')
+    ax[0].axvline(r['T_base'], color=C_OLD, ls=':', lw=0.9, label='recent-slope baseline')
+    ax[0].axhline(0.05, color=MUTED, lw=0.6, ls=':')
+    ax[0].set_yscale('log'); ax[0].set_ylim(5e-4, 0.6); ax[0].set_xlim(r['t0'] - 250, r['T_base'] + 50)
+    ax[0].set_xlabel('t'); ax[0].set_ylabel('D'); ax[0].legend(fontsize=6.5, loc='lower right')
+    ax[0].set_title(f"seed {r['seed']}, branch at t0 = {r['t0']:.0f}", fontsize=8)
+    seeds = [x['seed'] for x in rows]
+    ax[1].axhspan(R - 0.10, R + 0.10, color=C_EX, alpha=0.12, lw=0)
+    ax[1].axhline(R, color=C_EX, lw=1, label=f'prediction {R:.2f} (band: tolerance of the median)')
+    ax[1].axhline(1, color=C_OLD, lw=0.8, ls=':', label='no effect (baseline)')
+    ax[1].plot(seeds, [x['R_obs'] for x in rows], 'o', color=INK, ms=4)
+    ax[1].set_xlabel('development seed'); ax[1].set_ylabel(r'$R=(T_{frozen}-t_0)/(T_{ctrl}-t_0)$')
+    ax[1].set_ylim(0.8, 1.75); ax[1].legend(fontsize=6.5, loc='lower right', bbox_to_anchor=(1.0, 0.18))
+    dp, do = [x['delay_pred'] for x in rows], [x['delay_obs'] for x in rows]
+    m = max(do) * 1.1
+    ax[2].plot([0, m], [0, m], color=MUTED, lw=0.7, ls=':')
+    ax[2].plot(dp, do, 'o', color=INK, ms=4)
+    ax[2].set_xlim(0, m); ax[2].set_ylim(0, m)
+    ax[2].set_xlabel('predicted delay (time units)'); ax[2].set_ylabel(r'observed delay $T_{frozen}-T_{ctrl}$')
+    for a, l in zip(ax, 'abc'):
+        a.set_title(l, loc='left', fontweight='bold')
+    fig.tight_layout()
+    save(fig, 'fig5_step4')
+
+
 if __name__ == '__main__':
     for name in sys.argv[1:] or ['fig3']:
         globals()[name]()

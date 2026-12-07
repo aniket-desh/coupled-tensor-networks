@@ -200,5 +200,54 @@ def fresh():
     print(json.dumps({k: v for k, v in out.items() if k != 'rows'}, indent=1))
 
 
+def devscore():
+    """Post hoc, development seeds only (the fresh-seed phase did not run because the development prediction missed).
+    Per seed: the observed ratio R and paired delay T_frozen - T_ctrl next to the prediction's; the absolute onset
+    errors of the preregistered forecast rule and of the recent-slope baseline, computed from each trunk's logs up
+    to its branch point exactly as the fresh-seed rule would (the trunk logs every 100 steps, so the last 5 logs
+    cover the same 50 time units as the rule's 10 logs at 50 steps); and the frozen-arm forecast conditional on the
+    observed control onset, t0 + R_pred (T_ctrl - t0). Writes step4/dev_scores.json."""
+    pred = io.load_json(S4 / 'prediction_dev.json')
+    res = io.load_json(S4 / 'dev_result.json')
+    R = pred['R_pred']
+    rows = []
+    for r in res['rows']:
+        L = [json.loads(l) for l in open(LOGS / r['tag'] / 'log.jsonl')]
+        L = [x for x in L if x['t'] <= r['t0']]
+        t = np.array([x['t'] for x in L[-5:]]); D = np.array([x['sel_D'] for x in L[-5:]])
+        r0 = float(np.polyfit(t, np.log(D), 1)[0])
+        T_base = r['t0'] + math.log(D_STAR / r['D0']) / r0
+        T_fc_frozen = r['t0'] + R * (T_base - r['t0'])
+        T_cond = r['t0'] + R * (r['T_ctrl'] - r['t0'])
+        rows.append(dict(tag=r['tag'], seed=int(r['tag'].split('_s')[1].split('_')[0]), t0=r['t0'], D0=r['D0'],
+                         T_ctrl=r['T_ctrl'], T_frozen=r['T_frozen'], R_obs=r['R_obs'], R_pred=R,
+                         delay_obs=r['T_frozen'] - r['T_ctrl'], delay_pred=(R - 1) * (r['T_ctrl'] - r['t0']),
+                         r0=r0, T_base=T_base, T_forecast_frozen=T_fc_frozen, T_forecast_frozen_given_ctrl=T_cond,
+                         err_baseline_ctrl=T_base - r['T_ctrl'], err_baseline_frozen=T_base - r['T_frozen'],
+                         err_forecast_frozen=T_fc_frozen - r['T_frozen'],
+                         err_forecast_frozen_given_ctrl=T_cond - r['T_frozen'],
+                         forecast_closer_than_baseline_frozen=bool(abs(T_fc_frozen - r['T_frozen']) < abs(T_base - r['T_frozen'])),
+                         R_closer_to_pred_than_to_1=bool(abs(r['R_obs'] - R) < abs(r['R_obs'] - 1)),
+                         in_tol=r['in_tol'], censored=False, missing=False))
+    med = lambda k: float(np.median([abs(x[k]) for x in rows]))
+    out = dict(note='post hoc on development seeds 0-9; the preregistered verdict is dev_result.json (missed)',
+               n_seeds=10, n_missing=0, n_censored=0, R_pred=R, R_obs_median=float(np.median([x['R_obs'] for x in rows])),
+               R_obs_range=[min(x['R_obs'] for x in rows), max(x['R_obs'] for x in rows)],
+               delay_obs_median=float(np.median([x['delay_obs'] for x in rows])),
+               delay_pred_median=float(np.median([x['delay_pred'] for x in rows])),
+               median_abs_err=dict(baseline_ctrl=med('err_baseline_ctrl'), baseline_frozen=med('err_baseline_frozen'),
+                                   forecast_frozen=med('err_forecast_frozen'),
+                                   forecast_frozen_given_ctrl=med('err_forecast_frozen_given_ctrl')),
+               n_forecast_closer_than_baseline_frozen=sum(x['forecast_closer_than_baseline_frozen'] for x in rows),
+               n_R_closer_to_pred_than_to_1=sum(x['R_closer_to_pred_than_to_1'] for x in rows),
+               n_in_tol=sum(x['in_tol'] for x in rows), rows=rows)
+    io.save_json(S4 / 'dev_scores.json', out)
+    print(json.dumps({k: v for k, v in out.items() if k != 'rows'}, indent=1))
+    for x in rows:
+        print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in x.items()
+               if k in ('seed', 't0', 'T_ctrl', 'T_frozen', 'R_obs', 'delay_obs', 'delay_pred', 'T_base',
+                        'err_baseline_ctrl', 'err_baseline_frozen', 'err_forecast_frozen', 'err_forecast_frozen_given_ctrl')})
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1]]()
