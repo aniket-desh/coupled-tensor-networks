@@ -113,7 +113,7 @@ def to_original(model, arm):
 
 
 def run_arm(ckpt, arm, lr, horizon, stream, every=10, ce_every=50, sub_every=100, n_pred=None, device='cpu',
-            stop_after=20):
+            stop_after=20, min_stop=0):
     model, _, _, ck = Tr.load(ckpt, 'cpu')
     model = model.to(device)
     c, seed, step0 = ck['cfg'], ck['cfg']['seed'], ck['step']
@@ -166,7 +166,8 @@ def run_arm(ckpt, arm, lr, horizon, stream, every=10, ce_every=50, sub_every=100
             sub['disp_frac'].append(((U.T @ disp).norm() ** 2 / max(disp.norm() ** 2, 1e-30)).item())
         if k == horizon:
             break
-        if stop_after and len(log['D']) >= stop_after and min(log['D'][-stop_after:]) >= STOP_FRAC * K.D_STAR:
+        if (stop_after and k >= min_stop and len(log['D']) >= stop_after
+                and min(log['D'][-stop_after:]) >= STOP_FRAC * K.D_STAR):
             break
         x, y = proc.sample_xy(T.BATCH, gen)
         loss = F.cross_entropy(net(x.to(device)), y.to(device))
@@ -179,7 +180,7 @@ def run_arm(ckpt, arm, lr, horizon, stream, every=10, ce_every=50, sub_every=100
             acc = 0.0
     return dict(ckpt=str(ckpt), seed=seed, r=c['r'], step0=step0, arm=arm, lr=lr, horizon=horizon, stream=stream,
                 stream_seed=stream_seed(seed, stream), every=every, ce_every=ce_every, sub_every=sub_every,
-                stop_after=stop_after, stop_frac=STOP_FRAC, stopped_at=k,
+                stop_after=stop_after, stop_frac=STOP_FRAC, min_stop=min_stop, stopped_at=k,
                 n_pred=n_pred, score_seed=K.SCORE_SEED, d_star=K.D_STAR, log=log, subspace=sub,
                 seconds=time.time() - t0, meta=meta(device),
                 started_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t0)),
@@ -198,6 +199,7 @@ def main():
     p.add_argument('--stream', type=int)
     p.add_argument('--every', type=int, default=10)
     p.add_argument('--ce_every', type=int, default=50)
+    p.add_argument('--min_stop', type=int, default=0, help='no early stop before this update')
     p.add_argument('--sub_every', type=int, default=100)
     p.add_argument('--n_pred', type=int, default=8192)
     p.add_argument('--out')
@@ -213,7 +215,8 @@ def main():
     if out.exists():
         print('exists', out)
         return
-    res = run_arm(a.ckpt, a.arm, a.lr, a.horizon, a.stream, a.every, a.ce_every, a.sub_every, a.n_pred, a.device)
+    res = run_arm(a.ckpt, a.arm, a.lr, a.horizon, a.stream, a.every, a.ce_every, a.sub_every, a.n_pred, a.device,
+                  min_stop=a.min_stop)
     res['forecast_commit'] = a.forecast_commit
     out.parent.mkdir(parents=True, exist_ok=True)
     T.dump(out, res)

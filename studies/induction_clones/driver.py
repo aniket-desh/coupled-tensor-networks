@@ -120,7 +120,7 @@ def heldout_tasks(phase, r, seeds, out, threads, P):
                 continue  # not forecast: no arms (PREREG section 7, counting)
             for arm in ('g1', 'g0.5', 'g2', 'rot'):
                 cmds.append(arm_cmd(ck, arm, P['eta'], P['horizon'], P['stream'], out / 'arms' / f'r{r}_s{s}_{arm}.json',
-                                    threads, n_pred=P['n_pred']) + ['--device', P['arm_device']]
+                                    threads, n_pred=P['n_pred']) + ['--device', P['arm_device'], '--min_stop', '1300']
                             + (['--forecast_commit', P['forecast_commit']] if P.get('forecast_commit') else []))
     return cmds
 
@@ -182,6 +182,8 @@ def main():
         print('failed', failed)
         sys.exit(1 if failed else 0)
     if a.what == 'heldout':
+        if a.phase == 'arms' and not a.forecast_commit:
+            sys.exit('heldout arms needs --forecast_commit (the commit holding this width\'s forecasts)')
         from studies.induction_clones import prereg
         cmds = heldout_tasks(a.phase, a.r, a.seeds, out, a.threads,
                              dict(prereg.params(a.r), forecast_commit=a.forecast_commit))

@@ -122,8 +122,11 @@ def summarize(r, recs):
     trig = [x for x in recs if x.get('obs')]
     scored = [x for x in trig if x['obs']['delta'] is not None]
     names = list(trig[0]['pred']) if trig else []
-    S = dict(n_seeds=len(recs), n_triggered=len(trig), n_untriggered=len(recs) - len(trig),
-             untriggered={x['seed']: x['trunk_status'] for x in recs if not x.get('obs')},
+    S = dict(n_seeds=len(recs), n_triggered=len(trig),
+             n_untriggered=sum(x['fork'] is None for x in recs),
+             untriggered={x['seed']: x['trunk_status'] for x in recs if x['fork'] is None},
+             n_void=sum(str(x['trunk_status']).startswith('void') for x in recs),
+             n_not_forecast=sum(x['trunk_status'] == 'not forecast' for x in recs),
              n_delta_defined=len(scored),
              uncrossed={x['seed']: [g for g in G if x['obs']['T'][g] is None] for x in trig
                         if any(x['obs']['T'][g] is None for g in G)},
@@ -178,10 +181,14 @@ def summarize(r, recs):
     order['initial_rate_sign'] = dict(n_eligible=len(big), n_correct=int(sum(x['rate_sign_delta'] ==
                                                                              sign(x['obs']['delta']) for x in big)))
     order['constant_negative'] = dict(n_eligible=len(big), n_correct=int(sum(x['obs']['delta'] < 0 for x in big)))
-    curve = {k: dict(n=sum(x['obs']['curve_diff'] is not None for x in trig),
-                     n_correct=int(sum(x['obs']['curve_diff'] is not None and
-                                       sign(x['curve_diff_pred'][k]) == sign(x['obs']['curve_diff']) for x in trig)))
+    elig = [x for x in trig if x['obs']['curve_diff'] is not None]
+    const = int(sum(x['obs']['curve_diff'] < 0 for x in elig))  # the constant rule: D_1/2 - D_2 < 0? (T_1/2 later)
+    curve = {k: dict(n=len(elig), dropped=[x['seed'] for x in trig if x['obs']['curve_diff'] is None],
+                     n_correct=int(sum(sign(x['curve_diff_pred'][k]) == sign(x['obs']['curve_diff']) for x in elig)),
+                     constant_rule_correct=max(const, len(elig) - const))
              for k in ('flows', 'linear')}
+    for k, c in curve.items():  # PREREG section 6: all but one right, at least 5 seeds, and better than a constant sign
+        c['holds'] = bool(c['n'] >= 5 and c['n_correct'] >= c['n'] - 1 and c['n_correct'] > c['constant_rule_correct'])
     # paired comparison: per-seed difference in absolute error, baseline minus reduced (positive favours reduced)
     paired = {}
     for b in base:
