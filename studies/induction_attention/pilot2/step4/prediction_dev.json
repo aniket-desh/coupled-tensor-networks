@@ -1,0 +1,35 @@
+{
+ "s_layer1": 0.2325904972979235,
+ "s_per_seed": [
+  0.22081984294015275,
+  0.21865732820254866,
+  0.22986225818534903,
+  0.23677924788820326,
+  0.21941519074404897,
+  0.22873601552299397,
+  0.23531873641049797,
+  0.24982784616519144,
+  0.2733475139432011,
+  0.24723930426852142
+ ],
+ "R_pred": 1.3030852452034591,
+ "rate_ratio_pred": 0.7674095027020765,
+ "tol_median": 0.1,
+ "tol_seed": 0.15,
+ "min_seeds": 7,
+ "D_star": 0.05,
+ "trigger": 0.002,
+ "delay_pred_per_seed": {
+  "attn2_s0_lr0.1_init1_exch": 66.49944166964636,
+  "attn2_s1_lr0.1_init1_exch": 72.05156899617458,
+  "attn2_s2_lr0.1_init1_exch": 62.04037067184632,
+  "attn2_s3_lr0.1_init1_exch": 70.1707342376205,
+  "attn2_s4_lr0.1_init1_exch": 66.30283735336982,
+  "attn2_s5_lr0.1_init1_exch": 67.61842116460461,
+  "attn2_s6_lr0.1_init1_exch": 59.06843627809537,
+  "attn2_s7_lr0.1_init1_exch": 68.62325056604473,
+  "attn2_s8_lr0.1_init1_exch": 71.92144259122162,
+  "attn2_s9_lr0.1_init1_exch": 76.8694110995725
+ },
+ "note": "delay_pred_per_seed uses the trunk crossing as the control (the control arm replays the trunk)"
+}

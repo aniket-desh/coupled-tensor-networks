@@ -33,8 +33,8 @@ N_LAYOUTS = 1024
 DEV_SEEDS = range(10)
 
 
-def bank(name, device='cpu', n=N_LAYOUTS):
-    assert name != 'fresh_eval', 'reserved for step 4'
+def bank(name, device='cpu', n=N_LAYOUTS, allow_reserved=False):
+    assert name != 'fresh_eval' or allow_reserved, 'reserved for step 4 fresh seeds'
     b = tf2.exch_bank(n, torch.Generator().manual_seed(BANK_SEEDS[name]))
     return {k: v.to(device) for k, v in b.items()}
 
@@ -52,9 +52,16 @@ def flat_growth(gr):
     return r
 
 
-def measure(model, banks, validate=False):
+def measure(model, banks, validate=False, light=False):
     r = {f'sel_{k}': v for k, v in tf2.readout8(model, banks['selection']).items()}
     if not math.isfinite(r['sel_probe_loss']):
+        return r
+    if light:  # step 4 branches: C, D (selection and discovery banks) and the gain only
+        r['gD'] = tf2.readout8(model, banks['discovery'])['D']
+        if 'fresh_eval' in banks:
+            r['eval_D'] = tf2.readout8(model, banks['fresh_eval'])['D']
+        g = tf.gain(model, banks['discovery'])
+        r.update(g=g['g'], lam=g['lam'])
         return r
     r['D_old'] = tf.readout(model, banks['old_selection'])['D']
     gn = tf.gain(model, banks['discovery'])
@@ -69,7 +76,10 @@ def measure(model, banks, validate=False):
 
 
 def train(model_name, seed, lr, init, horizon, exch, batch=128, log_every=100, val_every=5, out=None, device='cpu',
-          ckpt_below=0.3, stop_D=0.4, stop_logs=10, start=None, freeze=(), tag=None):
+          ckpt_below=0.3, stop_D=0.4, stop_logs=10, start=None, freeze=(), tag=None, light=False, trigger=None,
+          fresh_eval=False):
+    """trigger: stop at the first log with D_sel >= trigger and checkpoint there (step 4 fresh trunks).
+    fresh_eval: also log D on the reserved bank 3131 (step 4 fresh seeds only)."""
     """start: optional checkpoint path to resume from (its step and data-stream state are restored);
     freeze: parameter-name prefixes kept fixed (step 4 branches)."""
     tag = tag or f"{model_name}_s{seed}_lr{lr:g}_init{init:g}_{'exch' if exch else 'old'}"
@@ -92,17 +102,20 @@ def train(model_name, seed, lr, init, horizon, exch, batch=128, log_every=100, v
                 log_every=log_every, n_params=tf.n_params(model), task=tf.TASK, d=model.d, dh=model.dh,
                 optimizer='SGD, constant lr, no momentum/weight decay', time='t = lr * step', bank_seeds=BANK_SEEDS,
                 n_layouts=N_LAYOUTS, train_gen_seed=seed * 1000 + 1, start=str(start) if start else None,
-                start_step=step0, frozen=frozen, stop=f'D_sel >= {stop_D} for {stop_logs} logs')
+                start_step=step0, frozen=frozen, stop=f'D_sel >= {stop_D} for {stop_logs} logs', trigger=trigger,
+                fresh_eval=fresh_eval)
     json.dump(meta, open(out / 'meta.json', 'w'), indent=1)
     banks = {k: bank(k, device) for k in ('discovery', 'selection')}
     banks['old_selection'] = old_bank('selection', device)
+    if fresh_eval:
+        banks['fresh_eval'] = bank('fresh_eval', device, allow_reserved=True)
     opt = torch.optim.SGD([p for p in model.parameters() if p.requires_grad], lr=lr)
     log = open(out / 'log.jsonl', 'w')
     t0, run_loss, above, nlog = time.time(), 0.0, 0, 0
     for step in range(step0, steps + 1):
         if step % log_every == 0:
             rec = dict(step=step, t=lr * step, train_loss=run_loss / max(1, min(step - step0, log_every)),
-                       wall=time.time() - t0, **measure(model, banks, validate=nlog % val_every == 0))
+                       wall=time.time() - t0, **measure(model, banks, validate=nlog % val_every == 0, light=light))
             nlog += 1
             log.write(json.dumps(rec) + '\n'); log.flush()
             run_loss = 0.0
@@ -111,6 +124,9 @@ def train(model_name, seed, lr, init, horizon, exch, batch=128, log_every=100, v
                 break
             if rec['sel_D'] < ckpt_below:
                 torch.save(dict(model=model.state_dict(), step=step, gen=gen.get_state()), out / f'ckpt_{step}.pt')
+            if trigger is not None and rec['sel_D'] >= trigger:
+                (out / 'trigger').write_text(str(step))
+                break
             above = above + 1 if rec['sel_D'] >= stop_D else 0
             if above >= stop_logs:
                 break
