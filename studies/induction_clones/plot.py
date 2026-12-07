@@ -156,6 +156,7 @@ def fig2(res, scores):
         if r not in scores:
             continue
         fs = fig_seed(r, scores[r])
+        lo, hi = np.inf, -np.inf                      # x range: the cross-entropy over which D/D* stays below 1.4
         for x in scores[r]['seeds']:
             if not x.get('obs'):
                 continue
@@ -165,8 +166,9 @@ def fig2(res, scores):
                 D = np.interp(cs, run['log']['step'], np.array(run['log']['D']) / K.D_STAR)
                 bold = x['seed'] == fs
                 ax.plot(ce, D, color=COL[g], lw=1.4 if bold else 0.5, alpha=1 if bold else 0.35)
+                lo, hi = min(lo, ce[D <= 1.4].min()), max(hi, ce.max())
+        ax.set_xlim(hi + 0.01, lo - 0.01)                 # decreasing loss to the right
         ax.axhline(1.0, color=MUTED, lw=0.6, ls=':')
-        ax.invert_xaxis()
         ax.set(xlabel='held-out cross-entropy (nats)', ylabel=r'$D/D_*$', ylim=(0, 1.4))
         ax.set_title(f'width {r}: bold seed {fs}, thin all others', fontsize=8.5, loc='left')
         for k, g in enumerate(('0.5', '1.0', '2.0')):

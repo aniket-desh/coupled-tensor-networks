@@ -1,7 +1,7 @@
 ---
 name: clones-devfc32
 title: Clone experiment stage 1b: width-32 development forecasts, convergence set and width-64 timing
-status: approved
+status: done
 gpu: NVIDIA A40,NVIDIA L40S
 count: 1
 min_gpu_gb: 40
@@ -11,6 +11,9 @@ disk_gb: 40
 data:
 secrets:
 approved_utc: 2026-12-07T16:28:07Z
+result: supported
+finished_utc: 2026-12-07T21:56:13Z
+writeup: studies/induction_clones/DEV.md
 ---
 
 # Clone experiment stage 1b: width-32 development forecasts, convergence set and width-64 timing
@@ -84,4 +87,6 @@ None.
 
 ## Outcome
 
-<!-- Filled in after the run. -->
+Ran on pod 001gpfttdijh2l (A40, $0.47). The 16 development forecasts, the convergence set and the width-64 timing finished and are in `results/`. Every reduced flow levelled off at 0.29-0.43 D* without crossing, identically for the three clones; solver tolerance changed nothing and larger banks lowered the plateau slightly; CPU and CUDA forecasts agree to 1e-11. The timing set the held-out plan (`../held/`). Summary in `../DEV.md`.
+
+- Criterion: met (16 forecasts and the timing files produced; the device check passed). Cost $0.47. Write-up: [`../DEV.md`](../DEV.md).

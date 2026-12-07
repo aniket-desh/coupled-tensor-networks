@@ -1,0 +1,34 @@
+32 of 32 tasks to run with 4 processes
+ok r64_s0_g2.json 39s
+ok r64_s0_rot.json 39s
+ok r64_s0_g0.5.json 39s
+ok r64_s0_g1.json 39s
+ok r64_s1_g1.json 38s
+ok r64_s1_g2.json 39s
+ok r64_s1_g0.5.json 39s
+ok r64_s1_rot.json 39s
+ok r64_s2_g1.json 39s
+ok r64_s2_rot.json 38s
+ok r64_s2_g0.5.json 39s
+ok r64_s2_g2.json 39s
+ok r64_s3_g1.json 37s
+ok r64_s3_g0.5.json 37s
+ok r64_s3_rot.json 38s
+ok r64_s3_g2.json 38s
+ok r64_s4_g1.json 38s
+ok r64_s4_g0.5.json 38s
+ok r64_s4_g2.json 38s
+ok r64_s4_rot.json 38s
+ok r64_s5_g1.json 37s
+ok r64_s5_g0.5.json 38s
+ok r64_s5_g2.json 38s
+ok r64_s5_rot.json 38s
+ok r64_s6_g1.json 37s
+ok r64_s6_g0.5.json 38s
+ok r64_s6_rot.json 37s
+ok r64_s6_g2.json 38s
+ok r64_s7_g1.json 37s
+ok r64_s7_g0.5.json 37s
+ok r64_s7_g2.json 37s
+ok r64_s7_rot.json 37s
+failed 0

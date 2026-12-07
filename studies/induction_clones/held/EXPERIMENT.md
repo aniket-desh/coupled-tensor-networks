@@ -1,7 +1,7 @@
 ---
 name: clones-held
 title: Clone experiment stages 2-3: held-out width 32 (seeds 8-15) and width 64 (seeds 0-7), forecasts before arms
-status: approved
+status: done
 gpu: NVIDIA A40,NVIDIA L40S
 count: 1
 min_gpu_gb: 40
@@ -11,6 +11,9 @@ disk_gb: 60
 data:
 secrets:
 approved_utc: 2026-12-07T18:46:18Z
+result: not-supported
+finished_utc: 2026-12-07T21:56:11Z
+writeup: studies/induction_clones/README.md
 ---
 
 # Clone experiment stages 2-3: held-out width 32 (seeds 8-15) and width 64 (seeds 0-7), forecasts before arms
@@ -91,4 +94,10 @@ PREREG.md was reviewed by an independent subagent before this definition was app
 
 ## Outcome
 
-<!-- Filled in after the run. -->
+Ran on pod 9uno5a8feo1djk (A40, 18:46-21:50 UTC, about $1.80), launched at `2ec54d7`; later code was sent with `orch push`. Width 32: 8 trunks forked at update 800, forecasts committed at `4076d9b` before any arm, arms and scores at `ea60c86`. Width 64: 8 trunks forked at update 700; five forecasts hit CUDA out-of-memory in the linearized Jacobian with four processes on the GPU and were rerun with a chunked Jacobian (identical numbers, amendment 1) and three processes; forecasts committed at `9f1d157` before any width-64 arm; the 32 arms ran in about 10 minutes, none unstable or censored. `orch finish` collected the results but flagged the width-64 arm files because identical copies, fetched from the finished run, were already in place; nothing was overwritten.
+
+Result (`../README.md`, `results/score_r{32,64}.json`): claim 1 holds at all 16 forks; the clones separate with gamma = 1/2 first and gamma = 2 last on 16/16 seeds (Delta median -252 updates at width 32, -85 at width 64); the reduced model predicts no crossing on any seed, so the timing, ordering and transfer claims fail; the slope extrapolation has the wrong sign wherever it predicts.
+
+- Run criterion: met. 16/16 trunks forked, 16/16 forecasts committed before their arms (`4076d9b`, `9f1d157`), 64/64 arms complete; nothing missing.
+- Scientific criteria (PREREG.md section 7): claim 1 holds; the timing claim, ordering claim, curve ordering and the slope baseline's claim fail at both widths; the width transfer fails.
+- Cost: about $1.80 against the $5.5 budget. Write-up: [`../README.md`](../README.md).

@@ -1,7 +1,7 @@
 ---
 name: clones-dev32
 title: Clone experiment stage 1: width-32 development (LR grid, ordinary-run spread, reduced-model forecasts)
-status: approved
+status: done
 cpu: 32
 count: 1
 hours: 3.5
@@ -10,6 +10,9 @@ disk_gb: 40
 data:
 secrets:
 approved_utc: 2026-12-07T14:33:25Z
+result: supported
+finished_utc: 2026-12-07T21:56:12Z
+writeup: studies/induction_clones/DEV.md
 ---
 
 # Clone experiment stage 1: width-32 development (LR grid, ordinary-run spread, reduced-model forecasts)
@@ -92,4 +95,6 @@ skipped: a development run whose outputs are exploratory by design; the decision
 
 ## Outcome
 
-<!-- Filled in after the run. -->
+Ran on pod 98fmr2vtbjegpr (32-vCPU CPU, $3.05; a duplicate pod 81pnme1zna4j2f launched by mistake cost $0.13 and was deleted unused). All 240 development arms (the LR grid on stream 1 with all four arms, and streams 2-4 at LR 0.05 and 0.1, as defined above) finished and were collected before the 3.5 h cap; the summary is `results/dev_summary.json`. The reduced-model forecasts did not finish one gamma in 95 minutes on CPU under arm load (amendments 1-2), were stopped, and moved to `devfc32/`. Findings are in `../DEV.md`: LR 0.2 destabilized gamma = 2, 0.1 did not, so the locked eta = 0.05; the clones separate in the order gamma = 1/2 first, gamma = 2 last on every seed and stream (Delta = -80 to -626 updates); the rotation control matches the ordinary arm.
+
+- Criterion: met (240 arm runs produced; the 16 forecasts reported missing here and produced by `../devfc32/`). Cost $3.05 plus $0.13 for the duplicate pod. Write-up: [`../DEV.md`](../DEV.md).
