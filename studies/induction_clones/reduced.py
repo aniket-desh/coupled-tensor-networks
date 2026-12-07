@@ -123,8 +123,10 @@ class Reduced:
             for i in range(self.k):
                 e = torch.zeros(self.k, dtype=torch.float64, device=self.dev)
                 e[i] = 1.0
-                _, t = jvp(lambda z: self.logits(z, x), (z0,), (e,))
-                cols.append(t.detach())
+                # forward-mode JVP in chunks of 1,024 draws (the same numbers as one pass; bounded GPU memory)
+                t = torch.cat([jvp(lambda z: self.logits(z, x[i:i + 1024]), (z0,), (e,))[1].detach()
+                               for i in range(0, len(x), 1024)])
+                cols.append(t)
             with torch.no_grad():
                 self.z_lin0 = self.logits(z0, x)
             self._J = torch.stack(cols, -1)

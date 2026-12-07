@@ -87,7 +87,7 @@ PREREG.md was reviewed by an independent subagent before this definition was app
 
 ## Amendments
 
-None.
+**1. 2026-12-07 19:50 UTC, during the width-64 forecasts (no width-64 arm exists).** Width-64 forecasts for seeds 0 and 1 stopped with CUDA out-of-memory errors in the linearized model's Jacobian (four forecast processes shared the A40's 44 GB; one forward-mode pass over all 8,192 draws needed a 2 GB block). `reduced.Reduced.J` now runs the forward-mode JVP over chunks of 1,024 draws; the result is identical (checked on the coordinator: maximum difference 0.0 against one pass), so the forecast algorithm is unchanged. The fix was pushed to the worker before seeds 6-7 started; seeds 0 and 1 are rerun after the first pass with `--procs 2` and `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (same command otherwise; finished seeds are skipped). Any other seed that fails the same way is rerun the same way.
 
 ## Outcome
 

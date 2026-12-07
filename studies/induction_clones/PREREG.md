@@ -85,4 +85,4 @@ A re-check by the same reviewer found all six P1s fixed and no new P0 or P1; its
 
 ## Amendments
 
-None.
+**1. 2026-12-07 19:50 UTC (width-64 forecasts running, no width-64 arm run).** An out-of-memory failure in the linearized model's Jacobian on the shared GPU: the forward-mode pass is now chunked (1,024 draws), with identical results; failed forecasts are rerun with fewer processes. No method, bank, tolerance or criterion changes (`held/EXPERIMENT.md`, amendment 1).

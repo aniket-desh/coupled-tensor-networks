@@ -187,21 +187,24 @@ def fig3(res, scores):
                 if not x.get('obs'):
                     continue
                 sub = load(res / 'arms' / f"r{r}_s{x['seed']}_{ARM[g]}.json")['subspace']
-                curves.append((np.array(sub['step']), np.array(sub['v_frac']), np.array(sub['disp_frac'])))
+                curves.append((np.array(sub['step']), np.array(sub['v_frac']), np.array(sub['disp_frac']),
+                               np.array(sub['dD_frac'])))
             n = min(len(c[0]) for c in curves)
             st = curves[0][0][:n]
-            v = np.median([c[1][:n] for c in curves], 0)
-            d = np.median([c[2][:n] for c in curves], 0)
+            v, d, q = (np.median([c[i][:n] for c in curves], 0) for i in (1, 2, 3))
             ax.plot(st[1:], v[1:], color=COL[g], lw=1.3)
             ax.plot(st[1:], d[1:], color=COL[g], lw=1.0, ls='--')
-        ax.set(xlabel='SGD updates after the fork', ylim=(0, 0.5))
+            ax.plot(st[1:], q[1:], color=COL[g], lw=1.0, ls=':')
+        ax.set(xlabel='SGD updates after the fork', ylim=(0, 1.15))
         ax.set_title(f'width {r} (median over {len(curves)} seeds)', fontsize=8.5, loc='left')
     axs[0].set_ylabel('share inside the frozen subspace')
-    axs[0].text(0.97, 0.95, 'solid: velocity $|U^\\top v|^2/|v|^2$ (1 at the fork)\ndashed: displacement',
+    fig.set_size_inches(7.2, 3.1)
+    axs[0].text(0.97, 0.66, 'dotted: share of $dD/dt$ carried by $UU^\\top v$\n'
+                'solid: share of the velocity, $|U^\\top v|^2/|v|^2$\ndashed: share of the displacement',
                 transform=axs[0].transAxes,
                 ha='right', va='top', fontsize=6.8, color=MUTED)
     for k, g in enumerate(('0.5', '1.0', '2.0')):
-        axs[1].text(0.97, 0.95 - 0.09 * k, LAB[g], color=COL[g], transform=axs[1].transAxes, ha='right', va='top',
+        axs[1].text(0.97, 0.75 - 0.09 * k, LAB[g], color=COL[g], transform=axs[1].transAxes, ha='right', va='top',
                     fontsize=7.5)
     fig.tight_layout()
     return fig

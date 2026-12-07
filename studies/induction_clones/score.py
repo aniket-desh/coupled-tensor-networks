@@ -109,6 +109,8 @@ def seed_record(r, seed, res, w32):
     pred = predictions(fc, w32)
     rec.update(obs=obs, pred={}, err={}, rates_D=fc['slopes']['rate_D'], rates_C=fc['slopes']['rate_C'],
                D0_disc=fc['D0'], reduced_Dmax={g: fc['flows'][g]['D_max'] for g in G},
+               rates_D_large=(fc.get('slopes_large') or {}).get('rate_D'),
+               S_D_large=(fc.get('slopes_large') or {}).get('S_D'),
                linear_Dmax={g: fc['linear'][g]['D_max'] for g in G})
     for name, Tp in pred.items():
         dp = delays(Tp)
