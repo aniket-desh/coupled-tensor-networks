@@ -99,26 +99,41 @@ def sgd_check(model, proc, xcheck, steps=10, lr=0.1, seed=12345):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--ckpts', nargs='+', default=['0:800', '5:800'])
+    p.add_argument('--paths', nargs='+', help='checkpoint files (held-out forks) instead of --ckpts')
+    p.add_argument('--slopes_only', action='store_true', help='only the slope identity (held-out checkpoints)')
+    p.add_argument('--threads', type=int, default=1)
+    p.add_argument('--device', default='cpu', help='device for --slopes_only (float64 throughout)')
     p.add_argument('--n_pred', type=int, default=4096)
     p.add_argument('--out', default=str(HERE / 'results' / 'stage0.json'))
     a = p.parse_args()
-    torch.set_num_threads(1)
-    res = dict(meta=dict(torch=torch.__version__, threads=1, device='cpu'), ckpts={})
-    for spec in a.ckpts:
-        seed, step = map(int, spec.split(':'))
+    torch.set_num_threads(a.threads)
+    res = dict(meta=dict(torch=torch.__version__, threads=a.threads, device=a.device if a.slopes_only else 'cpu'),
+               ckpts={})
+    specs = a.paths or a.ckpts
+    for spec in specs:
         t0 = time.time()
-        m32, _, _, ck = Tr.load(ckpt_path(seed, step), 'cpu')
+        if a.paths:
+            m32, _, _, ck = Tr.load(spec, 'cpu')
+            seed, step = ck['cfg']['seed'], ck['step']
+        else:
+            seed, step = map(int, spec.split(':'))
+            m32, _, _, ck = Tr.load(ckpt_path(seed, step), 'cpu')
         m64 = K.clone(m32, 1.0).double()
         pred = K.pred_bank(ck['cfg'], a.n_pred)
+        if a.slopes_only:
+            m64 = m64.to(a.device)
+            pred = tuple(t.to(a.device) for t in pred)
         disc = K.probe_bank(K.DISC_SEED)
         g = torch.Generator().manual_seed(999)
         rand = torch.randint(0, Pr.V + 1, (4096, 16), generator=g)
         prompts = dict(pred=pred[0], disc=disc[1].reshape(-1, 16), pos1_held=Pr.bank('pos1_held')[1].reshape(-1, 16),
                        random_tokens=rand)
-        rec = dict(logits_f32=logits_check(m32, prompts), logits_f64=logits_check(m64, prompts))
-        print(seed, step, 'logits done', f'{time.time() - t0:.0f}s', flush=True)
+        rec = {} if a.slopes_only else dict(logits_f32=logits_check(m32, prompts), logits_f64=logits_check(m64, prompts))
         rec['slopes_f64'] = slope_check(m64, pred, disc)
         print(seed, step, 'slopes done', f'{time.time() - t0:.0f}s', flush=True)
+        if a.slopes_only:
+            res['ckpts'][f'r{ck["cfg"]["r"]}_s{seed}:{step}'] = rec
+            continue
         proc = K.L.process(ck['cfg'])
         rec['sgd_f64'] = sgd_check(m64, proc, pred[0][:2048])
         rec['sgd_f32'] = sgd_check(m32, proc, pred[0][:2048])

@@ -30,6 +30,7 @@ ROT_SEED = 80_001
 # Banks (named here, preregistered in PREREG.md); none is reused across roles, none overlaps earlier rounds' banks.
 SELECT_SEED, DISC_SEED, SCORE_SEED = 70_001, 70_002, 70_003  # probe families at m* = 3 (seq/probes.py)
 PRED_SEED = 70_004                                           # prediction bank: draws from the training process
+RATE_SEED, N_RATE = 70_005, 262_144                          # rate bank: the initial rates only (PREREG section 5)
 D_STAR = 1.2575999  # D_Bayes / 2 on the probe families (identical on every bank; checked in checks.py)
 
 
@@ -156,6 +157,37 @@ def slopes(model, pred, disc):
         out[f'S_{name}'] = dict(zip(GROUPS, S))
         out[f'rate_{name}'] = {str(gm): gm ** -2 * S[0] + gm ** 2 * S[1] + S[2] for gm in GAMMAS}
     return out, dict(L=gL, C=gC, D=gD)
+
+
+def large_bank_grad(model, cfg, n=N_RATE, seed=RATE_SEED, chunk=8192):
+    """grad of the mean cross-entropy over n fresh draws from the training process (CPU generator `seed`),
+    accumulated chunk by chunk so memory stays at one chunk's graph."""
+    proc = L.process(cfg)
+    g = torch.Generator().manual_seed(seed)
+    dev = next(model.parameters()).device
+    tot, Lsum = None, 0.0
+    for i in range(0, n, chunk):
+        x, y = proc.sample_xy(min(chunk, n - i), g)
+        Lc = F.cross_entropy(model(x.to(dev)), y.to(dev), reduction='sum')
+        gc = flat_grad(model, Lc)
+        tot = gc if tot is None else tot + gc
+        Lsum += Lc.item()
+    return tot / n, Lsum / n
+
+
+def large_slopes(model, cfg, disc, n=N_RATE, seed=RATE_SEED):
+    """S_b and the clone rates of C and D (as `slopes`) with grad L on the large rate bank."""
+    gL, L0 = large_bank_grad(model, cfg, n, seed)
+    gid = group_ids(model).to(gL.device)
+    C, D = cd(model, disc)
+    gC = flat_grad(model, C, retain=True)
+    gD = flat_grad(model, D)
+    out = dict(n=n, seed=seed, L0=L0, C0=C.item(), D0=D.item())
+    for name, g in (('C', gC), ('D', gD)):
+        S = [-(g[gid == k] * gL[gid == k]).sum().item() for k in range(3)]
+        out[f'S_{name}'] = dict(zip(GROUPS, S))
+        out[f'rate_{name}'] = {str(gm): gm ** -2 * S[0] + gm ** 2 * S[1] + S[2] for gm in GAMMAS}
+    return out
 
 
 # ---------------------------------------------------------------------------------------------- SGD

@@ -134,6 +134,8 @@ def run_arm(ckpt, arm, lr, horizon, stream, every=10, ce_every=50, sub_every=100
         disc = K.probe_bank(K.DISC_SEED)
         sub = dict(step=[], v_frac=[], dD_frac=[], disp_frac=[], k=red.k)
         del red, m64
+        if str(device).startswith('cuda'):
+            torch.cuda.empty_cache()
     net = make_arm(model, arm)
     opt = torch.optim.SGD(net.parameters(), lr=lr, momentum=0.0, weight_decay=0.0)
     log = dict(step=[], C=[], D=[], ce_step=[], ce=[], train_loss=[])
