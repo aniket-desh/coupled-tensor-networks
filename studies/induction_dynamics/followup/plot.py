@@ -1,12 +1,13 @@
 """Follow-up figures, from saved results only (followup/results/stage*/ and the protocol run files).
 
-    python -m studies.induction_dynamics.followup.plot [fig7 fig8 fig9]   -> followup/figures/*.pdf and *.png
+    python -m studies.induction_dynamics.followup.plot [fig7 fig8 fig9 fig10]   -> followup/figures/*.pdf and *.png
 
 fig7  stage 2a: exact paired crossing shifts per pair and per seed, per-update against the first round's 50-update
       grid, with the preregistered +-10-update band
 fig8  stage 2a: raw trajectories of one preregistered pair set (seed 0, early-rise checkpoint, stream 0) and the
       growth of every nominated pair's advantage relative to its jump
-fig9  stage 3: paired shifts by explanation (optimizer, source position, supervision, dose), seed means
+fig9  stage 3: paired shifts in the primary cells (all 8 seeds), seed means, 90% intervals, per-cell delta_min
+fig10 stage 3: growth of the advantage relative to the jump, nominated (Adam, SGD) and dose4 (Adam)
 Colours: nominee blue, control orange, ordinary and sham grey (no orange-green pairing); every series is labelled.
 """
 import json
@@ -106,22 +107,75 @@ def fig8(seed=0, stream=0):
 
 
 def fig9():
+    """Primary cells (all 8 model seeds pooled, n = 8 seed means): seed means (filled: seeds 0-2, open: seeds 3-7),
+    90% t-interval, and the cell's own +-delta_min band (10 updates under Adam; scaled to SGD's slower time to D*)."""
     s = json.load(open(S3 / 'mech.json'))
-    rows = s['figure_rows']  # [{label, optimizer, checkpoint, group, seed_means, mean, lo, hi}]
-    fig, ax = plt.subplots(figsize=(8, 0.32 * len(rows) + 1.2))
-    ax.axvspan(-DMIN, DMIN, color=MUTED, alpha=0.12, lw=0)
+    cell = {(r['optimizer'], r['checkpoint'], r['arm'], r['bank']): r for r in s['table'] if r['group'] == 'all seeds'}
+    order = [('adam', 'plateau', a, 'held') for a in ('sham', 'control', 'nominated', 'dose4', 'sustained')] + \
+            [('adam', 'plateau', 'nominated', b) for b in ('fresh', 'pos1_held')] + \
+            [('adam', 'rise', a, 'held') for a in ('sham', 'control', 'nominated', 'gain', 'all_blocks', 'dose4',
+                                                  'sustained')] + \
+            [('adam', 'rise', 'nominated', b) for b in ('fresh', 'pos1_held')] + \
+            [('sgd', 'plateau', a, 'held') for a in ('sham', 'control', 'nominated')] + \
+            [('sgd', 'rise', a, 'held') for a in ('sham', 'control', 'nominated', 'gain', 'all_blocks')]
+    order = [k for k in order if k in cell]
+    new = {'dose4': ' (new condition)', 'sustained': ' (new condition)'}
+    bank = {'held': '', 'fresh': ' [fresh fillers]', 'pos1_held': ' [position-1 bank]'}
+    fig, ax = plt.subplots(figsize=(8, 0.3 * len(order) + 1.4))
+    for i, k in enumerate(order):
+        r = cell[k]
+        d, dm = r['decision'], r['delta_min']
+        c = C1 if k[0] == 'adam' else C2
+        ax.fill_between([-dm, dm], i - 0.42, i + 0.42, color=MUTED, alpha=0.13, lw=0)
+        seeds = sorted(r['per_seed'], key=int)
+        for sd in seeds:
+            v = r['per_seed'][sd]['mean']
+            if v is None:
+                continue
+            old = int(sd) <= 2
+            ax.plot(v, i, 'o', ms=3.5, color=c, mfc=c if old else 'none', mew=0.8, alpha=0.8)
+        if d['lo'] is not None:
+            ax.plot([d['lo'], d['hi']], [i, i], color=INK, lw=1.3)
+        ax.plot([d['mean']], [i], '|', ms=9, mew=1.5, color=INK)
+        ax.text(1.01, i, d['verdict'], transform=ax.get_yaxis_transform(), fontsize=6.5, va='center', color=INK)
     ax.axvline(0, color=INK, lw=0.6)
-    for i, rw in enumerate(rows):
-        c = C1 if rw['optimizer'] == 'adam' else C2
-        ax.plot(rw['seed_means'], [i] * len(rw['seed_means']), 'o', ms=3, color=c, alpha=0.6)
-        if rw['lo'] is not None:
-            ax.plot([rw['lo'], rw['hi']], [i, i], color=c, lw=1.5)
-        ax.plot([rw['mean']], [i], '|', ms=10, color=INK)
-    ax.set_yticks(range(len(rows)), [rw['label'] for rw in rows], fontsize=7)
+    ax.set_yticks(range(len(order)), [f'{o.upper()} {kd}: {a}{new.get(a, "")}{bank[b]}' for o, kd, a, b in order],
+                  fontsize=7)
     ax.invert_yaxis()
-    ax.set_xlabel('crossing shift (updates; positive = pulsed arm earlier); dots = seed means, line = 90% t-interval')
-    ax.set_title('Stage 3: pulsed against ordinary within each optimizer (blue Adam, orange SGD)', fontsize=9)
+    ax.set_xlabel('paired crossing shift, updates (positive = pulsed arm crosses D* earlier)')
+    ax.set_title('Stage 3, all 8 seeds: dots = seed means (filled 0-2, open 3-7), bar = 90% t-interval,\n'
+                 f'grey = the cell\'s ±δ_min (Adam 10; SGD {s["delta_min"]["sgd plateau"]:.1f} plateau, '
+                 f'{s["delta_min"]["sgd rise"]:.1f} rise); blue Adam, orange SGD', fontsize=8)
     save(fig, 'fig9_stage3')
+
+
+def fig10():
+    """Growth of the pulse's advantage relative to its jump, Delta D(tau)/Delta D(0), held-out bank, every pair (thin)
+    and the median over pairs (thick), nominated pulse under Adam and SGD and the dose4 pulse under Adam."""
+    s = json.load(open(S3 / 'mech.json'))
+    series = [('adam', 'nominated', C1, '-', 'Adam, nominated (ε)'), ('sgd', 'nominated', C2, '-', 'SGD, nominated (ε)'),
+              ('adam', 'dose4', C1, '--', 'Adam, dose4 (4ε, new condition)')]
+    fig, axs = plt.subplots(1, 2, figsize=(11, 3.6), sharey=False)
+    for ax, kind in zip(axs, ('plateau', 'rise')):
+        for opt, arm, c, ls, lab in series:
+            ps = [p for p in s['pairs'] if (p['optimizer'], p['arm'], p['bank'], p['kind']) == (opt, arm, 'held', kind)]
+            if not ps:
+                continue
+            ts = sorted({int(t) for p in ps for t in p['growth']})
+            for p in ps:
+                g = {int(t): v for t, v in p['growth'].items()}
+                ax.plot([t for t in ts if t in g], [g[t] for t in ts if t in g], ls, color=c, lw=0.4, alpha=0.25)
+            med = [np.median([p['growth'][str(t)] for p in ps if str(t) in p['growth']]) for t in ts]
+            ax.plot(ts, med, ls, color=c, lw=2, label=f'{lab}, median of {len(ps)} pairs')
+        ax.axhline(1, color=INK, lw=0.6, ls=':')
+        ax.axhline(0, color=INK, lw=0.6)
+        ax.set(xscale='log', xlabel='updates after the pulse τ', title=f'{kind} checkpoint')
+    axs[0].set_ylabel('ΔD(τ) / ΔD(0)\n(1 = head start kept, 0 = erased)')
+    axs[0].set_ylim(-11, 10)
+    axs[1].set_ylim(-1.5, 1.5)
+    axs[1].legend(frameon=False, fontsize=7, loc='lower left')
+    fig.suptitle('Stage 3: the pulse\'s advantage in held-out D, relative to its immediate jump', fontsize=9)
+    save(fig, 'fig10_stage3_growth')
 
 
 if __name__ == '__main__':

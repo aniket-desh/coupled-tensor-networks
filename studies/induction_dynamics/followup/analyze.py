@@ -122,7 +122,7 @@ def decide(seed_means, dmin=DELTA_MIN):
     """PLAN.md section 2's decision rule on per-seed mean shifts (positive = earlier)."""
     ci = tint(seed_means)
     if ci['lo'] is None:
-        return dict(ci, verdict='inconclusive (one seed)')
+        return dict(ci, verdict='inconclusive (one seed)', seed_means=list(map(float, seed_means)))
     if ci['mean'] >= dmin and ci['lo'] > 0:
         v = 'meaningful acceleration'
     elif ci['mean'] <= -dmin and ci['hi'] < 0:
@@ -440,11 +440,31 @@ def mech():
         pv = {b: (c['decision']['verdict'] if c and c['decision'] else None) for b, c in pos.items()}
         sup = hv == 'no meaningful timing change' and 'meaningful acceleration' in pv.values()
         expl[f'source position and fillers, robustness ({kind})'] = dict(
-            verdict='supported' if sup else 'against', held=hv, **pv)
-    return dict(delta_min={f'{k[0]} {k[1]}': v for k, v in dmin.items()},
+            verdict='not run' if hv is None else 'supported' if sup else 'against', held=hv, **pv)
+    return dict(pos1=pos1(ckind), delta_min={f'{k[0]} {k[1]}': v for k, v in dmin.items()},
                 ordinary_delay={f'{k[0]} {k[1]}': tint(v) for k, v in delays.items()},
                 table=table, explanations=expl, minus_sham={' '.join(k): v for k, v in minus_sham.items()},
                 figure_rows=rows, pairs=[p for p in allp if p['group'] != 'all seeds'])
+
+
+def pos1(ckind):
+    """Descriptive: at each stage-3 checkpoint, the block the frozen all-block rule (max P_b/||grad_b C|| over 31
+    blocks) and the largest-P_b rule pick on the position-1 selection bank, and the rank by s_b of the m* = 3
+    registered nominee there (seqrun nominate_pos1)."""
+    from studies.induction_dynamics.followup import seqrun as S
+    out = []
+    for root in (S.RES, HERE / 'worker-mech' / 'results'):
+        fs = sorted((root / 'pos1').glob('nomination_pos1_s*.json'))
+        if fs:
+            break
+    for f in fs:
+        d = json.load(open(f))
+        for st, c in d['per_ckpt'].items():
+            pr = c['products']
+            out.append(dict(seed=d['seed'], step=int(st), kind=ckind[(d['seed'], int(st))], C=c['C'], D=c['D'],
+                            all_blocks=c['all_blocks']['nominated'], max_P=max(pr, key=lambda k: pr[k]['P']),
+                            registered_m3=c['registered_m3'], registered_m3_rank_s=c['registered_m3_rank_s']))
+    return out
 
 
 # ---------------------------------------------------------------------------------------------- SGD LR pilot

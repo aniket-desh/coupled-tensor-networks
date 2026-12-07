@@ -90,4 +90,10 @@ None.
 
 ## Outcome
 
-Not run yet. Afterwards: one line per criterion with what was observed, the cost and runtime against the budget, and a link to the write-up. The write-up holds the detail; don't repeat it here.
+Succeeded. Write-up: [`../README.md`](../README.md) section 4.
+- All 364 runs (150 SGD, 214 Adam) and the 8 position-1 nomination files were produced, with no errors and nothing censored.
+- The SGD phase took 56 min against its 63-min estimate, so no amendment was needed.
+- Optimizer: against at the rise (SGD: no meaningful timing change); inconclusive at the plateau (SGD crossing times too noisy for δ_min = 33.5).
+- Dose and sustained (new conditions): inconclusive by the mapping, with a meaningful delay of 31-35 updates at the plateau.
+- Source position and fillers: against.
+- Runtime about 2.07 h of the 3.5 h cap; cost $1.98 estimated ($1.07 billed at deletion) against the $3.5 budget.

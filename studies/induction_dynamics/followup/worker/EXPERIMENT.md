@@ -109,4 +109,10 @@ None.
 
 ## Outcome
 
-Not run yet. Afterwards: one line per criterion with what was observed, the cost and runtime against the budget, and a link to the write-up. The write-up holds the detail; don't repeat it here.
+Succeeded. Write-up: [`../README.md`](../README.md) sections 2-3.
+- Checks passed on the worker (9/9 regression tests, `seq/checks.py` bitwise).
+- Seeds 3-7: all five pass their gates; nominations committed at `81bbc04` before their step 3 or branches.
+- Pilot: 54 runs; the power check was committed at `44cd8c8` before any rerun shift was inspected.
+- `rerun_2a`: all 81 seed-0-2 runs and all 135 seed-3-7 runs, none censored. Nominated pulse: no meaningful timing change in both seed groups. All-block rule: supported (13/15).
+- SGD pilot: 15 runs; the rule picked LR 0.1 (`de8c651`).
+- No reduction was needed. Runtime about 2.47 h of the 4 h cap; cost $2.38 billed against the $5 budget.

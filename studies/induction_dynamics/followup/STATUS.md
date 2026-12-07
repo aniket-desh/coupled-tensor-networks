@@ -1,6 +1,7 @@
 # induction_dynamics follow-up status (session `seq`: brief sections 1-2 and new seeds 3-7)
+FINAL: done
 
-Stage 0 done and pushed (`eb9c4e2`). Worker `jnrkd0szhhyurx` (32 vCPU CPU pod, $0.96/h, cap 4 h) launched 22:07 UTC for seeds 3-7, stage 2a and the SGD pilot (`worker/EXPERIMENT.md`, approved at `84f6d38`).
+All stages are done and pushed: stage 0 (audit fixes), seeds 3-7, stage 2a and stage 3. The write-up and handoff (commits, reproduction commands, old against corrected values, outcome by hypothesis, narrowest claim, spend) are in [`README.md`](README.md). Both workers are deleted (`orch ls`: no running workers for this project). Session spend is about $4.36 of the $8 allotment.
 
 ## Questions asked before launch
 
@@ -31,14 +32,18 @@ Full table in [`STAGE0.md`](STAGE0.md). Every value the brief expected reproduce
 
 All five pass their gates (t90 2,150 / 2,000 / 2,150 / 2,150 / 2,150) and are nominated (committed at `81bbc04`). Step 3 done on the worker; their 2a reruns are running.
 
-## Stage 3
+## Stage 3 (364 runs, done)
 
-SGD pilot picked LR 0.1. Preregistration, code and definition (`worker-mech/EXPERIMENT.md`) committed and approved at `04fe505`; launches when worker 1 is deleted.
+Preregistered at `04fe505`; runs published by orch at `07d15d6`; analysis in `results/stage3/mech.json`, figures 9-10. Primary cells pool all 8 seeds.
+- Optimizer: **against at the rise.** Under SGD the nominated pulse shifts the crossing by −0.1 updates (−0.4 to +0.1, δ_min 21.1), and its jump fades faster than under Adam (to 10% within 50 updates). **Inconclusive at the plateau**: SGD's per-update noise in D (0.05, against Adam's 0.002) makes crossing times too uncertain for δ_min 33.5, and the sham is inconclusive too.
+- Dose4 and sustained (new conditions): at the plateau, a meaningful delay of 35 and 31 updates (also against the sham); inconclusive at the rise. The preregistered verdict is inconclusive, since only "no meaningful timing change" maps to against.
+- Source position and fillers: against (no meaningful timing change on the fresh-filler and position-1 banks).
+- Gain and all-block arms at the rise: +5.2 and +3.9 under Adam (inconclusive, below δ_min), 0.0 under SGD.
+- A test of `analyze mech` on the SGD runs alone found two reporting bugs (the one-seed decision lacked its seed means; the source-position verdict read "against" when nothing had run). Both were fixed before any Adam run was analysed.
+- orch's publish committed the workers' short progress logs (`*.log`, a few kB each) with the results, as it did for worker 1. They are run lists, not training logs, and stay in the history.
 
 ## Spend
 
-Worker 1: $0.96/h from 22:07 UTC, worst case $3.84 at its 4 h cap. Projected session total about $3-3.5 for worker 1 plus about $2 for a stage-3 worker, under the $8 allotment.
-
-## Next
-
-Worker 1 finishes seeds 3-7's 2a reruns (about 00:45 UTC); then finish it, launch the stage-3 worker (cap 3.5 h, $3.5).
+- Worker 1 (`jnrkd0szhhyurx`): about 2.47 h, $2.38 billed.
+- Worker 2 (`g7x2qwkq9oen3r`): about 2.07 h, $1.98 estimated ($1.07 billed at deletion).
+- Session total about $4.36 of the $8 allotment. The coordinator ran no training.
