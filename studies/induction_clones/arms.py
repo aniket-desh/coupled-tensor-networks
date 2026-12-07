@@ -14,7 +14,7 @@ Arms (every arm from the same float32 fork checkpoint, fresh torch.optim.SGD, no
 identical minibatches from a CPU generator seeded stream_seed(seed, stream)):
   'g1' ordinary, 'g0.5' and 'g2' the clones (A -> gamma A, B -> B / gamma), 'rot' the orthogonal-rotation control.
 Logged: scoring-bank C, D every `every` updates; held-out cross-entropy (the 20,000-example diagnostic set of the
-process instance) every `ce_every`; the minibatch loss at every update; and every `sub_every` updates the subspace
+process instance) every `ce_every`; the minibatch loss averaged over each `every` updates; and every `sub_every` updates the subspace
 diagnostic (diagnostic only, never used by a forecast): with U the checkpoint's reduced basis and v = -M_gamma grad L_pred
 the arm's current full-batch velocity in original coordinates, the fraction of |v|^2 inside span(U), the fraction of
 dD/dt it carries (grad D_disc . U U^T v / grad D_disc . v), and the fraction of the displacement theta - theta_0 inside
@@ -37,6 +37,7 @@ from studies.rhm import train as T
 HERE = Path(__file__).resolve().parent
 RUNS = Tr.ROOT / 'runs' / 'induction_clones'
 FORK_EVERY, FORK_LO, TRUNK_MAX = 100, 0.25, 4000
+STOP_FRAC = 1.25  # an arm stops early once `stop_after` consecutive logged D are >= STOP_FRAC D* (well past onset)
 PEAK_LR = {32: 3e-4, 64: 1e-4}
 
 
@@ -111,7 +112,8 @@ def to_original(model, arm):
     return K.unclone(model, float(arm[1:]))
 
 
-def run_arm(ckpt, arm, lr, horizon, stream, every=10, ce_every=50, sub_every=100, n_pred=None, device='cpu'):
+def run_arm(ckpt, arm, lr, horizon, stream, every=10, ce_every=50, sub_every=100, n_pred=None, device='cpu',
+            stop_after=20):
     model, _, _, ck = Tr.load(ckpt, 'cpu')
     model = model.to(device)
     c, seed, step0 = ck['cfg'], ck['cfg']['seed'], ck['step']
@@ -135,7 +137,7 @@ def run_arm(ckpt, arm, lr, horizon, stream, every=10, ce_every=50, sub_every=100
     net = make_arm(model, arm)
     opt = torch.optim.SGD(net.parameters(), lr=lr, momentum=0.0, weight_decay=0.0)
     log = dict(step=[], C=[], D=[], ce_step=[], ce=[], train_loss=[])
-    t0 = time.time()
+    acc, t0 = 0.0, time.time()
     for k in range(horizon + 1):
         if k % every == 0:
             with torch.no_grad():
@@ -162,14 +164,20 @@ def run_arm(ckpt, arm, lr, horizon, stream, every=10, ce_every=50, sub_every=100
             sub['disp_frac'].append(((U.T @ disp).norm() ** 2 / max(disp.norm() ** 2, 1e-30)).item())
         if k == horizon:
             break
+        if stop_after and len(log['D']) >= stop_after and min(log['D'][-stop_after:]) >= STOP_FRAC * K.D_STAR:
+            break
         x, y = proc.sample_xy(T.BATCH, gen)
         loss = F.cross_entropy(net(x.to(device)), y.to(device))
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
-        log['train_loss'].append(loss.item())
+        acc = acc + loss.item()
+        if (k + 1) % every == 0:  # minibatch loss, averaged over each logging interval
+            log['train_loss'].append(acc / every)
+            acc = 0.0
     return dict(ckpt=str(ckpt), seed=seed, r=c['r'], step0=step0, arm=arm, lr=lr, horizon=horizon, stream=stream,
                 stream_seed=stream_seed(seed, stream), every=every, ce_every=ce_every, sub_every=sub_every,
+                stop_after=stop_after, stop_frac=STOP_FRAC, stopped_at=k,
                 n_pred=n_pred, score_seed=K.SCORE_SEED, d_star=K.D_STAR, log=log, subspace=sub,
                 seconds=time.time() - t0, meta=meta(device))
 
@@ -185,6 +193,7 @@ def main():
     p.add_argument('--horizon', type=int)
     p.add_argument('--stream', type=int)
     p.add_argument('--every', type=int, default=10)
+    p.add_argument('--ce_every', type=int, default=50)
     p.add_argument('--sub_every', type=int, default=100)
     p.add_argument('--n_pred', type=int, default=8192)
     p.add_argument('--out')
@@ -199,8 +208,7 @@ def main():
     if out.exists():
         print('exists', out)
         return
-    res = run_arm(a.ckpt, a.arm, a.lr, a.horizon, a.stream, a.every, sub_every=a.sub_every, n_pred=a.n_pred,
-                  device=a.device)
+    res = run_arm(a.ckpt, a.arm, a.lr, a.horizon, a.stream, a.every, a.ce_every, a.sub_every, a.n_pred, a.device)
     out.parent.mkdir(parents=True, exist_ok=True)
     T.dump(out, res)
     print('done', out, f"{res['seconds']:.0f}s")
