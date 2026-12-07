@@ -139,7 +139,7 @@ At the copy plateau the advantage under Adam follows the shape stage 2a found fo
 | `de8c651` | SGD LR pilot (rule picked 0.1) |
 | `04fe505` | stage 3 preregistration (PLAN.md section 3), code and definition, before any stage-3 run |
 | `07d15d6` | stage 3 runs (364) and position-1 nominations, published by `orch finish` |
-| `{ANALYSIS}` | stage 3 analysis, figures 9-10, this README; two reporting fixes in `analyze.mech` found on the SGD runs alone, before any Adam run was analysed |
+| `05c3ed6` | stage 3 analysis, figures 9-10, this README; two reporting fixes in `analyze.mech` found on the SGD runs alone, before any Adam run was analysed |
 
 The run files of the first worker record the commit it was launched at (`84f6d38`). The code that ran was that commit plus the files sent with `orch push`: `f9d616f`'s logging and `a8c8056`'s one-line fix to `run.pulse`, which creates its output folder.
 
