@@ -1,6 +1,6 @@
 # copy_transfer status (session `ttn-copy`: brief parts 2-4)
 
-In progress: stage 2a done and pushed; stage 2b (forecast, then fresh trunks on the coordinator) next. Part 3 done.
+In progress: stage 2b. Rule preregistered and pushed (`2538437`, reviewed); fresh trunks 200-219 trained to their branch points (20/20 triggered); checkpoint measurements running; then forecast commit, then worker `copy-fresh` (60 arms). Part 3 done.
 
 ## Stage 2a (development, seeds 0-9)
 - Trunks retrained from initialization with dense early checkpoints (coordinator). C reaches 0.25 at t = 3-4 and ~0.49
