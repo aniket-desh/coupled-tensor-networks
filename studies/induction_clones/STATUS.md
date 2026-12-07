@@ -1,8 +1,8 @@
 # Status: function-identical clone experiment
 
-Stage 1 (development, width 32) done; PREREG.md drafted and under independent review (19:00 UTC). No worker running. Next: fix the review's findings, commit and push PREREG.md, then launch the held-out worker (`held/EXPERIMENT.md`, one A40 for stages 2 and 3).
+Stage 2 (held-out width 32) running on worker 9uno5a8feo1djk (A40, $0.59/h, cap 5 h / $5.5, launched 18:46 UTC). PREREG.md final at ad67798 (reviewed; all P1s fixed and re-checked) before any held-out trunk. CUDA check passed (development seed 0's ordinary crossing 1,002.89 on CUDA against 1,002.89 on CPU; rotation within 0.0001 update). All 8 width-32 trunks triggered at update 800 (D = 0.26-0.34 D*). Forecasts running; next: commit and push them, then the arms.
 
-Spend: about $3.6 of the $12 allotment (dev32 CPU worker $3.0 including a $0.13 duplicate pod that never answered SSH; devfc32 A40 $0.47). Projected total about $6.5 (held-out worker about $2.4-3 on an A40).
+Spend: about $3.6 before this worker; projected total about $6.5 of the $12 allotment.
 
 ## Headline from development (exploratory, DEV.md)
 
