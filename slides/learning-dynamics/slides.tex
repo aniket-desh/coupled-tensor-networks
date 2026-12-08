@@ -1,0 +1,380 @@
+% Toy models of learning dynamics: general-audience talk, hyper-minimal.
+% Build from this directory with: latexmk -lualatex -halt-on-error slides.tex
+% Every click-to-appear step is its own PDF page (Beamer overlays), so stepping through pages
+% in a PDF viewer, or through the slides of export_pptx.py's .pptx, looks like an animation.
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{fontspec}
+\usepackage{amsmath,graphicx,tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning}
+% Overlay-aware TikZ scopes: [visible on=<n->] hides (opacity 0) the scope before step n.
+\tikzset{invisible/.style={opacity=0},
+  alt/.code args={<#1>#2#3}{\alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}},
+  visible on/.style={alt={#1{}{invisible}}}}
+% Tensor network diagrams use tensor-network.sty from github.com/mptoolkit/tikz-diagrams (GPL-3), copied here.
+\usepackage{tensor-network}
+% Token blocks (word2vec slide): a word in a rounded box outlined in colour #1. Defined here because # cannot be
+% used in a style inside a frame body.
+\tikzset{tok/.style={draw=#1,fill=#1!12,rounded corners=2.5pt,line width=0.7pt,text=ink,
+  font=\sffamily\small,inner xsep=3.5pt,inner ysep=2.5pt,text height=1.6ex,text depth=0.45ex}}
+\usefonttheme[onlymath]{serif}
+% Titles: TeX Gyre Pagella Bold (research-slide template); body and subtitles: DejaVu Sans,
+% kept from the title-slide design.
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{DejaVu Sans}
+
+% CBAI palette (cbai.ai site CSS)
+\definecolor{cbaiblue}{HTML}{3577FC}
+\definecolor{cbaiteal}{HTML}{11E8C3}
+\definecolor{ink}{HTML}{031A26}
+\definecolor{secondary}{gray}{0.45}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamerfont{title}{family=\rmfamily,series=\bfseries}
+\setbeamerfont{frametitle}{parent=title,size=\LARGE}
+\setbeamersize{text margin left=14mm,text margin right=14mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{frametitle}{%
+  \vspace*{8mm}\noindent\usebeamerfont{frametitle}\insertframetitle\par}
+\setbeamercovered{invisible}      % hidden steps are absent, not greyed out
+\definecolor{faded}{gray}{0.66}
+\newcommand{\arrowmark}{\sffamily\symbol{"2192}}   % DejaVu Sans arrow, matches body weight
+\setbeamertemplate{itemize item}{\color{ink}\arrowmark}
+\newcommand{\kw}[1]{{\color{cbaiblue}#1}}
+% Item that recedes to grey from overlay step #1 on: \recedeitem<n->{step}{text with \kw}{plain text}
+\newcommand<>{\recedeitem}[3]{\item#4[\alt<#1->{\color{faded}\arrowmark}{\color{ink}\arrowmark}]%
+  \alt<#1->{{\color{faded}#3}}{#2}}
+\newcommand{\rowmark}[1]{\tikz[remember picture,overlay]\coordinate (#1);}  % records a line's baseline
+\newfontface\semibf{DejaVu Sans}[FakeBold=1.5]   % "a little" bolder than regular, lighter than DejaVu Bold
+\hypersetup{pdftitle={Toy models of learning dynamics},pdfauthor={}}
+
+\begin{document}
+\tnsetup{tensorsize=9.5pt, xscale=1, yscale=1, outer xsep=0pt, outer ysep=0pt}
+
+% Title. Corner art: figures/ttn_corner_overlay.pdf from ttn_overlay.py (radial binary TTN, 128 legs).
+% Text positions match the ttn_preview_*.png renders (title centre at 54% of the height from the bottom).
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0] at (current page.north west)
+      {\includegraphics[width=\paperwidth]{figures/ttn_corner_overlay.pdf}};
+    \node[anchor=center,font=\rmfamily\bfseries\fontsize{21}{25}\selectfont,text=ink]
+      at ([yshift=.04\paperheight]current page.center) {Toy models of learning dynamics};
+    \node[anchor=center,font=\sffamily\fontsize{9.5}{12}\selectfont,text=ink]
+      at ([yshift=-.07\paperheight]current page.center) {from deep linear networks to fully connected networks};
+  \end{tikzpicture}
+\end{frame}
+
+% Landscape of theory directions, one click per page:
+%   1 title | 2 data | 3 + Simplex logo | 4 estimation | 5 + ARC logo | 6 behavior and dynamics
+%   7 the first two items and both logos recede, the third (the talk's direction) turns semi-bold.
+% Logos sit on the right margin, vertically centred on their item's line (\rowmark records the line).
+% Sources: figures/logos/simplex.png is the fractal triangle cropped from simplexaisafety.com/assets/og-image.png;
+% figures/logos/arc.png is the robot-arm icon alignment.org uses as its site icon (ARC has no logo), recoloured to ink.
+\begin{frame}{(Some) types of theoretical alignment}
+  \vspace{8mm}
+  \begin{itemize}\setlength{\itemsep}{7mm}\large
+    \recedeitem<2->{7}{\rowmark{rdata}Theories of \kw{data}}{\rowmark{rdata}Theories of data}
+    \recedeitem<4->{7}{\rowmark{rest}Theories of \kw{estimation}}{\rowmark{rest}Theories of estimation}
+    \item<6-> \alt<7->{{\semibf Theories of \kw{behavior} and \kw{dynamics}}}%
+                      {Theories of \kw{behavior} and \kw{dynamics}}
+  \end{itemize}
+  \alt<7->{\def\logoopacity{0.3}}{\def\logoopacity{1}}%
+  \begin{tikzpicture}[remember picture,overlay,
+      logo/.style={anchor=east,inner sep=0,opacity=\logoopacity}]
+    \only<3->{\node[logo] at ([xshift=-14mm,yshift=1.7mm]current page.east |- rdata)
+      {\includegraphics[height=8mm]{figures/logos/simplex.png}};}
+    \only<5->{\node[logo] at ([xshift=-14mm,yshift=1.7mm]current page.east |- rest)
+      {\includegraphics[height=8mm]{figures/logos/arc.png}};}
+  \end{tikzpicture}
+\end{frame}
+
+% The interesting-solvable tradeoff (spectrum of models), one click per page:
+%   1 the arrow alone | 2 neural networks (right end, with a one-hidden-layer net)
+%   3 deep linear networks (left end, with f(x) = W_L ... W_1 x)
+%   4 alternating gradient flows at 75%, below the line, with a loss staircase
+%   5 tree tensor networks at 30%, above the line, with an eight-leaf TTN
+% The arrow is centred on the page both ways. Intermediate models: tick on the arrow, label next to it,
+% picture beyond the label; the two alternate sides so neither collides with the other or an end label
+% (end labels sit on the side opposite their nearest intermediate model).
+\begin{frame}[t]{The interesting-solvable tradeoff}
+  \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+      tick/.style={draw=ink,line width=0.8pt},
+      endlabel/.style={font=\sffamily\large,text=ink},
+      midlabel/.style={font=\sffamily\normalsize,text=ink}]
+    \def\L{13}                                       % arrow length; positions below are fractions of it
+    \begin{scope}[shift={([xshift=-6.5cm]current page.center)}]
+    \draw[{Latex[length=3.2mm]}-{Latex[length=3.2mm]},draw=ink,line width=1.1pt] (0,0) -- (\L,0);
+
+    \node<3->[endlabel,anchor=north west] at (0,-0.35) {Deep linear networks};
+    \node<3->[anchor=north west,text=ink] at (0.05,-1.15) {$f(\mathbf{x}) = \mathbf{W}_L \cdots \mathbf{W}_2 \mathbf{W}_1 \mathbf{x}$};
+    \node<2->[endlabel,anchor=south east] at (\L,0.35) {Neural networks};
+    % Canonical one-hidden-layer network above the label: 3 inputs -> 4 hidden -> 1 output, fully connected,
+    % shaded teal (input) to blue (output) like the TTN's leaves-to-root.
+    \only<2->{
+      \begin{scope}[shift={(\L-1.25,1.75)},line width=0.4pt]
+        \foreach \i in {1,2,3} {\coordinate (in\i) at (-1.05,{(2-\i)*0.42});}
+        \foreach \h in {1,...,4} {\coordinate (hid\h) at (0,{(2.5-\h)*0.36});}
+        \coordinate (out) at (1.05,0);
+        \foreach \i in {1,2,3} {\foreach \h in {1,...,4} {\draw[secondary] (in\i) -- (hid\h);}}
+        \foreach \h in {1,...,4} {\draw[secondary] (hid\h) -- (out);}
+        \foreach \i in {1,2,3} {\node[atensor,fill=cbaiteal] at (in\i) {};}
+        \foreach \h in {1,...,4} {\node[atensor,fill=cbaiblue!45!cbaiteal] at (hid\h) {};}
+        \node[atensor,fill=cbaiblue] at (out) {};
+      \end{scope}
+    }
+
+    % Alternating gradient flows at 75%, below: loss falls in steps, one plateau per saddle.
+    % Each step is a logistic sigma(z) with z clipped to |z| <= 9 so pgfmath's exp cannot overflow.
+    \only<4->{
+      \pgfmathsetmacro{\xa}{0.75*\L}
+      \draw[tick] (\xa,-0.15) -- (\xa,0.15);
+      \node[midlabel,anchor=north] at (\xa,-0.3) {Alternating gradient flows};
+      \begin{scope}[shift={(\xa-1.45,-3.15)},x=1cm,y=1cm]
+        \draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (0,0) -- (0,2.05);
+        \draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (0,0) -- (2.9,0);
+        \node[font=\sffamily\scriptsize,text=secondary,anchor=south,rotate=90] at (-0.05,1.0) {loss};
+        \node[font=\sffamily\scriptsize,text=secondary,anchor=north] at (1.45,-0.02) {time};
+        \draw[cbaiblue,line width=1.4pt,domain=0.05:2.75,samples=240] plot (\x,
+          {1.85 - 0.75/(1+exp(-max(min((\x-0.55)/0.035,9),-9)))
+                - 0.5/(1+exp(-max(min((\x-1.35)/0.035,9),-9)))
+                - 0.3/(1+exp(-max(min((\x-2.05)/0.035,9),-9)))});
+      \end{scope}
+    }
+
+    % Tree tensor networks at 30%, above: an eight-leaf binary tree (the shape of ctn/ttn.py), legs pointing down.
+    \only<5->{
+      \pgfmathsetmacro{\xt}{0.30*\L}
+      \draw[tick] (\xt,-0.15) -- (\xt,0.15);
+      \node[midlabel,anchor=south] at (\xt,0.3) {Tree tensor networks};
+      \begin{scope}[shift={(\xt,0.95)},x=0.4cm,y=0.44cm,line width=0.8pt,draw=ink]
+        \foreach \k in {0,...,7} {\draw ({\k-3.5},0) -- ({\k-3.5},0.45);}           % physical legs
+        \foreach \k in {0,...,3} {\coordinate (a\k) at ({2*\k-3},0.95);}
+        \foreach \k in {0,...,1} {\coordinate (b\k) at ({4*\k-2},1.85);}
+        \coordinate (c) at (0,2.75);
+        \foreach \k in {0,...,3} {\draw ({2*\k-3.5},0.45) -- (a\k) -- ({2*\k-2.5},0.45);}
+        \draw (a0) -- (b0) -- (a1);  \draw (a2) -- (b1) -- (a3);  \draw (b0) -- (c) -- (b1);
+        \foreach \k in {0,...,3} {\node[atensor,fill=cbaiteal] at (a\k) {};}
+        \foreach \k in {0,...,1} {\node[atensor,fill=cbaiblue!45!cbaiteal] at (b\k) {};}
+        \node[atensor,fill=cbaiblue] at (c) {};
+      \end{scope}
+    }
+    \end{scope}
+  \end{tikzpicture}
+\end{frame}
+
+% Word2Vec is a deep linear network, one click per page:
+%   1 title | 2 a real text8 window around "king" as token blocks, and word2vec as a two-tensor chain:
+%   king -> W_e -> embedding -> W_u -> context words | 3 f(e_i) = W_u W_e e_i
+%   4 man/woman/king/queen in the learned embeddings | 5 the loss staircase of the same training run
+% All data come from word2vec_text8.py (text8, V = 5000, d = 100, Karkada et al. 2025 target M*, tied W_u = W_e^T,
+% small-init gradient descent): figures/w2v_window.tex, figures/w2v_analogy.tex, figures/w2v_loss.dat.
+% Colours follow the tensor-network slides: input teal, middle tensor mixed, output blue.
+\input{figures/w2v_analogy.tex}
+\begin{frame}[t]{Word2Vec is a deep linear network}
+  \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+      leg/.style={draw=ink,line width=1pt},
+      big/.style={atensor,minimum size=12pt},
+      lbl/.style={text=ink,font=\small},
+      formula/.style={anchor=base,text=ink,font=\Large}]
+    \colorlet{mid}{cbaiblue!45!cbaiteal}
+    \begin{scope}[shift={(current page.south west)}]     % page coordinates in cm, 16 x 9
+    \def\cL{4.4} \def\cR{11.6}
+
+    % the context window around the first "the king of england" in text8 (word2vec_text8.py writes it to
+    % figures/w2v_window.tex as a check): centre word teal, context words blue
+    \only<2->{
+      \node[tok=cbaiteal,line width=1.2pt] (wk) at (\cL,6.45) {king};   % "with the" and "of england" have
+      \node[tok=cbaiblue,left=3pt of wk] (w2) {the};                    % similar widths, so centring the
+      \node[tok=cbaiblue,left=3pt of w2] {with};                        % centre word centres the row
+      \node[tok=cbaiblue,right=3pt of wk] (w4) {of};
+      \node[tok=cbaiblue,right=3pt of w4] {england};
+      % word2vec as a chain: centre word -> W_e -> embedding -> W_u -> scores for context words
+      \node[tok=cbaiteal,line width=1.2pt] (in) at (\cL-2.25,4.3) {king};
+      \draw[leg] (in.east) -- (\cL-0.85,4.3) -- (\cL+0.45,4.3) -- (\cL+1.15,4.3);
+      \node[big,fill=mid] at (\cL-0.85,4.3) {};
+      \node[big,fill=cbaiblue] at (\cL+0.45,4.3) {};
+      \node[lbl,anchor=north] at (\cL-0.85,4.05) {$\mathbf{W}_e$};
+      \node[lbl,anchor=north] at (\cL+0.45,4.05) {$\mathbf{W}_u$};
+      \node[font=\footnotesize,text=secondary,anchor=south] at (\cL-0.2,4.38) {embedding};
+      \foreach \w/\k in {with/0,the/1,of/2,england/3}
+        {\node[tok=cbaiblue,anchor=west] (c\k) at (\cL+1.4,{4.3+0.81-0.54*\k}) {\w};}
+      \draw[decorate,decoration={brace,amplitude=3pt,mirror},draw=secondary,line width=0.6pt]
+        (\cL+1.2,5.28) -- (\cL+1.2,3.32);
+    }
+    \node<3->[formula] at (\cL,2.45) {$f(\textcolor{cbaiteal}{\mathbf{e}_i}) =
+      \textcolor{cbaiblue}{\mathbf{W}_u}\,\textcolor{mid}{\mathbf{W}_e}\,\textcolor{cbaiteal}{\mathbf{e}_i}$};
+
+    % analogy: the four words in the plane of the mean gender offset (x) and mean royalty offset (y)
+    \only<4->{
+      \begin{scope}[shift={(\cR-0.1,5.5)},x=1.75cm,y=0.72cm]
+        \foreach \w/\c in {man/cbaiteal,woman/cbaiteal,king/cbaiblue,queen/cbaiblue}
+          {\node[tok=\c] (a\w) at (\csname wordvec\w\endcsname) {\w};}
+        \draw[-{Latex[length=2mm]},draw=ink,line width=0.9pt,shorten <=2pt,shorten >=2pt] (aman) -- (awoman);
+        \draw[-{Latex[length=2mm]},draw=ink,line width=0.9pt,shorten <=2pt,shorten >=2pt] (aking) -- (aqueen);
+        \draw[draw=secondary,line width=0.6pt,dash pattern=on 2pt off 2pt,shorten <=2pt,shorten >=2pt] (aman) -- (aking);
+        \draw[draw=secondary,line width=0.6pt,dash pattern=on 2pt off 2pt,shorten <=2pt,shorten >=2pt] (awoman) -- (aqueen);
+      \end{scope}}
+
+    % loss staircase of the same run (figures/w2v_loss.dat is already scaled to the unit box)
+    \only<5->{
+      \begin{scope}[shift={(\cR-2.1,1.25)},x=4.2cm,y=1.9cm]
+        \draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (0,0) -- (0,1.1);
+        \draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (0,0) -- (1.05,0);
+        \node[font=\sffamily\scriptsize,text=secondary,anchor=south,rotate=90] at (-0.01,0.5) {loss};
+        \node[font=\sffamily\scriptsize,text=secondary,anchor=north] at (0.5,-0.01) {time};
+        \draw[cbaiblue,line width=1.4pt,line join=round] plot file {figures/w2v_loss.dat};
+      \end{scope}}
+    \end{scope}
+  \end{tikzpicture}
+\end{frame}
+
+% Tensor networks?, one click per page:
+%   1 title | 2 matvec diagram | 3 M_ij v_j | 4 matmul diagram | 5 A_ij B_jk
+%   6 contraction through an order-4 tensor | 7 A_ij T_jklm B_kn
+%   8 three-layer tree tensor network (7 tensors, output leg o) | 9 C_oab A_acd B_bef D_ijc E_kld F_mne G_pqf
+% Two columns, symmetric about the page centre: diagrams are centred on \cL, formulas on \cR. Tensor colours
+% match the letters in the formulas; a bond joining two tensors is a repeated (summed) index, a free leg is an
+% index of the result.
+\begin{frame}[t]{Tensor networks?}
+  \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+      leg/.style={draw=ink,line width=1pt},
+      big/.style={atensor,minimum size=12pt},
+      idx/.style={font=\footnotesize,text=secondary,inner sep=1pt},
+      formula/.style={anchor=base,text=ink,font=\Large}]
+    \begin{scope}[shift={(current page.south west)}]     % page coordinates in cm, 16 x 9
+    \def\cL{4.8}    % centre line of the diagram column
+    \def\cR{11.2}   % centre line of the formula column
+    % intro diagrams: free legs 0.55, bonds 1.2; each diagram is centred on \cL
+
+    % matrix times vector: M_ij v_j (width 1.75)
+    \only<2->{
+      \begin{scope}[shift={({\cL-0.875},6.4)}]
+        \draw[leg] (0,0) -- (1.75,0);
+        \node[idx,anchor=south] at (0.27,0.1) {$i$};
+        \node[idx,anchor=south] at (1.15,0.1) {$j$};
+        \node[big,fill=cbaiblue] at (0.55,0) {};
+        \node[big,fill=cbaiteal] at (1.75,0) {};
+      \end{scope}}
+    \node<3->[formula] at (\cR,6.4-0.18) {$\textcolor{cbaiblue}{M}_{ij}\,\textcolor{cbaiteal}{v}_{j}$};
+
+    % matrix times matrix: A_ij B_jk (width 2.3)
+    \only<4->{
+      \begin{scope}[shift={({\cL-1.15},5.4)}]
+        \draw[leg] (0,0) -- (2.3,0);
+        \node[idx,anchor=south] at (0.27,0.1) {$i$};
+        \node[idx,anchor=south] at (1.15,0.1) {$j$};
+        \node[idx,anchor=south] at (2.03,0.1) {$k$};
+        \node[big,fill=cbaiblue] at (0.55,0) {};
+        \node[big,fill=cbaiteal] at (1.75,0) {};
+      \end{scope}}
+    \node<5->[formula] at (\cR,5.4-0.18) {$\textcolor{cbaiblue}{A}_{ij}\,\textcolor{cbaiteal}{B}_{jk}$};
+
+    % two matrices contracted into an order-4 tensor T, legs j, k sideways, l up, m down (width 3.5)
+    \only<6->{
+      \begin{scope}[shift={({\cL-1.75},4.2)}]
+        \draw[leg] (0,0) -- (3.5,0);
+        \draw[leg] (1.75,-0.6) -- (1.75,0.6);
+        \node[idx,anchor=south] at (0.27,0.1) {$i$};
+        \node[idx,anchor=south] at (1.15,0.1) {$j$};
+        \node[idx,anchor=south] at (2.35,0.1) {$k$};
+        \node[idx,anchor=south] at (3.23,0.1) {$n$};
+        \node[idx,anchor=west] at (1.8,0.48) {$l$};
+        \node[idx,anchor=west] at (1.8,-0.48) {$m$};
+        \node[big,fill=cbaiblue] at (0.55,0) {};
+        \node[big,fill=ink] at (1.75,0) {};
+        \node[big,fill=cbaiteal] at (2.95,0) {};
+      \end{scope}}
+    \node<7->[formula] at (\cR,4.2-0.18) {$\textcolor{cbaiblue}{A}_{ij}\,T_{jklm}\,\textcolor{cbaiteal}{B}_{kn}$};
+
+    % three-layer binary tree tensor network: root C (output leg o) -> A, B -> leaves D, E, F, G, each leaf with two
+    % physical legs. The eight physical legs and o stay free, bonds a-f are summed. Shaded teal (leaves) to blue
+    % (root) as on the spectrum slide. The formula's two lines sit level with the top two layers and the leaves.
+    \colorlet{mid}{cbaiblue!45!cbaiteal}
+    \only<8->{
+      \begin{scope}[shift={(\cL,1.45)}]
+        \draw[leg] (0,1.3) -- (0,1.75);
+        \draw[leg] (-1.2,0.65) -- (0,1.3) -- (1.2,0.65);
+        \foreach \m in {-1.2,1.2} {\draw[leg] (\m-0.6,0) -- (\m,0.65) -- (\m+0.6,0);}
+        \foreach \x in {-1.8,-0.6,0.6,1.8} {\draw[leg] (\x-0.25,-0.55) -- (\x,0) -- (\x+0.25,-0.55);}
+        \node[idx,anchor=west] at (0.05,1.62) {$o$};
+        \node[idx,anchor=south east] at (-0.6,1.0) {$a$};
+        \node[idx,anchor=south west] at (0.6,1.0) {$b$};
+        \node[idx,anchor=east] at (-1.6,0.45) {$c$};
+        \node[idx,anchor=west] at (-0.78,0.45) {$d$};
+        \node[idx,anchor=east] at (0.78,0.45) {$e$};
+        \node[idx,anchor=west] at (1.7,0.47) {$f$};
+        \foreach \x/\l in {-2.05/i,-1.55/j,-0.85/k,-0.35/l,0.35/m,0.85/n,1.55/p,2.05/q}
+          {\node[idx,anchor=north] at (\x,-0.58) {$\l$};}
+        \foreach \x in {-1.8,-0.6,0.6,1.8} {\node[big,fill=cbaiteal] at (\x,0) {};}
+        \foreach \m in {-1.2,1.2} {\node[big,fill=mid] at (\m,0.65) {};}
+        \node[big,fill=cbaiblue] at (0,1.3) {};
+      \end{scope}}
+    \node<9->[formula] at (\cR,2.45-0.18)
+      {$\textcolor{cbaiblue}{C}_{oab}\,\textcolor{mid}{A}_{acd}\,\textcolor{mid}{B}_{bef}$};
+    \node<9->[formula] at (\cR,1.45-0.18)
+      {$\textcolor{cbaiteal}{D}_{ijc}\,\textcolor{cbaiteal}{E}_{kld}\,\textcolor{cbaiteal}{F}_{mne}\,\textcolor{cbaiteal}{G}_{pqf}$};
+    \end{scope}
+  \end{tikzpicture}
+\end{frame}
+
+% TTNs generalize DLNs, one click per page:
+%   1 title | 2 deep linear network as a vertical chain (output on top, input x at the bottom, \vdots for depth L)
+%   3 W_L W_{L-1} ... W_2 W_1 x under it | 4 two-layer tree tensor network on four inputs | 5 its contraction
+% Two columns (\cL, \cR), like the previous slide. Both diagrams have the input row at the same height and both
+% formulas share a baseline; colours run teal (inputs) -> blue (output end), as on the spectrum slide.
+% A DLN is a TTN in which every tensor has a single child.
+\begin{frame}[t]{TTNs generalize DLNs}
+  \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+      leg/.style={draw=ink,line width=1pt},
+      node/.style={atensor,minimum size=11pt},
+      lbl/.style={anchor=east,text=ink,font=\small},
+      idx/.style={font=\footnotesize,text=secondary,inner sep=1pt},
+      formula/.style={anchor=base,text=ink,font=\Large}]
+    \colorlet{mid}{cbaiblue!45!cbaiteal}
+    \begin{scope}[shift={(current page.south west)}]     % page coordinates in cm, 16 x 9
+    \def\cL{4.4} \def\cR{11.6}   % a little wider apart than the previous slide: the tree formula is long
+    \def\yx{2.75}   % input row, shared by both diagrams
+    \def\yf{1.6}    % formula baseline, shared by both formulas
+
+    % deep linear network: output leg, W_L, W_{L-1}, (gap), W_2, W_1, input vector x
+    \only<2->{
+      \begin{scope}[shift={(\cL,0)}]
+        \draw[leg] (0,6.9) -- (0,5.35);
+        \draw[leg] (0,4.55) -- (0,\yx);
+        \node[text=ink] at (0,4.98) {$\vdots$};
+        \foreach \y/\c/\n in {6.4/cbaiblue/{\mathbf{W}_L}, 5.65/mid/{\mathbf{W}_{L-1}},
+                              4.25/mid/{\mathbf{W}_2}, 3.5/mid/{\mathbf{W}_1}} {
+          \node[node,fill=\c] at (0,\y) {};
+          \node[lbl] at (-0.3,\y) {$\n$};}
+        \node[node,fill=cbaiteal] at (0,\yx) {};
+        \node[lbl] at (-0.3,\yx) {$\mathbf{x}$};
+      \end{scope}}
+    \node<3->[formula] at (\cL,\yf) {$\textcolor{cbaiblue}{\mathbf{W}_L}\,\textcolor{mid}{\mathbf{W}_{L-1}}\cdots
+      \textcolor{mid}{\mathbf{W}_2}\,\textcolor{mid}{\mathbf{W}_1}\,\textcolor{cbaiteal}{\mathbf{x}}$};
+
+    % tree tensor network: root C (output leg o) -> A, B -> four input vectors x^1..x^4 on legs i, j, k, l
+    \only<4->{
+      \begin{scope}[shift={(\cR,0)}]
+        \draw[leg] (0,4.85) -- (0,5.4);
+        \draw[leg] (-1,3.75) -- (0,4.85) -- (1,3.75);
+        \foreach \m in {-1,1} {\draw[leg] (\m-0.5,\yx) -- (\m,3.75) -- (\m+0.5,\yx);}
+        \node[idx,anchor=west] at (0.05,5.27) {$o$};
+        \node[idx,anchor=south east] at (-0.52,4.33) {$a$};
+        \node[idx,anchor=south west] at (0.52,4.33) {$b$};
+        \node[idx,anchor=east] at (-1.3,3.25) {$i$};
+        \node[idx,anchor=west] at (-0.7,3.25) {$j$};
+        \node[idx,anchor=east] at (0.7,3.25) {$k$};
+        \node[idx,anchor=west] at (1.3,3.25) {$l$};
+        \foreach \m in {-1,1} {\node[node,fill=mid] at (\m,3.75) {};}
+        \node[node,fill=cbaiblue] at (0,4.85) {};
+        \foreach \x in {-1.5,-0.5,0.5,1.5} {\node[node,fill=cbaiteal] at (\x,\yx) {};}
+      \end{scope}}
+    \node<5->[formula] at (\cR,\yf) {$\textcolor{cbaiblue}{C}_{oab}\,\textcolor{mid}{A}_{aij}\,\textcolor{mid}{B}_{bkl}\,
+      \textcolor{cbaiteal}{x}^{1}_{i}\,\textcolor{cbaiteal}{x}^{2}_{j}\,\textcolor{cbaiteal}{x}^{3}_{k}\,\textcolor{cbaiteal}{x}^{4}_{l}$};
+    \end{scope}
+  \end{tikzpicture}
+\end{frame}
+
+\end{document}
