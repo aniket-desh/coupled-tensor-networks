@@ -1,0 +1,4 @@
+cooc+eig 9s  top eigenvalues of M*: [1083.   815.2  751.8  648.   610.   550.8  477.7  420.2]  lam_d 147.3  #positive 2487
+lr 4.62e-05  steps 5708
+train 18s  loss 18668878.0 -> 16722506.0  (floor for rank 100: 16720383.0)
+king - man + woman -> ['throne', 'queen', 'princess', 'prince', 'heir']   cos(woman-man, queen-king) = 0.36  analogy accuracy 0.497 on 2352 questions
