@@ -1,0 +1,61 @@
+% Icons for the "Bridging the gap" slide: interpretability tools by the interp island.
+% Each macro draws path commands in local coordinates centred at (0,0), inside a
+% tikzpicture, and fits a box about 1.9 cm wide x 1.5 cm tall. Place with
+%   \begin{scope}[shift={(x,y)}]\bridgesae\end{scope}
+% Needs tikz with arrows.meta, and the colours cbaiblue, cbaiteal, ink, secondary.
+% \bridgepersonavector also needs \bridgeface{<1|0>} (defined elsewhere).
+
+% Sparse autoencoder: a short dense activation column, a long hidden column with
+% three active features, and a short reconstruction column.
+\newcommand{\bridgesae}{%
+  \begin{scope}[line join=round]
+    % expand and contract wedges; columns are 0.15 wide at x = -0.8, 0, 0.8
+    \fill[cbaiblue!16] (-0.725,0.30) -- (-0.075,0.675) -- (-0.075,-0.675) -- (-0.725,-0.30) -- cycle;
+    \fill[cbaiblue!16] (0.725,0.30) -- (0.075,0.675) -- (0.075,-0.675) -- (0.725,-0.30) -- cycle;
+    % input activations: four cells, all partly on
+    \foreach \i/\t in {0/55, 1/25, 2/70, 3/40}
+      \filldraw[draw=ink, line width=0.4pt, fill=cbaiblue!\t]
+        (-0.875,{0.30-0.15*(\i+1)}) rectangle ++(0.15,0.15);
+    % reconstruction: the same four cells
+    \foreach \i/\t in {0/55, 1/25, 2/70, 3/40}
+      \filldraw[draw=ink, line width=0.4pt, fill=cbaiblue!\t]
+        (0.725,{0.30-0.15*(\i+1)}) rectangle ++(0.15,0.15);
+    % hidden features: nine cells, three active
+    \foreach \i in {0,...,8}
+      \filldraw[draw=ink, line width=0.4pt, fill=white]
+        (-0.075,{0.675-0.15*(\i+1)}) rectangle ++(0.15,0.15);
+    \foreach \i in {1,4,7}
+      \filldraw[draw=ink, line width=0.4pt, fill=cbaiblue]
+        (-0.075,{0.675-0.15*(\i+1)}) rectangle ++(0.15,0.15);
+  \end{scope}%
+}
+
+% Linear probe: two classes of points, the separating line, and its normal.
+% The line runs along (0.6,0.8); the probe direction is the normal (-0.8,0.6).
+\newcommand{\bridgeprobe}{%
+  \begin{scope}
+    \foreach \x/\y in {-0.80/0.10, -0.62/0.42, -0.70/-0.22, -0.45/0.62, -0.52/-0.02,
+                       -0.22/0.58, -0.86/-0.48, -0.60/-0.50, 0.05/0.66, -0.85/0.60, -0.35/-0.22}
+      \fill[cbaiblue] (\x,\y) circle[radius=0.045];
+    \foreach \x/\y in {0.80/-0.10, 0.62/-0.45, 0.40/-0.62, 0.30/-0.10, 0.55/0.20,
+                       0.85/0.45, 0.10/-0.45, 0.86/-0.60, 0.45/-0.28, 0.05/-0.68, 0.72/0.64}
+      \filldraw[draw=ink, line width=0.5pt, fill=white] (\x,\y) circle[radius=0.045];
+    \draw[ink, line width=0.7pt, line cap=round] (-0.51,-0.68) -- (0.51,0.68);
+    \draw[cbaiblue, line width=0.9pt, -{Latex[length=1.8mm,width=1.4mm]}] (0,0) -- (-0.44,0.33);
+  \end{scope}%
+}
+
+% Persona vector: a direction in activation space from one persona to another.
+\newcommand{\bridgepersonavector}{%
+  \begin{scope}
+    % faint cloud of activations around the direction
+    \foreach \x/\y in {-0.36/0.24, -0.12/0.38, 0.10/0.52, -0.42/0.48, -0.60/0.18, -0.78/0.42,
+                       -0.20/-0.42, 0.02/-0.20, 0.25/-0.38, 0.48/-0.12, 0.60/-0.42, 0.80/-0.20,
+                       0.20/-0.62, -0.10/-0.66, 0.32/0.50, -0.22/0.62, 0.45/-0.62, -0.55/0.64,
+                       0.84/-0.56, -0.86/0.08, 0.30/-0.08, -0.20/0.10}
+      \fill[cbaiblue!38] (\x,\y) circle[radius=0.035];
+    \draw[cbaiblue, line width=1.1pt, -{Latex[length=2.1mm,width=1.7mm]}] (-0.44,-0.27) -- (0.45,0.275);
+    \begin{scope}[shift={(-0.70,-0.43)}, scale=0.7]\bridgeface{1}\end{scope}
+    \begin{scope}[shift={(0.70,0.43)}, scale=0.7]\bridgeface{0}\end{scope}
+  \end{scope}%
+}

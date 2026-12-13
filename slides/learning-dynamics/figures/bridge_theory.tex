@@ -1,0 +1,87 @@
+% Icons for the theory island of the closing slide ("Bridging the gap"). Each macro draws inside a tikzpicture in
+% local coordinates centred at (0,0), in cm at the default scale, and fits in about 1.9 cm x 1.5 cm:
+%   \bridgebelief     belief-state geometry: the Mess3 fractal in the 2-simplex (1.70 x 1.47 cm)
+%   \bridgettn        a three-layer binary tree tensor network, 7 cores, 4 input legs (1.70 x 1.44 cm)
+%   \bridgepersonas   a happy and an angry face side by side (1.56 x 0.72 cm)
+%   \bridgeface{1|0}  one face of radius 0.3 at the origin, 1 = happy, 0 = angry; all coordinates are unitless,
+%                     so it shrinks inside scope[scale=...]
+% Use as \begin{scope}[shift={(x,y)}]\bridgebelief\end{scope}. \input this file after the deck's colours cbaiblue,
+% cbaiteal, ink and secondary are defined. No text inside the icons.
+
+% --- belief-state geometry ---------------------------------------------------------------------------------------
+% figures/bridge_mess3.dat comes from bridge_mess3.py: one belief state per line as "x y w0 w1 w2", with (x,y) in a
+% triangle of circumradius 1 centred at the origin and integer colour weights w_i (belief in state i, stretched to
+% 0..100 over the set and rounded to a coarse step), sorted so that equal weights are consecutive. Each dot is the
+% mix of the three corner colours with those weights, the palette's version of the usual RGB colouring of the simplex.
+% The file is read line by line (lines starting with # are skipped). A dot is a 0.05pt stroke with a round cap,
+% which PDF paints as a disc of diameter \bridgemessdiameter (not zero length: macOS Preview drops zero-length
+% subpaths, so the fractal vanished there), and all dots of one colour share one path; this
+% keeps the icon at about 25 kB per page and a fraction of a second to typeset.
+\colorlet{bridgemessa}{cbaiteal!82!ink}   % corner of state 0, bottom left
+\colorlet{bridgemessb}{cbaiblue}          % corner of state 1, bottom right
+\colorlet{bridgemessc}{ink!88}            % corner of state 2, top
+\newcommand{\bridgemessdiameter}{0.45pt}
+\newread\bridgemessfile
+\def\bridgemessdot#1 #2 #3 #4 #5 {%
+  \def\bridgemessmix{rgb:bridgemessa,#3;bridgemessb,#4;bridgemessc,#5}%
+  \ifx\bridgemessmix\bridgemesslast\else                  % new colour: paint the dots collected so far
+    \pgfusepath{stroke}\pgfsetstrokecolor{\bridgemessmix}\let\bridgemesslast\bridgemessmix
+  \fi
+  \pgfpathmoveto{\pgfqpointxy{#1}{#2}}\pgfpathlineto{\pgfpointadd{\pgfqpointxy{#1}{#2}}{\pgfqpoint{0.05pt}{0pt}}}}
+\def\bridgemesspar{\par}
+\def\bridgemessread{%
+  \unless\ifeof\bridgemessfile
+    \read\bridgemessfile to\bridgemessline
+    \ifx\bridgemessline\empty\else\ifx\bridgemessline\bridgemesspar\else
+      \expandafter\bridgemessdot\bridgemessline
+    \fi\fi
+    \expandafter\bridgemessread
+  \fi}
+\newcommand{\bridgebelief}{%
+  \begin{scope}[shift={(0,-0.245)},scale=0.98]   % circumradius 0.98 cm; the shift centres the bounding box
+    \draw[secondary,fill=white,line width=0.4pt,line join=round] (210:1) -- (330:1) -- (90:1) -- cycle;
+    \begingroup
+      \catcode`\#=14 \endlinechar=32
+      \pgfsetroundcap\pgfsetlinewidth{\bridgemessdiameter}\let\bridgemesslast\relax
+      \openin\bridgemessfile=figures/bridge_mess3.dat
+      \bridgemessread
+      \closein\bridgemessfile
+      \pgfusepath{stroke}
+    \endgroup
+  \end{scope}}
+
+% --- tree tensor network ------------------------------------------------------------------------------------------
+% Root on top with its output leg, two children, four leaves with one input leg each; teal at the leaves to blue at
+% the root, as on the deck's other tensor-network slides.
+\newcommand{\bridgettn}{%
+  \begin{scope}[line width=0.8pt,draw=ink,line cap=round,line join=round]
+    \draw (0,0.48) -- (0,0.72);                                               % output leg
+    \foreach \x in {-0.75,-0.25,0.25,0.75} {\draw (\x,-0.44) -- (\x,-0.72);}  % input legs
+    \draw (-0.75,-0.44) -- (-0.5,0.02) -- (-0.25,-0.44);
+    \draw (0.25,-0.44) -- (0.5,0.02) -- (0.75,-0.44);
+    \draw (-0.5,0.02) -- (0,0.48) -- (0.5,0.02);
+    \foreach \x in {-0.75,-0.25,0.25,0.75} {\draw[fill=cbaiteal,line width=0.5pt] (\x,-0.44) circle[radius=0.1];}
+    \foreach \x in {-0.5,0.5} {\draw[fill=cbaiblue!45!cbaiteal,line width=0.5pt] (\x,0.02) circle[radius=0.1];}
+    \draw[fill=cbaiblue,line width=0.5pt] (0,0.48) circle[radius=0.1];
+  \end{scope}}
+
+% --- personas -----------------------------------------------------------------------------------------------------
+% \bridgeface{1} happy, \bridgeface{0} angry: radius 0.3 at the origin, unitless coordinates throughout.
+\newcommand{\bridgeface}[1]{%
+  \begin{scope}[draw=ink,line cap=round,line join=round]
+    \ifnum#1=1
+      \draw[fill=cbaiteal!22,line width=0.7pt] (0,0) circle[radius=0.3];
+      \fill[ink] (-0.105,0.065) circle[radius=0.033] (0.105,0.065) circle[radius=0.033];
+      \draw[line width=0.7pt] (-0.135,-0.07) arc[start angle=205,end angle=335,radius=0.149];   % smile
+    \else
+      \draw[fill=cbaiblue!22,line width=0.7pt] (0,0) circle[radius=0.3];
+      \fill[ink] (-0.105,0.035) circle[radius=0.033] (0.105,0.035) circle[radius=0.033];
+      \draw[line width=0.7pt] (-0.175,0.165) -- (-0.055,0.105) (0.175,0.165) -- (0.055,0.105);  % brows
+      \draw[line width=0.7pt] (-0.115,-0.15) arc[start angle=145,end angle=35,radius=0.14];     % frown
+    \fi
+  \end{scope}}
+\newcommand{\bridgepersonas}{%
+  \begin{scope}[scale=1.2]
+    \begin{scope}[shift={(-0.35,0)}]\bridgeface{1}\end{scope}
+    \begin{scope}[shift={(0.35,0)}]\bridgeface{0}\end{scope}
+  \end{scope}}

@@ -5,7 +5,7 @@
 \documentclass[aspectratio=169,12pt]{beamer}
 \usepackage{fontspec}
 \usepackage{amsmath,graphicx,tikz}
-\usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning,calc}
 % Overlay-aware TikZ scopes: [visible on=<n->] hides (opacity 0) the scope before step n.
 \tikzset{invisible/.style={opacity=0},
   alt/.code args={<#1>#2#3}{\alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}},
@@ -46,10 +46,51 @@
 % Item that recedes to grey from overlay step #1 on: \recedeitem<n->{step}{text with \kw}{plain text}
 \newcommand<>{\recedeitem}[3]{\item#4[\alt<#1->{\color{faded}\arrowmark}{\color{ink}\arrowmark}]%
   \alt<#1->{{\color{faded}#3}}{#2}}
+% Feature tree (coupling slide): a one-layer TTN, root C over left and right cores L, R, drawn as rounded boxes.
+% Each feature is a coloured strand through the entries it uses (feature 1 blue, feature 2 teal). Argument: 0 for
+% independent features (two disjoint strands, i.e. two DLNs), 1 for a shared left entry (the strands meet in L).
+\newcommand{\ftC}{$C$}\newcommand{\ftL}{$L$}\newcommand{\ftR}{$R$}   % core labels, renamed per slide
+\newcommand{\featuretree}[1]{%
+  \foreach \c/\d in {cbaiblue/-0.18,cbaiteal/0.18} {                          % strands: legs and bonds
+    \draw[\c,line width=1.1pt] (\d,0.75) -- (\d,1.35);
+    \draw[\c,line width=1.1pt] (\d,0.75) -- (1.1+\d,-0.45) -- (1.1+\d,-1.05);
+    \ifnum#1=0 \draw[\c,line width=1.1pt] (\d,0.75) -- (-1.1+\d,-0.45) -- (-1.1+\d,-1.05);
+    \else      \draw[\c,line width=1.1pt] (\d,0.75) -- (-1.1,-0.45); \fi}
+  \ifnum#1=1 \draw[ink,line width=1.1pt] (-1.1,-0.45) -- (-1.1,-1.05); \fi
+  \foreach \p/\q in {0/0.75,-1.1/-0.45,1.1/-0.45}                             % cores drawn over the strands,
+    {\draw[draw=ink!55,fill=white,line width=0.6pt,rounded corners=3pt]       % so a strand enters a core
+       (\p-0.42,\q-0.21) rectangle (\p+0.42,\q+0.21);}                         % and ends at its entry
+  \node[font=\scriptsize,text=secondary,anchor=west] at (0.45,0.75) {\ftC};
+  \node[font=\scriptsize,text=secondary,anchor=east] at (-1.55,-0.45) {\ftL};
+  \node[font=\scriptsize,text=secondary,anchor=west] at (1.55,-0.45) {\ftR};
+  \foreach \c/\d in {cbaiblue/-0.18,cbaiteal/0.18} {                          % entries used by each feature
+    \fill[\c] (\d,0.75) circle (0.085);
+    \fill[\c] (1.1+\d,-0.45) circle (0.085);
+    \ifnum#1=0 \fill[\c] (-1.1+\d,-0.45) circle (0.085); \fi}
+  \ifnum#1=1                                                                   % the shared entry: half each colour
+    \fill[cbaiblue] (-1.1,-0.45) ++(90:0.1) arc[start angle=90,end angle=270,radius=0.1] -- cycle;
+    \fill[cbaiteal] (-1.1,-0.45) ++(-90:0.1) arc[start angle=-90,end angle=90,radius=0.1] -- cycle;
+    \node[font=\scriptsize,text=secondary,anchor=north] at (-1.1,-1.08) {shared};
+  \fi}
+% Word-group colours for the word2vec PCA panel, and a smaller token block for its labels
+\colorlet{pcacolfamily}{cbaiblue}
+\colorlet{pcacolcountries}{cbaiteal}
+\colorlet{pcacolnumbers}{ink!75}
+\colorlet{pcacolmonths}{cbaiblue!45!cbaiteal}
+\tikzset{pcatok/.style={font=\sffamily\scriptsize,inner xsep=2.5pt,inner ysep=1.8pt}}
 \newcommand{\rowmark}[1]{\tikz[remember picture,overlay]\coordinate (#1);}  % records a line's baseline
 \newfontface\semibf{DejaVu Sans}[FakeBold=1.5]   % "a little" bolder than regular, lighter than DejaVu Bold
 \hypersetup{pdftitle={Toy models of learning dynamics},pdfauthor={}}
 
+% Closing slide art (Bridging the gap), drawn by bridge_*.tex: islands, boats and waves; theory icons (Mess3 belief
+% fractal from bridge_mess3.py, TTN, persona faces); interp icons (SAE, probe, persona vector). Inputs after the colours.
+\input{figures/bridge_islands.tex}
+\input{figures/bridge_theory.tex}
+\input{figures/bridge_interp.tex}
+% References: a small grey block in the bottom-left corner, shown on overlay(s) #1 of the frame.
+\newcommand{\refblock}[2]{\only<#1>{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south west,align=left,inner sep=0,font=\sffamily\fontsize{5.5}{6.8}\selectfont,text=secondary]
+    at ([xshift=5mm,yshift=3.5mm]current page.south west) {#2};\end{tikzpicture}}}
 \begin{document}
 \tnsetup{tensorsize=9.5pt, xscale=1, yscale=1, outer xsep=0pt, outer ysep=0pt}
 
@@ -62,7 +103,7 @@
     \node[anchor=center,font=\rmfamily\bfseries\fontsize{21}{25}\selectfont,text=ink]
       at ([yshift=.04\paperheight]current page.center) {Toy models of learning dynamics};
     \node[anchor=center,font=\sffamily\fontsize{9.5}{12}\selectfont,text=ink]
-      at ([yshift=-.07\paperheight]current page.center) {from deep linear networks to fully connected networks};
+      at ([yshift=-.07\paperheight]current page.center) {towards theoretically informed interpretability};
   \end{tikzpicture}
 \end{frame}
 
@@ -162,16 +203,23 @@
     }
     \end{scope}
   \end{tikzpicture}
+  \refblock{5}{Saxe, McClelland \& Ganguli, ICLR 2014\\
+    Kunin et al., NeurIPS 2025\\
+    Furman, W\"aldchen, Bei \& Hodgkinson, arXiv:2609.13057 (2026)}
 \end{frame}
 
 % Word2Vec is a deep linear network, one click per page:
 %   1 title | 2 a real text8 window around "king" as token blocks, and word2vec as a two-tensor chain:
 %   king -> W_e -> embedding -> W_u -> context words | 3 f(e_i) = W_u W_e e_i
-%   4 man/woman/king/queen in the learned embeddings | 5 the loss staircase of the same training run
-% All data come from word2vec_text8.py (text8, V = 5000, d = 100, Karkada et al. 2025 target M*, tied W_u = W_e^T,
-% small-init gradient descent): figures/w2v_window.tex, figures/w2v_analogy.tex, figures/w2v_loss.dat.
+%   4 a 2D PCA of the learned embeddings of four word groups: similar words cluster
+%   5 (replaces 4) man/woman/king/queen in the plane of the gender and royalty offsets
+%   6 the loss staircase of the same training run
+% All data come from one run of word2vec_text8.py, v2000_d50 of the w2v-text8-big sweep (text8, V = 2000, d = 50,
+% Karkada et al. 2025 target M*, tied W_u = W_e^T, small-init gradient descent; see w2v-text8-big/README.md):
+% figures/w2v_window.tex, w2v_analogy.tex, w2v_loss.dat (plot_w2v_loss.py 0.14), w2v_pca.tex (w2v_pca.py).
 % Colours follow the tensor-network slides: input teal, middle tensor mixed, output blue.
 \input{figures/w2v_analogy.tex}
+\input{figures/w2v_pca.tex}
 \begin{frame}[t]{Word2Vec is a deep linear network}
   \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
       leg/.style={draw=ink,line width=1pt},
@@ -206,8 +254,21 @@
     \node<3->[formula] at (\cL,2.45) {$f(\textcolor{cbaiteal}{\mathbf{e}_i}) =
       \textcolor{cbaiblue}{\mathbf{W}_u}\,\textcolor{mid}{\mathbf{W}_e}\,\textcolor{cbaiteal}{\mathbf{e}_i}$};
 
+    % PCA of four word groups (each embedding unit-normalized, PCA fit on these 41 words): dots coloured by group,
+    % each group tagged with two of its own words as token blocks placed by hand beside the group's centre
+    \only<4>{
+      \begin{scope}[shift={(\cR,4.35)},x=2.4cm,y=2.0cm]   % alone on its click: the whole right column
+        \foreach \x/\y/\g/\w in \wordvecpca {
+          \fill[fill=pcacol\g] (\x,\y) circle (0.075cm);}
+        \foreach \g/\dx/\dy/\a/\b in {family/0.1/-0.66/king/mother, countries/0.85/0.0/france/china,
+                                      numbers/0.0/0.3/one/seven, months/0.0/-0.33/march/june} {
+          \coordinate (c) at ($(\csname wordvecpca\g\endcsname)+(\dx,\dy)$);
+          \node[tok=pcacol\g,pcatok,anchor=east] at ([xshift=-1pt]c) {\a};
+          \node[tok=pcacol\g,pcatok,anchor=west] at ([xshift=1pt]c) {\b};}
+      \end{scope}}
+
     % analogy: the four words in the plane of the mean gender offset (x) and mean royalty offset (y)
-    \only<4->{
+    \only<5->{
       \begin{scope}[shift={(\cR-0.1,5.5)},x=1.75cm,y=0.72cm]
         \foreach \w/\c in {man/cbaiteal,woman/cbaiteal,king/cbaiblue,queen/cbaiblue}
           {\node[tok=\c] (a\w) at (\csname wordvec\w\endcsname) {\w};}
@@ -218,7 +279,7 @@
       \end{scope}}
 
     % loss staircase of the same run (figures/w2v_loss.dat is already scaled to the unit box)
-    \only<5->{
+    \only<6->{
       \begin{scope}[shift={(\cR-2.1,1.25)},x=4.2cm,y=1.9cm]
         \draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (0,0) -- (0,1.1);
         \draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (0,0) -- (1.05,0);
@@ -228,6 +289,7 @@
       \end{scope}}
     \end{scope}
   \end{tikzpicture}
+  \refblock{6}{Rhee, Karkada \& Simon (2026), Deep linear networks are a surprisingly useful toy model of weight-space dynamics, learningmechanics.pub}
 \end{frame}
 
 % Tensor networks?, one click per page:
@@ -321,7 +383,9 @@
 
 % TTNs generalize DLNs, one click per page:
 %   1 title | 2 deep linear network as a vertical chain (output on top, input x at the bottom, \vdots for depth L)
-%   3 W_L W_{L-1} ... W_2 W_1 x under it | 4 two-layer tree tensor network on four inputs | 5 its contraction
+%   3 its contraction W^L_{o a_{L-1}} ... W^1_{a_1 i} x_i under it | 4 tree tensor network, 7 cores in three layers, two inputs per leaf
+%   5 its contraction (cores on one line, the eight inputs under it). Both formulas are in index notation: a bond is a repeated (summed) index, as on the
+%   tensor-network slide; the DLN's matrices are named W^l (layer as a superscript) so subscripts are free for indices.
 % Two columns (\cL, \cR), like the previous slide. Both diagrams have the input row at the same height and both
 % formulas share a baseline; colours run teal (inputs) -> blue (output end), as on the spectrum slide.
 % A DLN is a TTN in which every tensor has a single child.
@@ -331,7 +395,7 @@
       node/.style={atensor,minimum size=11pt},
       lbl/.style={anchor=east,text=ink,font=\small},
       idx/.style={font=\footnotesize,text=secondary,inner sep=1pt},
-      formula/.style={anchor=base,text=ink,font=\Large}]
+      formula/.style={anchor=base,text=ink,font=\large}]   % \large: the tree's seven cores fit one line
     \colorlet{mid}{cbaiblue!45!cbaiteal}
     \begin{scope}[shift={(current page.south west)}]     % page coordinates in cm, 16 x 9
     \def\cL{4.4} \def\cR{11.6}   % a little wider apart than the previous slide: the tree formula is long
@@ -344,35 +408,278 @@
         \draw[leg] (0,6.9) -- (0,5.35);
         \draw[leg] (0,4.55) -- (0,\yx);
         \node[text=ink] at (0,4.98) {$\vdots$};
-        \foreach \y/\c/\n in {6.4/cbaiblue/{\mathbf{W}_L}, 5.65/mid/{\mathbf{W}_{L-1}},
-                              4.25/mid/{\mathbf{W}_2}, 3.5/mid/{\mathbf{W}_1}} {
+        \foreach \y/\c/\n in {6.4/cbaiblue/{W^{L}}, 5.65/mid/{W^{L-1}}, 4.25/mid/{W^{2}}, 3.5/mid/{W^{1}}} {
           \node[node,fill=\c] at (0,\y) {};
           \node[lbl] at (-0.3,\y) {$\n$};}
         \node[node,fill=cbaiteal] at (0,\yx) {};
-        \node[lbl] at (-0.3,\yx) {$\mathbf{x}$};
+        \node[lbl] at (-0.3,\yx) {$x$};
+        % index labels on the right of each leg, matching the formula
+        \foreach \y/\l in {6.78/o, 6.02/a_{L-1}, 5.3/a_{L-2}, 4.62/a_{2}, 3.87/a_{1}, 3.12/i}
+          {\node[idx,anchor=west] at (0.12,\y) {$\l$};}
       \end{scope}}
-    \node<3->[formula] at (\cL,\yf) {$\textcolor{cbaiblue}{\mathbf{W}_L}\,\textcolor{mid}{\mathbf{W}_{L-1}}\cdots
-      \textcolor{mid}{\mathbf{W}_2}\,\textcolor{mid}{\mathbf{W}_1}\,\textcolor{cbaiteal}{\mathbf{x}}$};
+    \node<3->[formula] at (\cL,\yf) {$\textcolor{cbaiblue}{W}^{L}_{o\,a_{L-1}}\,\textcolor{mid}{W}^{L-1}_{a_{L-1}a_{L-2}}\cdots
+      \textcolor{mid}{W}^{1}_{a_1 i}\,\textcolor{cbaiteal}{x}_{i}$};
 
-    % tree tensor network: root C (output leg o) -> A, B -> four input vectors x^1..x^4 on legs i, j, k, l
+    % tree tensor network, three layers of cores: root C (output leg o) -> A, B -> leaves D, E, F, G, each leaf
+    % taking two input vectors, x^1..x^8 on legs i, j, k, l, m, n, p, q. Bonds a-f are summed. Shading runs teal
+    % (inputs) -> blue (root); the formula's letters carry the same colours.
+    \colorlet{upper}{cbaiblue!72!cbaiteal}
     \only<4->{
       \begin{scope}[shift={(\cR,0)}]
-        \draw[leg] (0,4.85) -- (0,5.4);
-        \draw[leg] (-1,3.75) -- (0,4.85) -- (1,3.75);
-        \foreach \m in {-1,1} {\draw[leg] (\m-0.5,\yx) -- (\m,3.75) -- (\m+0.5,\yx);}
-        \node[idx,anchor=west] at (0.05,5.27) {$o$};
-        \node[idx,anchor=south east] at (-0.52,4.33) {$a$};
-        \node[idx,anchor=south west] at (0.52,4.33) {$b$};
-        \node[idx,anchor=east] at (-1.3,3.25) {$i$};
-        \node[idx,anchor=west] at (-0.7,3.25) {$j$};
-        \node[idx,anchor=east] at (0.7,3.25) {$k$};
-        \node[idx,anchor=west] at (1.3,3.25) {$l$};
-        \foreach \m in {-1,1} {\node[node,fill=mid] at (\m,3.75) {};}
-        \node[node,fill=cbaiblue] at (0,4.85) {};
-        \foreach \x in {-1.5,-0.5,0.5,1.5} {\node[node,fill=cbaiteal] at (\x,\yx) {};}
+        \draw[leg] (0,5.3) -- (0,5.8);
+        \draw[leg] (-1.25,4.45) -- (0,5.3) -- (1.25,4.45);
+        \foreach \m in {-1.25,1.25} {\draw[leg] (\m-0.625,3.6) -- (\m,4.45) -- (\m+0.625,3.6);}
+        \foreach \x in {-1.875,-0.625,0.625,1.875} {\draw[leg] (\x-0.35,\yx) -- (\x,3.6) -- (\x+0.35,\yx);}
+        \node[idx,anchor=west] at (0.05,5.67) {$o$};
+        \node[idx,anchor=south east] at (-0.62,4.9) {$a$};
+        \node[idx,anchor=south west] at (0.62,4.9) {$b$};
+        \node[idx,anchor=east] at (-1.67,4.08) {$c$};
+        \node[idx,anchor=west] at (-0.83,4.08) {$d$};
+        \node[idx,anchor=east] at (0.83,4.08) {$e$};
+        \node[idx,anchor=west] at (1.67,4.08) {$f$};
+        \foreach \x/\l/\r in {-1.875/i/j,-0.625/k/l,0.625/m/n,1.875/p/q} {
+          \node[idx,anchor=east] at (\x-0.3,3.17) {$\l$};
+          \node[idx,anchor=west] at (\x+0.3,3.17) {$\r$};}
+        \node[node,fill=cbaiblue] at (0,5.3) {};
+        \foreach \m in {-1.25,1.25} {\node[node,fill=upper] at (\m,4.45) {};}
+        \foreach \x in {-1.875,-0.625,0.625,1.875} {\node[node,fill=mid] at (\x,3.6) {};}
+        \foreach \x in {-2.225,-1.525,-0.975,-0.275,0.275,0.975,1.525,2.225} {\node[node,fill=cbaiteal] at (\x,\yx) {};}
       \end{scope}}
-    \node<5->[formula] at (\cR,\yf) {$\textcolor{cbaiblue}{C}_{oab}\,\textcolor{mid}{A}_{aij}\,\textcolor{mid}{B}_{bkl}\,
-      \textcolor{cbaiteal}{x}^{1}_{i}\,\textcolor{cbaiteal}{x}^{2}_{j}\,\textcolor{cbaiteal}{x}^{3}_{k}\,\textcolor{cbaiteal}{x}^{4}_{l}$};
+    % two lines: the cores on the shared baseline, the inputs under them
+    \node<5->[formula] at (\cR,\yf) {$\textcolor{cbaiblue}{C}_{oab}\,\textcolor{upper}{A}_{acd}\,\textcolor{upper}{B}_{bef}\,
+      \textcolor{mid}{D}_{ijc}\,\textcolor{mid}{E}_{kld}\,\textcolor{mid}{F}_{mne}\,\textcolor{mid}{G}_{pqf}$};
+    \node<5->[formula] at (\cR,\yf-0.68) {$\textcolor{cbaiteal}{x}^{1}_{i}\,\textcolor{cbaiteal}{x}^{2}_{j}\,
+      \textcolor{cbaiteal}{x}^{3}_{k}\,\textcolor{cbaiteal}{x}^{4}_{l}\,\textcolor{cbaiteal}{x}^{5}_{m}\,
+      \textcolor{cbaiteal}{x}^{6}_{n}\,\textcolor{cbaiteal}{x}^{7}_{p}\,\textcolor{cbaiteal}{x}^{8}_{q}$};
+    \end{scope}
+  \end{tikzpicture}
+\end{frame}
+
+% Sharing a core couples features, one click per page:
+%   1 title | 2 one-layer TTN with two independent features (two disjoint strands)
+%   3 their learning curves, each exactly a depth-3 DLN mode (dashed: the DLN prediction)
+%   4 the same tree with the two features sharing one entry of L | 5 their learning curves, feature 2 about 5x sooner
+% Data: coupling_dynamics.py (population gradient flow on all 16 parameters of T_oij = C_oab L_ai R_bj, s = (1, 0.2),
+% balanced aligned init delta = 0.01), figures/coupling_*.dat. Half-time of feature 2: 492.7 independent, 99.9 shared
+% (4.9x); feature 1: 99.1 and 85.6. These match studies/shared_feature e1 at rho = 0.2. Independent TTN vs DLN
+% prediction: max difference 5e-12 of the target. Both plots share one time axis (0 to 600).
+\begin{frame}[t]{Sharing a core couples features}
+  \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+      axis/.style={-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt},
+      alab/.style={font=\sffamily\scriptsize,text=secondary},
+      curve/.style={line width=1.4pt,line join=round}]
+    \begin{scope}[shift={(current page.south west)}]     % page coordinates in cm, 16 x 9
+    \def\cL{4.4}
+    \only<2->{\begin{scope}[shift={(\cL,5.25)}] \featuretree{0} \end{scope}}
+    \only<4->{\begin{scope}[shift={(\cL,1.9)}] \featuretree{1} \end{scope}}
+
+    % row 1: independent features; each TTN curve (solid) and the depth-3 DLN prediction (dashed) coincide
+    \only<3->{
+      \begin{scope}[shift={(8.5,4.35)},x=5.6cm,y=2.0cm]
+        \draw[axis] (0,0) -- (0,1.12); \draw[axis] (0,0) -- (1.04,0);
+        \node[alab,anchor=south,rotate=90] at (-0.01,0.5) {learned};
+        \node[alab,anchor=north] at (0.5,-0.01) {time};
+        \draw[curve,cbaiblue] plot file {figures/coupling_indep_1.dat};
+        \draw[curve,cbaiteal] plot file {figures/coupling_indep_2.dat};
+        \draw[ink,line width=0.6pt,dash pattern=on 2.5pt off 2pt] plot file {figures/coupling_dln_1.dat};
+        \draw[ink,line width=0.6pt,dash pattern=on 2.5pt off 2pt] plot file {figures/coupling_dln_2.dat};
+      \end{scope}
+      % key, one line between the two plots
+      \draw[curve,draw=ink] (7.95,3.72) -- (8.35,3.72) node[alab,anchor=west,text=ink] {tree tensor network};
+      \draw[ink,line width=0.6pt,dash pattern=on 2.5pt off 2pt] (11.65,3.72) -- (12.05,3.72)
+        node[alab,anchor=west,text=ink] {deep linear network};}
+
+    % row 2: shared entry; feature 2 is pulled up with feature 1. Grey dashed: feature 2 without sharing (row 1).
+    \only<5->{
+      \begin{scope}[shift={(8.5,1.0)},x=5.6cm,y=2.0cm]
+        \draw[axis] (0,0) -- (0,1.12); \draw[axis] (0,0) -- (1.04,0);
+        \node[alab,anchor=south,rotate=90] at (-0.01,0.5) {learned};
+        \node[alab,anchor=north] at (0.5,-0.01) {time};
+        \draw[secondary,line width=0.9pt,dash pattern=on 2.5pt off 2pt] plot file {figures/coupling_indep_2.dat};
+        \draw[curve,cbaiblue] plot file {figures/coupling_shared_1.dat};
+        \draw[curve,cbaiteal] plot file {figures/coupling_shared_2.dat};
+        \draw[-{Latex[length=2mm]},draw=ink,line width=0.8pt] (492.7/600-0.015,0.5) -- (99.9/600+0.03,0.5);
+        \node[font=\sffamily\small,text=ink,anchor=south] at (0.49,0.52) {$\approx 5\times$ sooner};
+      \end{scope}}
+    \end{scope}
+  \end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- induction section (three slides, one title)
+% Induction explained with tokens, one click per page:
+%   1 title | 2 a token sentence ending in an empty box | 3 the last token looks back to the same token earlier
+%   4 it copies the token that came next (the empty box fills) | 5 the two ingredients, named as on the next slides:
+%   copying (blue, learned first) and induction (teal), the colours of feature 1 and feature 2 on the coupling slide.
+\begin{frame}[t]{TTNs predict and accelerate induction}
+  \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm]
+    \begin{scope}[shift={(current page.south west)}]
+    \only<2->{
+      \node[tok=secondary,anchor=west] (w1) at (2.35,5.6) {Harry};
+      \node[tok=secondary,right=4pt of w1] (w2) {Potter};
+      \node[tok=secondary,right=4pt of w2] (w3) {waved};
+      \node[tok=secondary,right=4pt of w3] (w4) {at};
+      \node[tok=secondary,right=4pt of w4] (w5) {Ron};
+      \node[tok=secondary,right=4pt of w5] (w6) {and};
+      \node[tok=secondary,right=4pt of w6] (w7) {then};
+      \node[tok=secondary,right=4pt of w7] (w8) {Harry};
+      \node[tok=secondary,right=4pt of w8,dash pattern=on 2pt off 1.5pt,minimum width=1.5cm] (w9) {\only<-3>{\phantom{Potter}}};}
+    \only<3->{
+      \node[tok=cbaiteal,line width=1.2pt] at (w8) {Harry};
+      \node[tok=cbaiteal] at (w1) {Harry};
+      \draw[-{Latex[length=2mm]},draw=ink,line width=0.8pt] [rounded corners=4pt] (w8.north) -- ++(0,0.5) -| 
+        node[pos=0.25,above,font=\sffamily\scriptsize,text=secondary] {same token earlier} (w1.north);}
+    \only<4->{
+      \node[tok=cbaiblue] at (w2) {Potter};
+      \node[tok=cbaiblue,line width=1.2pt,minimum width=1.5cm] at (w9) {Potter};
+      \draw[-{Latex[length=2mm]},draw=ink,line width=0.8pt] [rounded corners=4pt] (w2.south) -- ++(0,-0.5) -| 
+        node[pos=0.25,below,font=\sffamily\scriptsize,text=secondary] {copy what came next} (w9.south);}
+    \only<5->{
+      \node[tok=cbaiblue,anchor=east,font=\sffamily\normalsize] (cp) at (4.4,3.05) {copying};
+      \node[anchor=west,font=\sffamily\normalsize,text=ink] at (4.65,3.05) {repeat a token that appeared earlier};
+      \node[tok=cbaiteal,anchor=east,font=\sffamily\normalsize] (in) at (4.4,2.2) {induction};
+      \node[anchor=west,font=\sffamily\normalsize,text=ink] at (4.65,2.2) {copy only what followed a matching token};}
+    \end{scope}
+  \end{tikzpicture}
+\end{frame}
+
+% In a TTN, copying feeds induction, one click per page:
+%   1 title | 2 the toy induction TTN (studies/induction_dynamics): copy (blue) and induction (teal) strands share the
+%   value core u | 3 their learning curves: forecast from the weights (lines, committed before training) and gradient
+%   descent at eta = 0.005 (dots) | 4 the same tree with copying's update of the value core blocked
+%   5 its curves: induction half-time 47.5 -> 182.1 (3.8x later; copying also slows, 37.9 -> 148.9), ghost of the
+%   ordinary induction curve in grey. Data: induction_data.py (figures/ind_toy_*.dat), induction-followup a565825.
+% C and D are plotted as fractions of their targets (C/0.5, D/0.5); D = 0.25 is the study's induction threshold I = 1.
+% With copy blocked, C overshoots to 1.35 of its target before induction is learned (the GD dots show it too).
+\begin{frame}[t]{TTNs predict and accelerate induction}
+  \renewcommand{\ftC}{query}\renewcommand{\ftL}{value}\renewcommand{\ftR}{key}
+  \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+      axis/.style={-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt},
+      alab/.style={font=\sffamily\scriptsize,text=secondary},
+      curve/.style={line width=1.4pt,line join=round},
+      gd/.style={only marks,mark=*,mark size=0.9pt,mark options={fill=white,draw=ink,line width=0.4pt}}]
+    \begin{scope}[shift={(current page.south west)}]     % page coordinates in cm, 16 x 9
+    \def\cL{4.4}
+    \only<2->{\begin{scope}[shift={(\cL,5.25)}] \featuretree{1} \end{scope}}
+    \only<4->{\begin{scope}[shift={(\cL,1.9)}] \featuretree{1}
+        \draw[ink,line width=1.6pt] (-0.64,0.15) ++(-0.12,-0.12) -- ++(0.24,0.24) ++(0,-0.24) -- ++(-0.24,0.24);
+        \node[font=\scriptsize,text=secondary,anchor=east] at (-0.8,0.2) {blocked};
+      \end{scope}}
+
+    \only<3->{
+      \begin{scope}[shift={(8.5,4.35)},x=5.6cm,y=1.75cm]
+        \draw[axis] (0,0) -- (0,1.12); \draw[axis] (0,0) -- (1.04,0);
+        \node[alab,anchor=south,rotate=90] at (-0.01,0.5) {learned};
+        \node[alab,anchor=north] at (0.5,-0.01) {time};
+        \draw[curve,cbaiblue] plot file {figures/ind_toy_shared_C_ode.dat};
+        \draw[curve,cbaiteal] plot file {figures/ind_toy_shared_D_ode.dat};
+        \draw plot[gd] file {figures/ind_toy_shared_C_gd.dat};
+        \draw plot[gd] file {figures/ind_toy_shared_D_gd.dat};
+        \node[font=\sffamily\scriptsize,text=cbaiblue,anchor=south west] at (0.235,1.02) {copying};
+        \node[font=\sffamily\scriptsize,text=cbaiteal,anchor=west] at (0.23,0.4) {induction};
+      \end{scope}
+      \draw[curve,draw=ink] (8.75,3.72) -- (9.15,3.72) node[alab,anchor=west,text=ink] {forecast from the weights};
+      \draw plot[gd] coordinates {(13.05,3.72)} node[alab,anchor=west,text=ink,xshift=2pt] {training};}
+
+    \only<5->{
+      \begin{scope}[shift={(8.5,1.0)},x=5.6cm,y=1.75cm]
+        \draw[axis] (0,0) -- (0,1.12); \draw[axis] (0,0) -- (1.04,0);
+        \node[alab,anchor=south,rotate=90] at (-0.01,0.5) {learned};
+        \node[alab,anchor=north] at (0.5,-0.01) {time};
+        \draw[secondary,line width=0.9pt,dash pattern=on 2.5pt off 2pt] plot file {figures/ind_toy_shared_D_ode.dat};
+        \draw[curve,cbaiblue] plot file {figures/ind_toy_blocked_C_ode.dat};
+        \draw[curve,cbaiteal] plot file {figures/ind_toy_blocked_D_ode.dat};
+        \draw plot[gd] file {figures/ind_toy_blocked_C_gd.dat};
+        \draw plot[gd] file {figures/ind_toy_blocked_D_gd.dat};
+        \draw[-{Latex[length=2mm]},draw=ink,line width=0.8pt] (47.46/230+0.02,0.5) -- (182.09/230-0.025,0.5);
+        \node[font=\sffamily\small,text=ink,anchor=south] at (0.42,0.53) {$\approx 3.8\times$ later};
+      \end{scope}}
+    \end{scope}
+  \end{tikzpicture}
+\end{frame}
+
+% Same in a transformer, one click per page:
+%   1 title | 2 a two-layer attention-only transformer over the token row, predicting Potter
+%   3 the intervention: for 20 time units while copying is learned, the copy part of the final head's value/output
+%   update is removed | 4 induction onset per fresh seed (studies/induction_attention/copy_transfer, seeds 200-219),
+%   ordinary and an equal-norm sham | 5 copy removed, joined to the same seed's ordinary run. Median delay 527 (276-947, 20/20 positive),
+%   sham |delay| <= 33. Data: induction_data.py (figures/ind_attn_onsets.dat), induction-followup a565825.
+% The TTN predicted the sign and the mechanism (a shared gain); the per-seed size of the delay was not predicted
+% (the preregistered forecast lost to a constant baseline): say "predicts that", not "predicts how much".
+\begin{frame}[t]{TTNs predict and accelerate induction}
+  \input{figures/ind_attn_onsets.tex}
+  \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+      layer/.style={draw=ink!55,fill=white,line width=0.6pt,rounded corners=4pt,minimum width=4.4cm,
+                    minimum height=0.62cm,font=\sffamily\small,text=ink},
+      alab/.style={font=\sffamily\scriptsize,text=secondary}]
+    \begin{scope}[shift={(current page.south west)}]     % page coordinates in cm, 16 x 9
+    \def\cL{3.8}
+    \only<2->{
+      % tokens at fixed centres so every arrow lands inside the 4.4 cm layer (it spans \cL -+ 2.2)
+      \node[tok=cbaiteal,font=\sffamily\scriptsize] (t1) at (\cL-1.65,1.55) {Harry};
+      \node[tok=cbaiblue,font=\sffamily\scriptsize] (t2) at (\cL-0.45,1.55) {Potter};
+      \node[text=secondary,font=\scriptsize] (t3) at (\cL+0.42,1.55) {$\cdots$};
+      \node[tok=cbaiteal,font=\sffamily\scriptsize,line width=1.2pt] (t4) at (\cL+1.5,1.55) {Harry};
+      \node[layer] (l1) at (\cL,2.85) {attention layer 1};
+      \node[layer] (l2) at (\cL,4.25) {attention layer 2};
+      \foreach \t in {t1,t2,t4} {\draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (\t.north) -- (\t.north |- l1.south);}
+      \draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (l1) -- (l2);
+      \draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (l2.north) -- ++(0,0.5);
+      \node[tok=cbaiblue,line width=1.2pt] at (\cL,5.55) {Potter};}
+    \only<3->{
+      \draw[ink,line width=1.6pt] (l2.east) ++(0.3,0) ++(-0.12,-0.12) -- ++(0.24,0.24) ++(0,-0.24) -- ++(-0.24,0.24);
+      \node[alab,anchor=west,align=left] at ([xshift=0.5cm]l2.east) {copy update removed\\for a short window};}
+
+    % one row per fresh seed, sorted by ordinary onset; x = training time t = lr x steps of induction onset (lr 0.1, so
+    % SGD steps = 10 t), 900 .. 2600 -> 5.6 cm; ticks are labelled in steps
+    \only<4->{
+      \begin{scope}[shift={(9.4,0)},x=0.0033cm]
+        \draw[-{Latex[length=1.6mm]},draw=secondary,line width=0.6pt] (0,1.55) -- (1750,1.55);
+        \foreach \v in {1000,1500,2000,2500} {\draw[secondary,line width=0.6pt] (\v-900,1.55) -- (\v-900,1.47)
+          node[alab,anchor=north] {\the\numexpr\v/100\relax k};}
+        \node[alab,anchor=north] at (850,1.05) {SGD steps until induction appears};
+        \foreach \r/\o/\c/\h in \attnonsets {
+          \fill[ink] (\o-900,5.45-0.18*\r) circle (0.05cm);
+          \draw[secondary,line width=0.5pt] (\h-900,5.45-0.18*\r) circle (0.085cm);}
+        \fill[ink] (20,6.05) circle (0.05cm) node[alab,anchor=west,text=ink,xshift=2pt] {ordinary};
+        \draw[secondary,line width=0.5pt] (580,6.05) circle (0.085cm) node[alab,anchor=west,text=ink,xshift=3pt] {sham};
+      \end{scope}}
+    \only<5->{
+      \begin{scope}[shift={(9.4,0)},x=0.0033cm]
+        \foreach \r/\o/\c/\h in \attnonsets {
+          \draw[cbaiblue!45,line width=0.6pt] (\o-900,5.45-0.18*\r) -- (\c-900,5.45-0.18*\r);
+          \fill[cbaiblue] (\c-900,5.45-0.18*\r) circle (0.05cm);}
+        \fill[cbaiblue] (1020,6.05) circle (0.05cm) node[alab,anchor=west,text=ink,xshift=2pt] {copy removed};
+        \node[font=\sffamily\small,text=ink,anchor=north west,align=left] at (800,5.5) {$+5{,}270$ steps\\[-1pt]
+          \scriptsize\color{secondary}median, 20 of 20 seeds};
+      \end{scope}}
+    \end{scope}
+  \end{tikzpicture}
+  \refblock{5}{Olsson et al.\ (2022), In-context learning and induction heads, transformer-circuits.pub}
+\end{frame}
+
+% ---------------------------------------------------------------- closing slide
+% Theory and interp as two islands seen from above, one click per page:
+%   1 title | 2 theory island (and the water) | 3 belief-state geometry (Mess3, Shai et al. 2024) | 4 TTNs
+%   5 personas | 6 interp island | 7 SAEs | 8 probes | 9 persona vectors | 10 a boat from theory to interp
+%   11 a boat back from interp to theory.
+\begin{frame}[t]{Bridging the gap}
+  \begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+      islandlbl/.style={fill=white,fill opacity=0.85,text opacity=1,rounded corners=3pt,inner xsep=4pt,inner ysep=2pt,
+                        font=\sffamily\small\bfseries,text=ink}]
+    \begin{scope}[shift={(current page.south west)}]     % page coordinates in cm, 16 x 9
+    \only<2->{\bridgewaves
+      \begin{scope}[shift={(4.0,3.7)}] \bridgetheoryisland \end{scope}
+      \node[islandlbl] at (3.75,3.8) {theory};}
+    \only<3->{\begin{scope}[shift={(1.6,6.1)}] \bridgebelief \end{scope}}
+    \only<4->{\begin{scope}[shift={(1.7,1.3)}] \bridgettn \end{scope}}
+    \only<5->{\begin{scope}[shift={(4.6,6.2)}] \bridgepersonas \end{scope}}
+    \only<6->{\begin{scope}[shift={(12.0,3.7)}] \bridgeinterpisland \end{scope}
+      \node[islandlbl] at (12.0,3.7) {interp};}
+    \only<7->{\begin{scope}[shift={(11.75,6.1)}] \bridgesae \end{scope}}
+    \only<8->{\begin{scope}[shift={(14.5,6.1)}] \bridgeprobe \end{scope}}
+    \only<9->{\begin{scope}[shift={(14.2,1.3)}] \bridgepersonavector \end{scope}}
+    \only<10->{\bridgeroutetop \bridgeboattop}
+    \only<11->{\bridgeroutebottom \bridgeboatbottom}
     \end{scope}
   \end{tikzpicture}
 \end{frame}

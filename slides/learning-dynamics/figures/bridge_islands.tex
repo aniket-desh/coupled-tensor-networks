@@ -1,0 +1,186 @@
+% Artwork for the closing slide "Bridging the gap": two islands seen from above
+% (theory = teal, sparse; interp = blue, a city) and two ferries crossing between them.
+% Needs: tikz with arrows.meta, and the colours cbaiblue, cbaiteal, ink, secondary.
+%
+%   \bridgetheoryisland   island ~4.2 x 2.9 cm, local coordinates centred at (0,0)
+%   \bridgeinterpisland   island ~4.2 x 2.9 cm, local coordinates centred at (0,0)
+%   \bridgeboat[accent]   boat ~0.64 cm long pointing along +x, centred at (0,0), wake behind
+%   \bridgeroutetop, \bridgeroutebottom   ferry routes, PAGE coordinates (islands at (4,3.7), (12,3.7))
+%   \bridgeboattop, \bridgeboatbottom     the boats on their routes at x = 8, PAGE coordinates
+%   \bridgewaves          optional faint wave strokes in the channel, PAGE coordinates
+%   \bridgescene          everything above, in PAGE coordinates
+%
+% The rooftops of the interp island are generated (grid cut into buildings, each kept
+% only if it lies inside the coastline); the coordinates are baked in below.
+
+\tikzset{
+  bridge coast/.style={line width=0.7pt, line join=round},
+  bridge route/.style={line width=0.7pt, ink!75, dash pattern=on 2.4pt off 2pt,
+                       -{Latex[length=2mm]}, shorten >=0.5pt},
+  bridge wave/.style={line width=0.5pt, cbaiblue!28, line cap=round},
+}
+
+% --- a tree from above: a lobed canopy over its flat ground shadow. #1 = centre, #2 = radius
+\newcommand{\bridgecanopy}[2]{%
+  (#1) circle[radius=0.86*#2]
+  \foreach \bridgeangle in {10,55,...,325} {([shift={(\bridgeangle:0.72*#2)}]#1) circle[radius=0.3*#2]}}
+\newcommand{\bridgetree}[2]{%
+  \fill[cbaiteal!75!ink!45, shift={(0.05,-0.05)}] \bridgecanopy{#1}{#2};
+  \draw[cbaiteal!50!ink, line width=0.8pt] \bridgecanopy{#1}{#2};
+  \fill[cbaiteal!88!ink] \bridgecanopy{#1}{#2};
+}
+% --- a grass tuft: three short blades. #1 = base point
+\newcommand{\bridgegrass}[1]{%
+  \draw[cbaiteal!55!ink, line width=0.5pt, line cap=round]
+    ([shift={(-0.055,0)}]#1) -- ++(-0.035,0.085)
+    (#1) -- ++(0,0.115)
+    ([shift={(0.055,0)}]#1) -- ++(0.035,0.085);
+}
+
+\newcommand{\bridgetheoryisland}{%
+  % shallows, then land
+  \fill[cbaiteal!9] plot[smooth cycle, tension=0.55] coordinates {
+    (-2.05,0.10) (-1.75,0.85) (-1.00,1.30) (-0.10,1.42) (0.80,1.27) (1.62,1.00) (2.05,0.35)
+    (1.95,-0.45) (1.50,-0.98) (0.55,-1.40) (-0.50,-1.32) (-1.40,-1.10) (-1.95,-0.60)};
+  \begin{scope}[scale=0.93]
+  \filldraw[bridge coast, fill=cbaiteal!26, draw=cbaiteal!72!ink] plot[smooth cycle, tension=0.55] coordinates {
+    (-2.05,0.10) (-1.75,0.85) (-1.00,1.30) (-0.10,1.42) (0.80,1.27) (1.62,1.00) (2.05,0.35)
+    (1.95,-0.45) (1.50,-0.98) (0.55,-1.40) (-0.50,-1.32) (-1.40,-1.10) (-1.95,-0.60)};
+  \end{scope}
+  % a meadow
+  \fill[cbaiteal!42] plot[smooth cycle, tension=0.6] coordinates {
+    (-1.25,-0.15) (-0.85,0.25) (-0.25,0.20) (0.20,-0.15) (0.05,-0.60) (-0.60,-0.78) (-1.15,-0.55)};
+  % trees: a small grove and two loners
+  \bridgetree{0.95,0.45}{0.21}
+  \bridgetree{1.28,0.22}{0.16}
+  \bridgetree{0.98,0.05}{0.13}
+  \bridgetree{-1.10,0.62}{0.17}
+  \bridgetree{0.85,-0.72}{0.15}
+  % grass
+  \bridgegrass{-0.95,-0.28}
+  \bridgegrass{-0.45,-0.48}
+  \bridgegrass{-0.30,-0.05}
+  \bridgegrass{-0.15,0.80}
+  \bridgegrass{0.30,0.62}
+  \bridgegrass{1.45,-0.38}
+  \bridgegrass{-0.05,-1.02}
+}
+
+\newcommand{\bridgeinterpisland}{%
+  \fill[cbaiblue!7] plot[smooth cycle, tension=0.55] coordinates {
+    (-2.00,0.20) (-1.80,0.90) (-1.10,1.30) (-0.20,1.40) (0.70,1.42) (1.50,1.15) (2.05,0.50)
+    (2.10,-0.30) (1.70,-1.00) (0.90,-1.38) (0.00,-1.42) (-0.90,-1.30) (-1.70,-0.90)};
+  \begin{scope}[scale=0.93]
+  \filldraw[bridge coast, fill=cbaiblue!15, draw=cbaiblue!75!ink] plot[smooth cycle, tension=0.55] coordinates {
+    (-2.00,0.20) (-1.80,0.90) (-1.10,1.30) (-0.20,1.40) (0.70,1.42) (1.50,1.15) (2.05,0.50)
+    (2.10,-0.30) (1.70,-1.00) (0.90,-1.38) (0.00,-1.42) (-0.90,-1.30) (-1.70,-0.90)};
+  % rooftops on a street grid
+  \begin{scope}[rotate=-8]
+    \fill[cbaiblue] (-1.365,-1.115) rectangle (-1.195,-0.655);
+    \fill[cbaiblue] (-1.615,-0.570) rectangle (-1.389,-0.210);
+    \fill[cbaiblue!55] (-1.354,-0.570) rectangle (-1.195,-0.441);
+    \fill[cbaiblue!80!ink] (-1.354,-0.406) rectangle (-1.195,-0.210);
+    \fill[cbaiblue!78] (-1.615,-0.050) rectangle (-1.451,0.390);
+    \fill[cbaiblue] (-1.416,-0.050) rectangle (-1.195,0.390);
+    \fill[cbaiblue!78] (-1.615,0.475) rectangle (-1.429,0.658);
+    \fill[cbaiblue] (-1.394,0.475) rectangle (-1.195,0.875);
+    \fill[cbaiblue] (-1.110,-1.115) rectangle (-0.831,-0.655);
+    \fill[cbaiblue!38] (-0.796,-1.115) rectangle (-0.530,-0.889);
+    \fill[cbaiblue!85] (-0.716,-1.029) rectangle (-0.626,-0.959);
+    \fill[cbaiblue!55] (-0.796,-0.854) rectangle (-0.530,-0.655);
+    \fill[cbaiblue!55] (-1.110,-0.570) rectangle (-0.847,-0.210);
+    \fill[cbaiblue!55] (-0.812,-0.570) rectangle (-0.530,-0.384);
+    \fill[cbaiblue!80!ink] (-0.812,-0.349) rectangle (-0.530,-0.210);
+    \fill[cbaiblue] (-1.110,-0.050) rectangle (-0.837,0.390);
+    \fill[cbaiblue!30] (-0.990,0.084) rectangle (-0.900,0.154);
+    \fill[cbaiblue] (-0.802,-0.050) rectangle (-0.530,0.160);
+    \fill[cbaiblue!55] (-0.802,0.195) rectangle (-0.530,0.390);
+    \fill[cbaiblue!78] (-1.110,0.475) rectangle (-0.530,0.647);
+    \fill[cbaiblue!78] (-1.110,0.682) rectangle (-0.530,0.875);
+    \fill[cbaiblue!55] (-0.445,-1.115) rectangle (0.015,-0.655);
+    \fill[cbaiblue] (-0.445,-0.570) rectangle (-0.244,-0.210);
+    \fill[cbaiblue!78] (-0.209,-0.570) rectangle (0.015,-0.210);
+    \fill[cbaiblue!38] (-0.445,-0.050) rectangle (-0.208,0.390);
+    \fill[cbaiblue] (-0.173,-0.050) rectangle (0.015,0.156);
+    \fill[cbaiblue!78] (-0.173,0.191) rectangle (0.015,0.390);
+    \fill[cbaiblue!78] (-0.445,0.475) rectangle (-0.225,0.875);
+    \fill[cbaiblue!55] (-0.190,0.475) rectangle (0.015,0.654);
+    \fill[cbaiblue!80!ink] (-0.190,0.689) rectangle (0.015,0.875);
+    \fill[cbaiblue!38] (-0.445,0.960) rectangle (-0.233,1.153);
+    \fill[cbaiblue!38] (-0.198,0.960) rectangle (0.015,1.153);
+    \fill[cbaiblue!80!ink] (0.175,-1.115) rectangle (0.362,-0.655);
+    \fill[cbaiblue!55] (0.397,-1.115) rectangle (0.695,-0.655);
+    \fill[cbaiblue!85] (0.502,-0.967) rectangle (0.592,-0.897);
+    \fill[cbaiblue!55] (0.175,-0.570) rectangle (0.398,-0.210);
+    \fill[cbaiblue!55] (0.433,-0.570) rectangle (0.695,-0.210);
+    \fill[cbaiblue] (0.175,-0.050) rectangle (0.359,0.390);
+    \fill[cbaiblue] (0.394,-0.050) rectangle (0.695,0.390);
+    \fill[cbaiblue!38] (0.175,0.475) rectangle (0.449,0.875);
+    \fill[cbaiblue!85] (0.299,0.622) rectangle (0.389,0.692);
+    \fill[cbaiblue] (0.484,0.475) rectangle (0.695,0.681);
+    \fill[cbaiblue] (0.484,0.716) rectangle (0.695,0.875);
+    \fill[cbaiblue!38] (0.175,0.960) rectangle (0.417,1.153);
+    \fill[cbaiblue] (0.452,0.960) rectangle (0.695,1.153);
+    \fill[cbaiblue] (0.780,-1.115) rectangle (0.962,-0.902);
+    \fill[cbaiblue!78] (0.780,-0.868) rectangle (1.180,-0.655);
+    \fill[cbaiblue!30] (0.893,-0.787) rectangle (0.983,-0.717);
+    \fill[cbaiblue!78] (0.780,-0.570) rectangle (0.945,-0.210);
+    \fill[cbaiblue] (0.980,-0.570) rectangle (1.180,-0.210);
+    \fill[cbaiblue] (0.780,-0.050) rectangle (0.955,0.390);
+    \fill[cbaiblue] (0.990,-0.050) rectangle (1.180,0.390);
+    \fill[cbaiblue!55] (0.780,0.475) rectangle (0.963,0.875);
+    \fill[cbaiblue!38] (0.998,0.475) rectangle (1.180,0.634);
+    \fill[cbaiblue] (0.998,0.669) rectangle (1.180,0.875);
+    \fill[cbaiblue] (0.780,0.960) rectangle (1.180,1.153);
+    \fill[cbaiblue!80!ink] (1.265,-0.868) rectangle (1.490,-0.655);
+    \fill[cbaiblue] (1.265,-0.570) rectangle (1.527,-0.406);
+    \fill[cbaiblue!55] (1.265,-0.371) rectangle (1.825,-0.210);
+    \fill[cbaiblue!78] (1.265,-0.050) rectangle (1.538,0.390);
+    \fill[cbaiblue] (1.573,-0.050) rectangle (1.825,0.390);
+    \fill[cbaiblue!30] (1.696,0.134) rectangle (1.786,0.204);
+    \fill[cbaiblue!78] (1.265,0.475) rectangle (1.576,0.875);
+    \fill[cbaiblue!38] (1.611,0.475) rectangle (1.825,0.658);
+  \end{scope}
+  \end{scope}
+}
+
+% --- boat from above, bow along +x, hull 0.70 cm long. Optional #1 = cabin colour
+\newcommand{\bridgeboat}[1][cbaiblue!45!cbaiteal]{%
+  % wake
+  \draw[cbaiblue!55, line width=0.6pt, line cap=round]
+    (-0.40,0.10) .. controls (-0.50,0.13) and (-0.60,0.19) .. (-0.68,0.27)
+    (-0.40,-0.10) .. controls (-0.50,-0.13) and (-0.60,-0.19) .. (-0.68,-0.27);
+  % hull
+  \filldraw[fill=white, draw=ink, line width=0.7pt, line join=round]
+    (-0.34,-0.125) .. controls (-0.08,-0.19) and (0.15,-0.165) .. (0.36,0)
+                   .. controls (0.15,0.165) and (-0.08,0.19) .. (-0.34,0.125) -- cycle;
+  % cabin and a thwart
+  \fill[#1, rounded corners=0.4pt] (-0.14,-0.08) rectangle (0.08,0.08);
+  \draw[ink, line width=0.45pt] (-0.245,-0.135) -- (-0.245,0.135);
+}
+
+% --- routes and boats in page coordinates (islands centred at (4,3.7) and (12,3.7))
+\newcommand{\bridgeroutetop}{%
+  \draw[bridge route] (6.0,4.9) .. controls (7.0,6.37) and (9.0,6.37) .. (10.0,4.9);}
+\newcommand{\bridgeroutebottom}{%
+  \draw[bridge route] (10.0,2.5) .. controls (9.0,1.03) and (7.0,1.03) .. (6.0,2.5);}
+\newcommand{\bridgeboattop}{%
+  \begin{scope}[shift={(8.0,6.0)}]\bridgeboat[cbaiteal]\end{scope}}
+\newcommand{\bridgeboatbottom}{%
+  \begin{scope}[shift={(8.0,1.4)}, rotate=180]\bridgeboat[cbaiblue]\end{scope}}
+
+\newcommand{\bridgewaveat}[1]{%
+  \draw[bridge wave] (#1) ++(-0.24,0) .. controls +(0.06,0.065) and +(-0.06,0.065) .. ++(0.16,0)
+                                       .. controls +(0.06,-0.065) and +(-0.06,-0.065) .. ++(0.16,0)
+                                       .. controls +(0.06,0.065) and +(-0.06,0.065) .. ++(0.16,0);}
+\newcommand{\bridgewaves}{%
+  \bridgewaveat{7.15,4.25}\bridgewaveat{8.55,4.55}\bridgewaveat{8.0,3.55}
+  \bridgewaveat{7.05,3.0}\bridgewaveat{8.9,2.9}}
+
+\newcommand{\bridgescene}{%
+  \bridgewaves
+  \begin{scope}[shift={(4.0,3.7)}]\bridgetheoryisland\end{scope}
+  \begin{scope}[shift={(12.0,3.7)}]\bridgeinterpisland\end{scope}
+  \bridgeroutetop\bridgeroutebottom
+  \bridgeboattop\bridgeboatbottom
+}

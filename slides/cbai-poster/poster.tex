@@ -1,0 +1,346 @@
+% CBAI research poster, 36 x 24 in landscape. Build from this directory with
+%   latexmk -lualatex -halt-on-error -interaction=nonstopmode poster.tex
+% and render the 300 dpi PNG (10800 x 7200 px) with
+%   pdftoppm -png -r 300 -singlefile poster.pdf poster
+% Look and layout follow the CBAI Research Poster Kit (landscape): navy header with the blue-to-teal rule, centred
+% section heads with a gradient underline, pull-stats, a comparison table, a boxed question, key terms and a
+% "we argue that" block. Colours and plot encodings follow the talk (../learning-dynamics/slides.tex): feature 1 /
+% copying blue, feature 2 / induction teal (darkened to #0A9E85 for print lines), theory as lines, gradient descent
+% as white dots, reference solutions ink dashed, the unperturbed run as a grey dashed ghost.
+% Data: ../learning-dynamics/figures/{coupling,ind_toy}_*.dat (see the comments in slides.tex and induction_data.py)
+% and figures/attn_onsets_steps.dat from poster_assets.py.
+\documentclass{article}
+\usepackage[paperwidth=36in,paperheight=24in,left=0.75in,right=0.75in,top=3.95in,bottom=1.15in]{geometry}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,svg.path,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{enumitem}
+\usepackage{array}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ---------------------------------------------------------------------------------------------------- fonts
+\setmainfont{DejaVu Sans}                          % body, as in the talk
+\newfontfamily\titlefont{TeX Gyre Pagella}         % titles and section heads, as in the talk
+\newfontfamily\monofont{DejaVu Sans Mono}          % kickers and key terms, as in the poster kit
+\setmathfont{Latin Modern Math}
+\newcommand{\bodysize}{\fontsize{23}{32}\selectfont}
+\newcommand{\capsize}{\fontsize{19}{25}\selectfont}
+\newcommand{\smallsize}{\fontsize{17.5}{23}\selectfont}
+
+% ---------------------------------------------------------------------------------------------------- colours
+\definecolor{cbaiblue}{HTML}{3577FC}
+\definecolor{cbaiteal}{HTML}{11E8C3}               % brand teal: fills and rules only (1.6:1 on white)
+\definecolor{tealdk}{HTML}{0A9E85}                 % print-safe teal for lines and text (3.4:1)
+\definecolor{ink}{HTML}{031A26}
+\definecolor{navy}{HTML}{0B2747}                   % right end of the header gradient
+\definecolor{secondary}{HTML}{5F6B73}
+\definecolor{panel}{HTML}{F2F5F9}                  % callout and table-highlight fill
+\definecolor{rulegrey}{HTML}{D5DCE3}
+\definecolor{illininavy}{HTML}{13294B}
+\definecolor{illiniorange}{HTML}{FF5F05}
+
+% ---------------------------------------------------------------------------------------------------- people
+\newcommand{\authorname}{Aniket}                   % <- full name as it should be printed
+\newcommand{\authoremail}{aniket4@illinois.edu}
+
+% ---------------------------------------------------------------------------------------------------- blocks
+\newcommand{\gradrule}[1][0.075in]{\tikz\shade[left color=cbaiblue,right color=cbaiteal] (0,0) rectangle (\linewidth,#1);}
+% Section head: Pagella title and gradient underline (poster kit style, centred). #1, a kicker label such as
+% "03 · RESULT", is kept in the source for orientation but not printed.
+\newcommand{\postersection}[2]{%
+  \par{\centering{\titlefont\bfseries\fontsize{42}{46}\selectfont #2}\par}
+  \vspace{0.08in}\noindent\gradrule[0.065in]\par\vspace{0.18in}\bodysize}
+% Callout: light panel with a blue bar on the left (the kit's boxed-expression style).
+\newcommand{\callout}[1]{\par\noindent\begin{tikzpicture}
+    \node[fill=panel,anchor=north west,inner xsep=0.32in,inner ysep=0.24in,
+          text width=\dimexpr\linewidth-0.64in\relax] (b) at (0,0) {#1};
+    \fill[cbaiblue] (b.north west) rectangle ([xshift=0.1in]b.south west);
+  \end{tikzpicture}\par}
+% Figure caption: blue "Figure n." then the caption.
+\newcommand{\figcap}[2]{\par\vspace{0.14in}{\capsize\textcolor{cbaiblue}{\bfseries Figure #1.}\ #2\par}}
+\newcommand{\kw}[1]{\textcolor{cbaiblue}{#1}}
+\setlist[itemize]{leftmargin=0.42in,itemsep=0.1in,topsep=0.12in,label={\textcolor{cbaiblue}{\textbullet}}}
+
+% ---------------------------------------------------------------------------------------------------- plots
+\pgfplotsset{poster/.style={
+    scale only axis, axis lines=left, axis line style={draw=ink,line width=1.4pt,-},
+    tick style={draw=ink,line width=1.2pt}, tick align=outside, major tick length=0.09in,
+    ticklabel style={font=\fontsize{20}{24}\selectfont,text=secondary},
+    /pgf/number format/assume math mode=true,          % tick numbers in the sans body font, not math
+    label style={font=\fontsize{22}{26}\selectfont,text=ink},
+    title style={font=\fontsize{23}{27}\selectfont\bfseries,text=ink,yshift=0.05in},
+    clip=false, enlargelimits=false, every axis plot/.append style={line join=round}}}
+\tikzset{
+  theory/.style={line width=4pt},
+  gdpt/.style={only marks,mark=*,mark size=4.4pt,mark options={fill=white,draw=ink,line width=1.5pt}},
+  dlnref/.style={draw=ink,line width=2.2pt,dash pattern=on 10pt off 7pt},
+  ghost/.style={draw=secondary!70,line width=3pt,dash pattern=on 10pt off 7pt},
+  halfline/.style={draw=rulegrey,line width=1.6pt},
+  note/.style={font=\fontsize{21}{25}\selectfont,text=ink},
+  delay/.style={-{Latex[length=0.2in,width=0.16in]},draw=ink,line width=2.2pt},
+  tok/.style={draw=#1,fill=#1!12,rounded corners=5pt,line width=1.6pt,text=ink,font=\fontsize{23}{27}\selectfont,
+              inner xsep=0.1in,inner ysep=0.07in,text height=2.1ex,text depth=0.55ex}}
+
+% Feature tree (Figure 1): a one-layer TTN, root C over cores L and R. Each feature is a coloured strand through the
+% entries it uses (feature 1 blue, feature 2 teal). #1 = 0: independent features; #1 = 1: one shared entry of L.
+\newcommand{\featuretree}[1]{%
+  \foreach \c/\d in {cbaiblue/-0.2,tealdk/0.2} {
+    \draw[\c,line width=3.4pt] (\d,0.75) -- (\d,1.4);
+    \draw[\c,line width=3.4pt] (\d,0.75) -- (1.15+\d,-0.5) -- (1.15+\d,-1.15);
+    \ifnum#1=0 \draw[\c,line width=3.4pt] (\d,0.75) -- (-1.15+\d,-0.5) -- (-1.15+\d,-1.15);
+    \else      \draw[\c,line width=3.4pt] (\d,0.75) -- (-1.15,-0.5); \fi}
+  \ifnum#1=1 \draw[ink,line width=3.4pt] (-1.15,-0.5) -- (-1.15,-1.15); \fi
+  \foreach \p/\q in {0/0.75,-1.15/-0.5,1.15/-0.5}
+    {\draw[draw=ink!60,fill=white,line width=1.6pt,rounded corners=6pt] (\p-0.46,\q-0.23) rectangle (\p+0.46,\q+0.23);}
+  \node[font=\fontsize{24}{28}\selectfont,anchor=west] at (0.5,0.75) {$C$};
+  \node[font=\fontsize{24}{28}\selectfont,anchor=east] at (-1.64,-0.5) {$L$};
+  \node[font=\fontsize{24}{28}\selectfont,anchor=west] at (1.64,-0.5) {$R$};
+  \foreach \c/\d in {cbaiblue/-0.2,tealdk/0.2} {
+    \fill[\c] (\d,0.75) circle (0.1);
+    \fill[\c] (1.15+\d,-0.5) circle (0.1);
+    \ifnum#1=0 \fill[\c] (-1.15+\d,-0.5) circle (0.1); \fi}
+  \ifnum#1=1
+    \fill[cbaiblue] (-1.15,-0.5) ++(90:0.12) arc[start angle=90,end angle=270,radius=0.12] -- cycle;
+    \fill[tealdk] (-1.15,-0.5) ++(-90:0.12) arc[start angle=-90,end angle=90,radius=0.12] -- cycle;
+  \fi}
+
+\begin{document}
+\newlength{\colheight}\setlength{\colheight}{\dimexpr\textheight-0.15in\relax}
+% ==================================================================================================== column 1
+\noindent\begin{minipage}[t][\colheight][t]{11in}\color{ink}\bodysize
+% ==================================================================================================== header, footer
+\begin{tikzpicture}[remember picture,overlay,x=1in,y=1in]
+  \begin{scope}[shift={(current page.south west)}]
+    % header band and the kit's blue-to-teal rule
+    \shade[left color=ink,right color=navy] (0,20.75) rectangle (36,24);
+    \shade[left color=cbaiblue,right color=cbaiteal] (0,20.61) rectangle (36,20.75);
+    % Illinois Block I (66 x 96 svg units) and the Iliad wordmark (295 x 107), white on navy
+    \begin{scope}[shift={(0.85,23.42)},x=1pt,y=1pt,scale=1.6,yscale=-1]   % 96 units -> 2.13 in
+      \input{figures/logos/illinois-block-i-path.tex}
+    \end{scope}
+    \begin{scope}[shift={(2.75,22.83)},x=1pt,y=1pt,scale=0.8,yscale=-1,white]   % 295 units -> 3.3 in
+      \input{figures/logos/iliad-path.tex}
+    \end{scope}
+    % CBAI mark (gradient, from poster_assets.py)
+    \node[anchor=east,inner sep=0] at (35.15,22.37) {\includegraphics[height=1.8in]{figures/logos/cbai-mark.png}};
+    % title and byline
+    \node[align=center,text=white,font=\titlefont\bfseries\fontsize{78}{86}\selectfont] at (18,22.62)
+      {When features share weights,\\[-0.05in] learning one speeds up the next};
+    \node[text=white,font=\fontsize{30}{35}\selectfont] at (18,21.14)
+      {\authorname\ \textcolor{white!70}{(University of Illinois Urbana-Champaign)}\quad
+       \textcolor{cbaiteal}{·}\quad Mentor: Zach Furman \textcolor{white!70}{(Iliad)}};
+    % footer band
+    \fill[ink] (0,0) rectangle (36,0.75);
+    \node[anchor=west,text=white!75,font=\fontsize{22}{26}\selectfont] at (0.75,0.375)
+      {Cambridge Boston Alignment Initiative};
+    \node[anchor=east,text=white,font=\fontsize{24}{28}\selectfont\bfseries] at (35.25,0.375) {\authoremail};
+    % column rules
+    \foreach \x in {12.125,23.875} \draw[rulegrey,line width=1.2pt] (\x,1.15) -- (\x,20.1);
+  \end{scope}
+\end{tikzpicture}%
+\postersection{01 · BACKGROUND}{Background \& Motivation}
+Deep linear networks are the classic solvable model of learning: they pick up one direction at a time, strongest
+first [1, 2]. But they never let one feature help another.
+
+\vspace{0.2in}
+% Saxe et al.'s exact solution for one mode of a two-layer linear network from a small balanced start u0:
+% u(t) = s / (1 + (s/u0 - 1) exp(-2 s t)), plotted as u/s for strengths s = 3, 1.5, 0.75 (u0 = 1e-3, unit time
+% scale); half-times ln(s/u0)/(2s) = 1.33, 2.44, 4.41. The strengths are named in the caption, left to right.
+{\centering
+\begin{tikzpicture}[declare function={dlnfrac(\s,\t)=1/(1+(\s/0.001-1)*exp(-2*\s*\t));}]
+  \begin{axis}[poster,width=8.9in,height=1.9in,xmin=0,xmax=7,ymin=0,ymax=1.08,ytick={0,0.5,1},xtick={0,2,4,6},
+      xlabel={training time},ylabel={fraction learned}]
+    \foreach \s/\c/\x in {3/cbaiblue/1.2,1.5/cbaiblue!50!tealdk/2.3,0.75/tealdk/4.2} {
+      \edef\temp{\noexpand\addplot[theory,\c,domain=0:7,samples=300] {dlnfrac(\s,x)};}
+      \temp}
+  \end{axis}
+\end{tikzpicture}\par}
+\figcap{1}{Exact DLN learning curves for three directions of strength 3, 1.5 and 0.75: strongest first [1].}
+
+\vspace{0.25in}
+\callout{\textbf{Question.} If two features share weights, does learning one change \emph{when} the other is learned?}
+
+\vspace{0.35in}
+{\centering
+\begin{tabular}{@{}*{3}{>{\centering\arraybackslash}p{3.4in}}@{}}
+  {\titlefont\bfseries\fontsize{84}{88}\selectfont\textcolor{cbaiblue}{4.9×}} &
+  {\titlefont\bfseries\fontsize{84}{88}\selectfont\textcolor{cbaiblue}{3.8×}} &
+  {\titlefont\bfseries\fontsize{84}{88}\selectfont\textcolor{cbaiblue}{20/20}} \\[0.08in]
+  \capsize sooner, with a shared core &
+  \capsize later, induction without copying's help &
+  \capsize transformer seeds delayed
+\end{tabular}\par}
+
+\vspace{0.3in}\vfill
+\postersection{02 · MODEL}{Tree Tensor Networks}
+Cores multiplied along a tree [3]. A feature is a path through the cores, and a shared entry couples features.
+\[
+  T_{oij} \;=\; \sum_{a,b}\, C_{oab}\, L_{ai}\, R_{bj}
+\]
+\vspace{0.2in}
+{\centering
+\begin{tikzpicture}[x=1.05in,y=1.05in]
+  \begin{scope}[shift={(-2.3,0)}] \featuretree{0} \end{scope}
+  \begin{scope}[shift={(2.3,0)}]  \featuretree{1} \end{scope}
+  \node[font=\fontsize{24}{28}\selectfont\bfseries] at (-2.3,2.0) {independent};
+  \node[font=\fontsize{24}{28}\selectfont\bfseries] at (2.3,2.0) {one shared entry};
+  \node[font=\fontsize{20}{24}\selectfont,text=secondary,anchor=north] at (2.3-1.15,-1.2) {shared};
+  \foreach \x in {-2.3,2.3} {
+    \node[font=\fontsize{20}{24}\selectfont,text=cbaiblue,anchor=east] at (\x-0.3,1.3) {feature 1};
+    \node[font=\fontsize{20}{24}\selectfont,text=tealdk,anchor=west] at (\x+0.3,1.3) {feature 2};}
+\end{tikzpicture}\par}
+\figcap{2}{Left: two separate DLNs. Right: the features meet in one entry of $L$.}
+\vfill
+\end{minipage}\hfill
+% ==================================================================================================== column 2
+\begin{minipage}[t][\colheight][t]{11in}\color{ink}\bodysize
+\postersection{03 · RESULT}{Sharing a core couples features}
+{\centering
+\begin{tikzpicture}
+  \begin{axis}[poster,name=left,width=4.4in,height=3.6in,xmin=0,xmax=600,ymin=0,ymax=1.08,
+      xtick={0,200,400,600},ytick={0,0.5,1},title={independent},
+      xlabel={gradient-flow time},ylabel={fraction of target learned}]
+    \draw[halfline] (axis cs:0,0.5) -- (axis cs:600,0.5);
+    \addplot[theory,cbaiblue] table[x expr=\thisrowno{0}*600,y index=1] {../learning-dynamics/figures/coupling_indep_1.dat};
+    \addplot[theory,tealdk] table[x expr=\thisrowno{0}*600,y index=1] {../learning-dynamics/figures/coupling_indep_2.dat};
+    \addplot[dlnref] table[x expr=\thisrowno{0}*600,y index=1] {../learning-dynamics/figures/coupling_dln_1.dat};
+    \addplot[dlnref] table[x expr=\thisrowno{0}*600,y index=1] {../learning-dynamics/figures/coupling_dln_2.dat};
+    \node[note,text=cbaiblue,anchor=west,align=left] at (axis cs:125,0.78) {strong\\feature};
+    \node[note,text=tealdk,anchor=east,align=right] at (axis cs:470,0.3) {weak\\feature};
+  \end{axis}
+  \begin{axis}[poster,at={(left.south east)},xshift=0.45in,anchor=south west,width=4.4in,height=3.6in,
+      xmin=0,xmax=600,ymin=0,ymax=1.08,xtick={0,200,400,600},ytick={0,0.5,1},yticklabels={},
+      title={one shared entry},xlabel={gradient-flow time}]
+    \draw[halfline] (axis cs:0,0.5) -- (axis cs:600,0.5);
+    \addplot[ghost] table[x expr=\thisrowno{0}*600,y index=1] {../learning-dynamics/figures/coupling_indep_2.dat};
+    \addplot[theory,cbaiblue] table[x expr=\thisrowno{0}*600,y index=1] {../learning-dynamics/figures/coupling_shared_1.dat};
+    \addplot[theory,tealdk] table[x expr=\thisrowno{0}*600,y index=1] {../learning-dynamics/figures/coupling_shared_2.dat};
+    \draw[delay] (axis cs:485,0.5) -- (axis cs:110,0.5);
+    \node[note,anchor=south,fill=white,inner sep=2pt] at (axis cs:300,0.53) {4.9× sooner};
+  \end{axis}
+\end{tikzpicture}\par}
+\figcap{3}{Gradient flow. Black dashed: the DLN solution. Grey dashed: the independent weak feature.}
+
+\vfill
+\postersection{04 · RESULT}{Copying speeds up induction}
+{\centering
+\begin{tikzpicture}[x=1in,y=1in]
+  \node[tok=tealdk] (w1) at (0,0) {Harry};
+  \node[tok=cbaiblue,right=0.1in of w1] (w2) {Potter};
+  \node[tok=secondary,right=0.1in of w2] (w3) {waved};
+  \node[tok=secondary,right=0.1in of w3] (w4) {at};
+  \node[tok=secondary,right=0.1in of w4] (w5) {Ron};
+  \node[right=0.1in of w5,font=\fontsize{23}{27}\selectfont,text=secondary] (w6) {$\cdots$};
+  \node[tok=tealdk,right=0.1in of w6,line width=2.6pt] (w7) {Harry};
+  \node[tok=cbaiblue,right=0.45in of w7,line width=2.6pt] (w8) {Potter};
+  \draw[-{Latex[length=0.16in]},line width=2pt,draw=secondary] (w7) -- (w8);
+  \draw[tealdk,line width=2pt,rounded corners=6pt,-{Latex[length=0.16in]}] (w7.north) -- ++(0,0.3) -| node[pos=0.25,above,
+    font=\fontsize{20}{24}\selectfont,text=tealdk] {match the earlier Harry} (w1.north);
+  \draw[cbaiblue,line width=2pt,rounded corners=6pt,-{Latex[length=0.16in]}] (w2.south) -- ++(0,-0.3) -| node[pos=0.25,below,
+    font=\fontsize{20}{24}\selectfont,text=cbaiblue] {copy the token after it} (w8.south);
+\end{tikzpicture}\par}
+
+\vspace{0.3in}
+{\centering
+\begin{tikzpicture}
+  \begin{axis}[poster,name=left,width=4.4in,height=3.6in,xmin=0,xmax=230,ymin=0,ymax=1.45,
+      xtick={0,100,200},ytick={0,0.5,1},title={ordinary training},
+      xlabel={training time ($\eta\times$steps)},ylabel={fraction of target learned}]
+    \draw[halfline] (axis cs:0,0.5) -- (axis cs:230,0.5);
+    \addplot[theory,cbaiblue] table[x expr=\thisrowno{0}*230,y index=1] {../learning-dynamics/figures/ind_toy_shared_C_ode.dat};
+    \addplot[theory,tealdk] table[x expr=\thisrowno{0}*230,y index=1] {../learning-dynamics/figures/ind_toy_shared_D_ode.dat};
+    \addplot[gdpt] table[x expr=\thisrowno{0}*230,y index=1] {../learning-dynamics/figures/ind_toy_shared_C_gd.dat};
+    \addplot[gdpt] table[x expr=\thisrowno{0}*230,y index=1] {../learning-dynamics/figures/ind_toy_shared_D_gd.dat};
+    \node[note,text=cbaiblue,anchor=south west] at (axis cs:3,1.06) {copying};
+    \node[note,text=tealdk,anchor=west] at (axis cs:70,0.72) {induction};
+  \end{axis}
+  \begin{axis}[poster,at={(left.south east)},xshift=0.45in,anchor=south west,width=4.4in,height=3.6in,
+      xmin=0,xmax=230,ymin=0,ymax=1.45,xtick={0,100,200},ytick={0,0.5,1},yticklabels={},
+      title={copying blocked},xlabel={training time ($\eta\times$steps)}]
+    \draw[halfline] (axis cs:0,0.5) -- (axis cs:230,0.5);
+    \addplot[ghost] table[x expr=\thisrowno{0}*230,y index=1] {../learning-dynamics/figures/ind_toy_shared_D_ode.dat};
+    \addplot[theory,cbaiblue] table[x expr=\thisrowno{0}*230,y index=1] {../learning-dynamics/figures/ind_toy_blocked_C_ode.dat};
+    \addplot[theory,tealdk] table[x expr=\thisrowno{0}*230,y index=1] {../learning-dynamics/figures/ind_toy_blocked_D_ode.dat};
+    \addplot[gdpt] table[x expr=\thisrowno{0}*230,y index=1] {../learning-dynamics/figures/ind_toy_blocked_C_gd.dat};
+    \addplot[gdpt] table[x expr=\thisrowno{0}*230,y index=1] {../learning-dynamics/figures/ind_toy_blocked_D_gd.dat};
+    \draw[delay] (axis cs:52,0.5) -- (axis cs:176,0.5);
+    \node[note,anchor=north,fill=white,inner sep=2pt] at (axis cs:88,0.45) {3.8× later};
+  \end{axis}
+\end{tikzpicture}\par}
+\figcap{4}{A TTN where copying and induction share a value core [5]. Lines: forecast from the initial weights, made
+before training. Dots: gradient descent.}
+\vfill
+\end{minipage}\hfill
+% ==================================================================================================== column 3
+\begin{minipage}[t][\colheight][t]{11in}\color{ink}\bodysize
+\postersection{05 · RESULT}{It transfers to a transformer}
+We remove copying's update to the last attention head's value weights for 200 steps.
+
+\vspace{0.25in}
+{\centering
+\begin{tikzpicture}
+  \begin{axis}[poster,width=9.4in,height=4.6in,scaled x ticks=false,xmin=8000,xmax=27000,ymin=-0.8,ymax=19.8,y dir=reverse,
+      xtick={10000,15000,20000,25000},xticklabels={10k,15k,20k,25k},ytick=\empty,axis y line=none,
+      xlabel={SGD steps until induction appears},
+      error bars/error bar style={draw=cbaiblue,line width=2.2pt},error bars/error mark=none]
+    \addplot[only marks,mark=*,mark size=6.5pt,mark options={fill=cbaiblue,draw=cbaiblue},
+        error bars/.cd,x dir=minus,x explicit]
+      table[x index=3,y index=0,x error expr=\thisrowno{3}-\thisrowno{2}] {figures/attn_onsets_steps.dat};
+    \addplot[only marks,mark=*,mark size=6.5pt,mark options={fill=ink,draw=ink}]
+      table[x index=2,y index=0] {figures/attn_onsets_steps.dat};
+    \addplot[only marks,mark=o,mark size=10.5pt,mark options={draw=secondary,line width=1.8pt}]
+      table[x index=4,y index=0] {figures/attn_onsets_steps.dat};
+    \node[note,anchor=north west,align=left,font=\fontsize{24}{29}\selectfont] at (axis cs:19300,0.2)
+      {\textbf{+5,265 steps}\\median, 20 of 20 seeds};
+  \end{axis}
+  \begin{scope}[shift={(0.3in,4.95in)},font=\fontsize{22}{26}\selectfont]
+    \fill[ink] (0,0) circle (6.5pt); \node[anchor=west] at (0.15in,0) {ordinary};
+    \draw[secondary,line width=1.8pt] (2.0in,0) circle (10.5pt); \node[anchor=west] at (2.2in,0) {sham};
+    \draw[cbaiblue,line width=2.2pt] (3.5in,0) -- (4.0in,0); \fill[cbaiblue] (4.0in,0) circle (6.5pt);
+    \node[anchor=west] at (4.15in,0) {copy removed};
+  \end{scope}
+\end{tikzpicture}\par}
+\figcap{5}{One row per seed. Sham: an equal-size update in an unrelated direction, which moves onset by at most 330
+steps.}
+
+\vfill
+\postersection{06 · SUMMARY}{One mechanism, four models}
+{\fontsize{21}{27}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.15in}>{\raggedright\arraybackslash}p{3.95in}>{\raggedright\arraybackslash}p{3.5in}@{}}
+  \textbf{Model} & \textbf{Intervention} & \textbf{Dependent feature} \\[0.04in]
+  \hline\noalign{\vspace{0.06in}}
+  one-layer TTN        & share one core entry       & \textcolor{cbaiblue}{\textbf{4.9× sooner}} \\
+  induction TTN        & block copy → value core    & \textcolor{cbaiblue}{\textbf{3.8× later}} \\
+  RHM tree network [4] & detach the easy gradient   & \textcolor{cbaiblue}{\textbf{2.4× later}} \\
+  transformer          & remove copy update         & \textcolor{cbaiblue}{\textbf{+5,265 steps}}
+\end{tabular}\par}
+
+\vfill
+\noindent\begin{tikzpicture}
+  \node[fill=ink,anchor=north west,inner xsep=0.4in,inner ysep=0.34in,text width=\dimexpr\linewidth-0.8in\relax,
+        align=left] at (0,0)
+    {{\monofont\fontsize{19}{22}\selectfont\color{cbaiteal}\addfontfeature{LetterSpace=10}WE ARGUE THAT}\\[0.12in]
+     {\color{white}\bfseries\fontsize{28}{37}\selectfont An exactly solvable toy model told us which weights of a
+      transformer to intervene on, and what would happen.}};
+\end{tikzpicture}
+
+\vfill
+{\color{rulegrey}\rule{\linewidth}{1.2pt}}\par\vspace{0.12in}
+{\smallsize\color{secondary}
+[1] Saxe, McClelland \& Ganguli, ICLR 2014.\enspace
+[2] Rhee, Karkada \& Simon, learningmechanics.pub, 2026.\enspace
+[3] Furman, Wäldchen, Bei \& Hodgkinson, arXiv:2609.13057, 2026.\enspace
+[4] Cagnetta et al., Phys.\ Rev.\ X, 2024.\enspace
+[5] Olsson et al., transformer-circuits.pub, 2022.\par
+\vspace{0.1in}
+{\color{ink}Thanks to Zach Furman (Iliad) for mentorship, Logan Riggs Smith (CBAI) for research management, and the
+Cambridge Boston Alignment Initiative for supporting this work.}\par}
+\end{minipage}
+\end{document}

@@ -1,7 +1,7 @@
 ---
 name: w2v-text8-big
 title: word2vec as a tied two-layer linear net on text8, swept over vocabulary and embedding size, for the talk slide
-status: approved
+status: done
 gpu: NVIDIA A40
 count: 1
 min_gpu_gb: 40
@@ -11,6 +11,9 @@ disk_gb: 60
 data:
 secrets:
 approved_utc: 2026-12-08T20:31:48Z
+result: not-supported
+finished_utc: 2026-12-08T20:53:44Z
+writeup: slides/learning-dynamics/w2v-text8-big/README.md
 ---
 
 # word2vec as a tied two-layer linear net on text8, swept over vocabulary and embedding size, for the talk slide
@@ -187,4 +190,9 @@ None.
 
 ## Outcome
 
-Not run yet. Afterwards: one line per criterion with what was observed, the cost and runtime against the budget, and a link to the write-up. The write-up holds the detail; don't repeat it here.
+- Run: all 10 configurations finished, both controls passed, every run within 0.03% of its loss floor (criterion 0.5%).
+- Hypothesis (accuracy jumps aligned with loss steps): not supported; accuracy stays near zero through the first
+  loss steps and then rises smoothly in the late ramp, identically across three seeds.
+- Cleanest analogy: V = 2000, d = 50 (queen rank 1, offset cosine 0.42, accuracy 0.502 on 586 questions).
+- Cost and runtime: about $0.20 and 20 minutes on one A40, against $3 and 1.5 h.
+- Write-up: [README.md](README.md).
