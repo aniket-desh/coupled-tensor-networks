@@ -12,15 +12,16 @@ instructions = "EXPERIMENT_RULES.md"
 
 [runpod]
 # Mounted only on the coordinator. Pinned to one data center. Holds the project and working state.
-network_volume_id = "2we3auziu3"
+network_volume_id = "ey6r6rz0d6"
 # Mounted on the coordinator and every worker. Any data center. Models, datasets and published results only.
-global_volume_id = "cmwauswzn000007jj1dyl5bbo"
+global_volume_id = "cmxmc8zpc000007l40mengg69"
 
 [coordinator]
 name = "aniket-rr-coordinator"   # one coordinator can serve several projects: they all name the same pod here
-data_center = "US-NC-1"        # the network volume's data center; workers avoid it, since SSH doesn't work inside one
-cpu_flavor = "cpu3g"             # cpu3g has 4 GB per vCPU, cpu3m has 8 GB
-vcpus = 2
+data_center = "US-NE-1"        # the network volume's data center; workers avoid it, since SSH doesn't work inside one
+cpu_flavor = "cpu3m"             # cpu3g has 4 GB per vCPU, cpu3m has 8 GB
+vcpus = 8
+disk_gb = 80                      # container disk; Runpod allows 10 GB per vCPU
 # SSH public keys allowed to log in to the coordinator (your laptop).
 authorized_keys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC4bpXkuTuGSRwt5MWyB1yEi2em+5FV/FkCpH7/KPUNu aniketdeshh@gmail.com"]
 # Pods with these name prefixes are never listed as workers or touched, for example your own GPU machines.
