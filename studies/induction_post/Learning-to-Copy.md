@@ -35,9 +35,9 @@ I'd been reading about [alternating gradient flows](https://arxiv.org/abs/2506.0
 
 The trouble was that I could make the calculation work by choosing an initialization that gave each feature its own set of weights. As Zach pointed out, that left us with very little of what was interesting about the tree. What would happen if we let the two features share just *one* of those weights?
 
-![The first coefficient goes past its target. The weaker feature reaches half its target much earlier when the two share a weight.](figures/01-coupling.png)
+![The shared tree’s first coefficient peaks at 1.017. Its second reaches half strength at time 85.77, compared with 197.86 for independent factors.](figures/01-coupling.png)
 
-*Figure 1. Numerical solutions of the gradient-flow equations. The left panel zooms in on a 1.7% overshoot. The right panel tracks the weaker feature in two different networks. The dots mark its half-learning time, measured from initialization.*
+**Figure 1. Sharing one weight helps the tree learn the weaker feature earlier.** We integrated balanced gradient flow with targets $`(s_1,s_2)=(1,0.5)`$ and initial private weights $`\delta=0.01`$. **(a)** The stronger coefficient peaks 1.7% above its target (dashed line). **(b)** Dots mark the weaker feature’s halfway point, at time 85.77 with sharing and 197.86 without.
 
 The left panel is what first got my attention. We're asking for a coefficient of one. The model gets to one, keeps going, and eventually comes back. At the instant it gets the answer exactly right, **what's still pushing it?**
 
@@ -57,9 +57,9 @@ I'd gone to quite a bit of trouble to get back a matrix factorization. Under the
 
 Here's the change that worked. Give the root an output index. Ask the left branch for **one number** and the right branch for two.
 
-![A tree with a single shared left message and a two-dimensional right message. The second panel contracts the output with a query.](figures/02-architecture.png)
+![The tree’s open output connects to a query in the second diagram. The left branch supplies a scalar value and the right branch supplies a two-dimensional key.](figures/02-architecture.png)
 
-*Figure 2. Each line carries an index and the small number is its dimension. The three colored nodes are trainable. On the right, we plug a query into the free output index. That's the step that connected the tree to induction.*
+**Figure 2. The same ten weights implement one term of linear attention.** Colored nodes are trainable tensors. Numbers give index dimensions. **(a)** The orange branch sends one scalar to the root, whose upper leg is the output. **(b)** Contract that leg with $`x_q`$ and read the same weights as $`W_Q=R^\top`$, $`W_K=B`$ and $`W_V=u^\top`$. Both features use the orange value projection.
 
 The tree on the left computes
 
@@ -222,9 +222,9 @@ $`C`$ copies on every example. $`D`$ adds to the copy when the key matches and s
 
 Start the two private copy weights at $`0.05`$, the two matching weights at $`0.001`$, and balance the common weight as before.
 
-![The wrong-key response peaks near one half. Removing the copy contribution to the common weight delays selection.](figures/03-peak.png)
+![The wrong-key response peaks near 0.49. Removing the copy term from the shared weight’s update moves the selection halfway point from time 47.44 to 182.07.](figures/03-peak.png)
 
-*Figure 3. Left, what fraction of a value gets through on a match and on a mismatch? Right, how long does it take the selective coefficient to reach half its target? The dots mark $`D=0.25`$.*
+**Figure 3. Early copying helps the tree learn which key matches.** We initialized the private copy and matching weights at 0.05 and 0.001, respectively. **(a)** Under balanced gradient flow, the response per unit value is $`C+D`$ on a match and $`C-D`$ on a mismatch. The mismatch response peaks at 0.492 (dot). **(b)** Removing the copy term from the shared weight’s update shifts the first $`D=0.25`$ crossing from 47.44 to 182.07 (dots).
 
 At time $`42.34`$ the model is passing through $`50.4\%`$ of a value it should copy and $`49.2\%`$ of one it should ignore. It's a surprisingly decent copier of the wrong thing.
 
@@ -261,9 +261,9 @@ B\longleftarrow B/\sqrt{\gamma}.
 
 The factors cancel on every input. The models even agree on arbitrary real vectors outside the eight training prompts. Now resume ordinary gradient descent with the same learning rate.
 
-![For three identical functions, larger value scale predicts earlier absolute and relative selectivity.](figures/04-clones.png)
+![Three trees initially agree on every input. Increasing the value scale moves both the absolute and relative selection curves to the left.](figures/04-clones.png)
 
-*Figure 4. Lines show full-batch gradient descent on all ten parameters and all eight prompts. Circles mark continuous-time predictions from the factor weights. At step size $`0.001`$, all six crossing times agree to within $`0.04\%`$.*
+**Figure 4. Three trees agree on every input, yet learn at different speeds.** We multiplied the value weights by $`\gamma`$ and divided the query and key weights by $`\sqrt{\gamma}`$. Lines show full-batch gradient descent on all ten parameters and eight prompts. Open circles give the gradient-flow predictions for **(a)** $`D=0.25`$ and **(b)** $`D/C=0.5`$. With step size 0.001, all six timing errors were below 0.04%.
 
 The right panel is the one I'd use to answer the opening question. If I just doubled the output of the network, I'd double $`D`$. I'd have made no progress at all on discriminating between keys. So look at the ratio
 
@@ -387,9 +387,9 @@ Take the original example. Make a second valid prompt by interchanging A and B t
 
 The first head writes a sum of vectors at each sign position, one from each source token. Replace only the contribution from the adjacent letter at both signs with its counterpart from the donor prompt. Recompute the MLP and everything downstream. Then start over and replace only the contributions from the two farther letters.
 
-![Patching the farther two letters reverses the negative-bias models. Patching the adjacent letter reverses the positive-bias models.](figures/05-patch.png)
+![In all 16 paired seeds, only patching the two farther letters reverses the negative-bias models. Only patching the adjacent letter reverses the positive-bias models.](figures/05-patch.png)
 
-*Figure 5. Each panel shows 16 trained networks. Negative $`D`$ means that, on average, the model now prefers the donor's answer on conflicts. The dots nearly coincide. The labels give medians.*
+**Figure 5. The initial position bias predicts which messages can flip the answer.** Columns pair two-layer transformers trained with the same seed. Rows give the distance from each sign to the patched source tokens. On conflicts, blue means the model favors the original answer and orange means it favors the donor’s. In all 16 pairs, the answer flips when we patch **(a)** the farther letters under negative bias or **(b)** the adjacent letter under positive bias.
 
 The split was 16 out of 16 in both directions. We saw the same split when we kept the original attention probabilities and swapped just the contents of the messages. With zero initial bias, a separate input-swap test classified 13 runs as direct and three as exclusion.
 
@@ -405,9 +405,9 @@ We took 16 new seeds and used the positive bias to encourage the direct solution
 
 Then train normally. Record the first time $`D`$ reaches $`0.05`$, a tenth of its target. This measures the strength of a preference. Even a very small positive $`D`$ can get every conflict right in the idealized circuit.
 
-![The edited models recover copying quickly but take much longer to select. Paired control delays remain small.](figures/06-timing.png)
+![Copying recovers early in both conditions. For all 16 seeds the edit delays selection more than its matched control.](figures/06-timing.png)
 
-*Figure 6. Dashed lines show copying, solid lines selection. Curves are medians and shading spans the middle half of seeds for selection. The gray strip marks the intervention. At right, delays are measured relative to ordinary training from the same initialization.*
+**Figure 6. The two-layer models recover copying early but take longer to select.** **(a)** Median copying $`C`$ (dashed) and selection $`D`$ (solid) across 16 seeds. The gray strip marks the 25-update copy edit in the last head. Bands show the interquartile range of $`D`$ for ordinary and edited runs. **(b)** Each line pairs delays to $`D=0.05`$ relative to ordinary training, sorted by the edit’s delay. Median delays were 157 updates for the edit (circles) and 3.4 for the gradient-norm control (squares).
 
 At step 25, median $`C`$ was $`0.402`$ in the ordinary networks and $`0.398`$ in the edited ones. I would have had a hard time guessing from those numbers what happened next.
 
@@ -425,9 +425,9 @@ In a [separate, earlier experiment](https://github.com/aniket-desh/coupled-tenso
 
 We fit three constants on ten development seeds and [committed the predictions](https://github.com/aniket-desh/coupled-tensor-networks/blob/induction-followup/studies/induction_post/README.md) for 20 new checkpoints before training their continuations. We also made a deliberately boring prediction. Guess the same delay, about 460 time units, for every model.
 
-![The checkpoint forecast varies widely at similar observed delays. The constant predictor has the lowest median absolute error.](figures/07-forecast.png)
+![One checkpoint predicted 234 time units of delay and took 939. Across 20 seeds the constant forecast has the lowest median absolute error.](figures/07-forecast.png)
 
-*Figure 7. A different task, architecture and clock from Figure 6. Time here is learning rate times SGD updates. Left, each point is one seed. Right, bars are median absolute errors. The replay was developed after seeing the results.*
+**Figure 7. A constant forecast had the smallest median absolute error.** Each point represents one of 20 held-out seeds in two-layer attention-only models. Delay is the number of extra SGD updates to $`D=0.05`$ multiplied by the learning rate. **(a)** The diagonal marks perfect predictions and the horizontal line marks the constant forecast. The orange diamond is seed 207. **(b)** Black ticks mark median absolute errors of 227 for the checkpoint forecast, 120 for a replay developed afterward and 96 for the constant.
 
 Look at seed 207. We predicted a delay of 234. It took 939. That was an unusually bad miss, but the aggregate result wasn't reassuring either. Selection was delayed in 20 out of 20 cases, and the **median absolute forecast error was 227, against 96 for the constant**.
 
@@ -450,9 +450,9 @@ $`H`$ is the first-order increase in $`D`$ per unit learning rate from a gradien
 
 In the aligned tree, take $`A=a`$ and $`B=(r_D,b_D)`$. Then $`H=a^2(r_D^2+b_D^2)`$ and $`J=2CH/a^2\gt 0`$. In a transformer we can differentiate through the gradient to measure the same quantity.
 
-![The local gradient cosine decreases at all three depths while the single-head delay collapses after two layers.](figures/08-depth.png)
+![At every depth the edit reduces the gradient cosine. Only the two-layer models show a large median delay. An inset expands the three- and four-layer results.](figures/08-depth.png)
 
-*Figure 8. At update 25, the left panel measures the cosine between the two gradients in $`J`$. The right panel measures the delay relative to ordinary training. Two layers reuse the 16 seeds from Figure 6. Three and four layers each have eight new seeds.*
+**Figure 8. The last-head edit lowers the gradient cosine at all depths. Only two layers show a large median delay.** **(a)** Cosine between $`\nabla_A C`$ and $`\nabla_A H`$ at update 25 during ordinary training (blue circles) and after the edit (orange triangles). **(b)** Paired delays to $`D=0.05`$ relative to ordinary training. The inset enlarges the deeper runs. Black ticks mark medians at each depth. The two-layer results reuse the 16 seeds from Figure 6. Each deeper model has eight new seeds.
 
 Look at the four-layer runs. Every ordinary model has a positive cosine. Every edited one has a negative cosine. If I'd stopped there I would have been delighted.
 
@@ -466,9 +466,9 @@ Leave the first layer alone so it can still write information about the keys. Sp
 
 Remove the copy contribution for 25 updates in either group or both. Give each intervention its own control, matching the gradient perturbation norm in each affected head. That's seven runs per seed, counting ordinary training. In the next two plots, each point is **edit minus its own matched control**, so zero has a different meaning from Figure 8.
 
-![In both three and four layers, targeting both groups delays selection much more than targeting either group alone.](figures/09-joint.png)
+![Across eight seeds at each depth, editing both groups delays selection more than the sum of editing each group alone. The joint medians are 66.1 and 37.6 updates.](figures/09-joint.png)
 
-*Figure 9. Eight fresh seeds per depth. Each gray line connects the three comparisons for one initialization and minibatch stream. The bars show median extra updates to $`D=0.05`$.*
+**Figure 9. In all 16 seeds, the joint delay exceeds the sum of the separate delays.** For 25 updates we removed the copy gradient from the final head, the middle heads or both. Each line links one seed’s delays to $`D=0.05`$ against controls matched on gradient norm. Black ticks mark medians across eight seeds per depth. The joint edit added **(a)** 66.1 updates at three layers and **(b)** 37.6 at four.
 
 If the relevant computation had just moved to the middle, we'd have expected the middle point to jump up. In three layers, the median delays were $`-3.3`$ updates in the final head, $`-1.0`$ in the middle, and **$`+66.1`$ in both**. In four layers, they were $`-0.8`$, $`-4.1`$ and **$`+37.6`$**.
 
@@ -495,9 +495,9 @@ The farther letters alone give you chance accuracy on conflicts.
 
 **Second, match the size of the actual step change.** Measure how far the edited Adam step lands from where an ordinary step would have landed at those same weights. In each control head, take the ordinary step and add a displacement of that length in a direction orthogonal to the two score gradients.
 
-![On the randomized-key task, the joint edit still delays selection for every seed under the step-size control.](figures/10-challenge.png)
+![With randomized adjacent keys and controls matched on Adam step displacement, all 16 joint delays remain positive. The medians are 44.3 and 31.4 updates.](figures/10-challenge.png)
 
-*Figure 10. Eight new seeds per depth. Median additional updates to $`D=0.05`$ under the joint intervention are 44.3 and 31.4. The smallest joint delays are 27.2 and 8.8.*
+**Figure 10. The joint delay persists when the adjacent keys are randomized.** We repeated the 25-update edits from Figure 9, matching the size of the change in each head’s Adam step. Lines connect each seed’s delays to $`D=0.05`$ relative to its matched controls. Black ticks mark medians across eight fresh seeds per depth. The joint edit added **(a)** 44.3 updates at three layers and **(b)** 31.4 at four.
 
 The joint effect still exceeded the sum of the individual effects in all 16 comparisons. The revised control matches the immediate displacement. The edited runs also change Adam's stored moments, which the control doesn't reproduce. We switched to this control after seeing partial results when an earlier attempt to match the steps failed. We reran all the conditions. I count this as exploratory evidence.
 
@@ -509,9 +509,9 @@ In November the quantity I cared about was the time *between* learning two featu
 
 Take the time when $`D`$ first reaches $`0.25`$ and subtract the time when $`C`$ first reaches $`0.25`$. Both are halfway to their targets. How much does the joint edit change that interval?
 
-![All 32 within-seed lines slope upward from the control to the joint edit for the gap between half-copy and half-selection.](figures/11-gaps.png)
+![All 32 segments rise from the matched control to the joint edit. The gap between half-copying and half-selection widens on both tasks at both depths.](figures/11-gaps.png)
 
-*Figure 11. A retrospective analysis of Figures 9 and 10, using the same runs. Each segment connects the control to its jointly edited counterpart. Numbers above the groups are medians of paired changes in the gap.*
+**Figure 11. The joint edit widens the gap between copying and selection in all 32 pairs.** Each segment connects a control (square) to its edited run (circle) from Figures 9–10. We counted updates from $`C=0.25`$ to $`D=0.25`$. Black ticks mark group medians. At three and four layers, respectively, median paired increases were **(a)** 80.8 and 44.3 updates on the original task and **(b)** 44.0 and 26.1 with randomized keys.
 
 On the randomized task, the joint edit delayed half-copy by about five or six updates. It delayed half-selection by about 49 and 32 updates. The median extra wait **between** the two was 44 updates at three layers and 26 at four.
 
@@ -534,9 +534,9 @@ At the start both position biases are zero. Both paths copy a little. Neither ca
 
 Now take away the contribution of copying to $`a_1`$ for the first four time units. Copying takes longer to fit, so the second path spends longer receiving updates from the copy error. **The spared path ends up with a larger value gain than either path would have had ordinarily.** If it's in a good position to learn matching, that can more than pay for the damage we did to the first path.
 
-![Blocking one copy gradient raises the other path's gain. The relative time to selection crosses one as the second path's initial matching scale changes.](figures/12-routes.png)
+![In the two-path model, blocking the first path’s copy gradient raises the second path’s gain. The predicted time ratio falls below one near p = 0.836. Blocking both paths always delays selection over the plotted range.](figures/12-routes.png)
 
-*Figure 12. A calculation motivated by the transformer experiments. Left, the gains reached if only copying could be learned. Right, the limiting timing ratios from the theory and numerical integrations of all nine weights at $`\epsilon=10^{-4}`$. The reference is ordinary gradient flow.*
+**Figure 12. Removing one copy gradient can speed up selection in the two-path model.** **(a)** Gains $`g_1`$ and $`g_2`$ after fitting copying alone, with the indicated gradients withheld for the first four time units. **(b)** Time to $`D=0.05`$ divided by ordinary training time, versus the second path’s relative initialization $`p`$. Lines give the small-initialization limit. Circles show numerical solutions for all nine weights at $`\epsilon=10^{-4}`$. The first-path edit (blue) crosses below one near $`p=0.836`$. Editing both paths (orange) always delays selection here.
 
 Here's a quantitative prediction. Start $`a_1=a_2=1/4`$, $`b=r_1=r_2=0`$, with matching weights $`u_1=w_1=\epsilon`$ and $`u_2=w_2=p\epsilon`$. Write $`g_i`$ for the gains each path would reach if we held $`\theta_1=\theta_2=0`$, as in the left panel. For fixed $`0\lt p\leq1`$ and small $`\epsilon`$, the first time $`D`$ reaches $`0.05`$ satisfies
 
