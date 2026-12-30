@@ -102,7 +102,7 @@ You could read that loss and come away thinking we had two independent problems 
 
 Both errors get a vote on what happens to $`a`$.
 
-Start with $`r_i=b_i>0`$ and $`a=\sqrt{r_1^2+r_2^2}`$. These equalities are conserved, so $`a^3=c_1+c_2`$. That closes the whole calculation in two variables. Writing $`c=(c_1,c_2)^\top`$ and $`s=(s_1,s_2)^\top`$ gives
+Start with $`r_i=b_i\gt 0`$ and $`a=\sqrt{r_1^2+r_2^2}`$. These equalities are conserved, so $`a^3=c_1+c_2`$. That closes the whole calculation in two variables. Writing $`c=(c_1,c_2)^\top`$ and $`s=(s_1,s_2)^\top`$ gives
 
 ```math
 \dot c=
@@ -114,10 +114,10 @@ The diagonal term comes from changing the private weights. The rank-one term com
 Now look at the point on the left of Figure 1 where $`c_1`$ first reaches its target. At that instant,
 
 ```math
-\dot c_1=\frac{c_1c_2}{a^2}(s_2-c_2)>0
+\dot c_1=\frac{c_1c_2}{a^2}(s_2-c_2)\gt 0
 ```
 
-as long as $`0<c_2<s_2`$. The first feature has stopped asking for a change. The second is still training their common weight. The total loss can happily go down while the first feature gets worse.
+as long as $`0\lt c_2\lt s_2`$. The first feature has stopped asking for a change. The second is still training their common weight. The total loss can happily go down while the first feature gets worse.
 
 ### The bigger effect survives even if we stop moving the shared weight
 
@@ -129,7 +129,7 @@ Imagine freezing $`a`$ just after the first feature is learned. That removes the
 
 If $`a`$ started tiny and stayed tiny, this would be slow. But the first feature has already made $`a`$ large. While $`c_2`$ is small, its private weights now grow at an approximately constant *fractional* rate. It takes a logarithmic amount of time to make up a large multiplicative deficit.
 
-Here's the precise statement for the unfrozen network. Fix $`s_1>s_2>0`$, start both pairs of private weights at $`\delta`$, and let $`T_i`$ be the first time $`c_i=s_i/2`$. Compare with a network in which each feature has three independent factors, all initialized to $`\delta`$.
+Here's the precise statement for the unfrozen network. Fix $`s_1\gt s_2\gt 0`$, start both pairs of private weights at $`\delta`$, and let $`T_i`$ be the first time $`c_i=s_i/2`$. Compare with a network in which each feature has three independent factors, all initialized to $`\delta`$.
 
 | As $`\delta\to0`$ | Time to the first feature | Gap $`T_2-T_1`$ |
 |---|---:|---:|
@@ -170,8 +170,8 @@ Look back at the right half of Figure 2. Feed the value $`x_v`$ to the left leaf
 ```math
 \begin{aligned}
 f(x_q,x_k,x_v)
-&=x_q^\top F(x_v,x_k)\\
-&=(u^\top x_v)(R^\top x_q)^\top(Bx_k)\\
+&=x_q^\top F(x_v,x_k)\\[2pt]
+&=(u^\top x_v)(R^\top x_q)^\top(Bx_k)\\[2pt]
 &=(W_Vx_v)\langle W_Qx_q,W_Kx_k\rangle .
 \end{aligned}
 ```
@@ -228,7 +228,7 @@ Start the two private copy weights at $`0.05`$, the two matching weights at $`0.
 
 At time $`42.34`$ the model is passing through $`50.4\%`$ of a value it should copy and $`49.2\%`$ of one it should ignore. It's a surprisingly decent copier of the wrong thing.
 
-We can say exactly when the wrong-key response peaks. Let $`M=C+D`$ be the matched response and $`W=C-D`$ the wrong one. For any balanced start with $`0<D<C`$ and $`M<1/2`$, there's a unique peak in $`W`$. It occurs when
+We can say exactly when the wrong-key response peaks. Let $`M=C+D`$ be the matched response and $`W=C-D`$ the wrong one. For any balanced start with $`0\lt D\lt C`$ and $`M\lt 1/2`$, there's a unique peak in $`W`$. It occurs when
 
 ```math
 M=\frac{3}{5+(W/M)^2}\in (0.5,0.6).
@@ -251,7 +251,7 @@ That answers one question about the role of copying. It also creates a problem. 
 
 Here's how I made the three checkpoints from the beginning of this post.
 
-Start at $`C=0.5`$, $`D=10^{-4}`$ with balanced weights. Choose $`\gamma>0`$ and make the replacement
+Start at $`C=0.5`$, $`D=10^{-4}`$ with balanced weights. Choose $`\gamma\gt 0`$ and make the replacement
 
 ```math
 u\longleftarrow \gamma u,\qquad
@@ -279,7 +279,7 @@ Where did the difference come from? With equal private factors within each path,
 \frac{d}{dt}\log\frac DC=2a(C-D).
 ```
 
-Holding the function fixed, doubling the value weight doubles the initial rate of improvement in relative selectivity. There's a stronger result here. From a copy-fitted checkpoint $`C=1/2`$ and $`0<D<1/2`$, increasing $`\gamma`$ strictly shortens the time to **every** relative threshold between the starting ratio and one.
+Holding the function fixed, doubling the value weight doubles the initial rate of improvement in relative selectivity. There's a stronger result here. From a copy-fitted checkpoint $`C=1/2`$ and $`0\lt D\lt 1/2`$, increasing $`\gamma`$ strictly shortens the time to **every** relative threshold between the starting ratio and one.
 
 The local derivative doesn't prove this. Each model goes on to have a different $`a`$, $`C`$ and $`D`$. The trick in [Appendix D](#appendix-d-ordering-the-clones) is to compare their speeds at the same *amount of selectivity*, however long it took each one to get there.
 
@@ -448,7 +448,7 @@ J=\langle\nabla_A C,\nabla_A H\rangle.
 
 $`H`$ is the first-order increase in $`D`$ per unit learning rate from a gradient ascent step on $`D`$ restricted to $`B`$. $`J`$ tells us how $`H`$ changes if we first take a step on $`C`$ in $`A`$. This is a new diagnostic. It uses a different derivative from the gain forecast above.
 
-In the aligned tree, take $`A=a`$ and $`B=(r_D,b_D)`$. Then $`H=a^2(r_D^2+b_D^2)`$ and $`J=2CH/a^2>0`$. In a transformer we can differentiate through the gradient to measure the same quantity.
+In the aligned tree, take $`A=a`$ and $`B=(r_D,b_D)`$. Then $`H=a^2(r_D^2+b_D^2)`$ and $`J=2CH/a^2\gt 0`$. In a transformer we can differentiate through the gradient to measure the same quantity.
 
 ![The local gradient cosine decreases at all three depths while the single-head delay collapses after two layers.](figures/08-depth.png)
 
@@ -486,7 +486,7 @@ For a fresh batch we made two changes.
 
 ```math
 \begin{aligned}
-(\mathtt{B\ C\ A}\; +)\quad(\mathtt{A\ C\ B}\; -)\quad\mathtt A &\longrightarrow +\\
+(\mathtt{B\ C\ A}\; +)\quad(\mathtt{A\ C\ B}\; -)\quad\mathtt A &\longrightarrow +\\[2pt]
 (\mathtt{B\ C\ B}\; +)\quad(\mathtt{A\ C\ A}\; -)\quad\mathtt A &\longrightarrow -
 \end{aligned}
 ```
@@ -538,7 +538,7 @@ Now take away the contribution of copying to $`a_1`$ for the first four time uni
 
 *Figure 12. A calculation motivated by the transformer experiments. Left, the gains reached if only copying could be learned. Right, the limiting timing ratios from the theory and numerical integrations of all nine weights at $`\epsilon=10^{-4}`$. The reference is ordinary gradient flow.*
 
-Here's a quantitative prediction. Start $`a_1=a_2=1/4`$, $`b=r_1=r_2=0`$, with matching weights $`u_1=w_1=\epsilon`$ and $`u_2=w_2=p\epsilon`$. Write $`g_i`$ for the gains each path would reach if we held $`\theta_1=\theta_2=0`$, as in the left panel. For fixed $`0<p\leq1`$ and small $`\epsilon`$, the first time $`D`$ reaches $`0.05`$ satisfies
+Here's a quantitative prediction. Start $`a_1=a_2=1/4`$, $`b=r_1=r_2=0`$, with matching weights $`u_1=w_1=\epsilon`$ and $`u_2=w_2=p\epsilon`$. Write $`g_i`$ for the gains each path would reach if we held $`\theta_1=\theta_2=0`$, as in the left panel. For fixed $`0\lt p\leq1`$ and small $`\epsilon`$, the first time $`D`$ reaches $`0.05`$ satisfies
 
 ```math
 T\sim\frac{3\pi}{\epsilon\max(g_1,p g_2)}.
@@ -614,7 +614,7 @@ r_i\dot r_i=b_i\dot b_i=c_i E_i,\qquad
 a\dot a=\sum_i c_i E_i .
 ```
 
-Thus $`r_i^2-b_i^2`$ and $`a^2-\sum_i r_i^2`$ are conserved. For positive balanced starts, $`r_i=b_i`$ remains positive by $`\dot r_i=ar_i E_i`$. Also $`a>0`$ and $`\sum_i c_i=a\sum_i r_i^2=a^3`$. The loss is nonincreasing, so it bounds the coefficients. Balance bounds the parameters and the solution extends for all $`t\ge0`$.
+Thus $`r_i^2-b_i^2`$ and $`a^2-\sum_i r_i^2`$ are conserved. For positive balanced starts, $`r_i=b_i`$ remains positive by $`\dot r_i=ar_i E_i`$. Also $`a\gt 0`$ and $`\sum_i c_i=a\sum_i r_i^2=a^3`$. The loss is nonincreasing, so it bounds the coefficients. Balance bounds the parameters and the solution extends for all $`t\ge0`$.
 
 With equal private factors, whether or not $`a`$ is balanced,
 
@@ -627,7 +627,7 @@ The second term couples the outputs. In particular $`\dot{\mathcal L}=-E^\top K 
 
 ### Appendix B. The gap between features
 
-**Claim.** For fixed $`s_1>s_2>0`$, initialize $`r_i=b_i=\delta`$ and $`a=\sqrt 2\,\delta`$. Then $`T_1=\Theta(\delta^{-1})`$ and $`T_2-T_1=\Theta(\log(1/\delta))`$, where $`T_i`$ is the first half-target crossing. The constants may depend on the two strengths.
+**Claim.** For fixed $`s_1\gt s_2\gt 0`$, initialize $`r_i=b_i=\delta`$ and $`a=\sqrt 2\,\delta`$. Then $`T_1=\Theta(\delta^{-1})`$ and $`T_2-T_1=\Theta(\log(1/\delta))`$, where $`T_i`$ is the first half-target crossing. The constants may depend on the two strengths.
 
 **Proof.** Put $`m_i=r_i^2`$, $`\rho=s_2/s_1`$ and change time by $`d\tau=a\,dt`$. Then
 
@@ -636,9 +636,9 @@ The second term couples the outputs. In particular $`\dot{\mathcal L}=-E^\top K 
 a^2=m_1+m_2,\qquad c_i=am_i .
 ```
 
-Starting from equality, $`m_1\ge m_2`$ since at any equality the derivative of $`\log(m_1/m_2)`$ is $`2(s_1-s_2)>0`$.
+Starting from equality, $`m_1\ge m_2`$ since at any equality the derivative of $`\log(m_1/m_2)`$ is $`2(s_1-s_2)\gt 0`$.
 
-Stop at the first half-target event, whichever it is. Until then $`a`$ increases and $`d\log c_1/d\tau\ge s_1`$. The event must occur in finite time, since $`a\ge a(0)>0`$. Moreover, up to that event,
+Stop at the first half-target event, whichever it is. Until then $`a`$ increases and $`d\log c_1/d\tau\ge s_1`$. The event must occur in finite time, since $`a\ge a(0)\gt 0`$. Moreover, up to that event,
 
 ```math
 0\le\int_0^\tau c_2\,du\le\int_0^\tau c_1\,du
@@ -652,7 +652,7 @@ Consequently $`m_i(\tau)=\delta^2\exp(2s_i\tau+O(1))`$ uniformly on this interva
 m_2(\tau_\star)=\Theta\!\left(\delta^{2(1-\rho)}\right).
 ```
 
-Since $`\rho<1`$, $`c_2`$ still tends to zero. The first event must be $`T_1`$ for small enough $`\delta`$. Throughout this interval $`a`$ lies between positive constant multiples of $`\delta e^{s_1\tau}`$. Integrating $`dt=d\tau/a`$ gives $`T_1=\Theta(\delta^{-1})`$.
+Since $`\rho\lt 1`$, $`c_2`$ still tends to zero. The first event must be $`T_1`$ for small enough $`\delta`$. Throughout this interval $`a`$ lies between positive constant multiples of $`\delta e^{s_1\tau}`$. Integrating $`dt=d\tau/a`$ gives $`T_1=\Theta(\delta^{-1})`$.
 
 Up to $`T_2`$, the vector field at $`c_1=s_1/2`$ points toward larger $`c_1`$, since both errors there are positive. Thus $`a`$ stays bounded below, and the loss bounds it above, independently of $`\delta`$. Also
 
@@ -677,15 +677,15 @@ Set $`s_1=s_2=1/2`$ and impose full balance. Write $`M=C+D=a^3`$, $`W=C-D`$ and 
 
 ```math
 \begin{aligned}
-\dot M&=\tfrac32 M^{4/3}\big[1-M(1+z^2)\big],\\
-\dot W&=\tfrac12 M^{1/3}W\big[3-M(5+z^2)\big],\\
+\dot M&=\tfrac32 M^{4/3}\big[1-M(1+z^2)\big],\\[2pt]
+\dot W&=\tfrac12 M^{1/3}W\big[3-M(5+z^2)\big],\\[2pt]
 \dot z&=-M^{4/3}z(1-z^2).
 \end{aligned}
 ```
 
-If $`0<D_0<C_0`$ and $`M_0<1/2`$, then $`0<z<1`$ decreases. The curve $`1/(1+z^2)`$ moves upward. At contact $`\dot M=0`$, so $`M`$ stays below it and increases. Its positive lower bound forces $`z\to0`$, hence $`M\to1`$.
+If $`0\lt D_0\lt C_0`$ and $`M_0\lt 1/2`$, then $`0\lt z\lt 1`$ decreases. The curve $`1/(1+z^2)`$ moves upward. At contact $`\dot M=0`$, so $`M`$ stays below it and increases. Its positive lower bound forces $`z\to0`$, hence $`M\to1`$.
 
-Let $`P=5M+W^2/M`$. It starts below three and tends to five. At any point with $`P=3`$, $`\dot W=0`$ and $`\dot P=(5-z^2)\dot M>0`$. There is exactly one crossing, a maximum of $`W`$. There $`M=3/(5+z^2)`$ lies strictly between $`1/2`$ and $`3/5`$.
+Let $`P=5M+W^2/M`$. It starts below three and tends to five. At any point with $`P=3`$, $`\dot W=0`$ and $`\dot P=(5-z^2)\dot M\gt 0`$. There is exactly one crossing, a maximum of $`W`$. There $`M=3/(5+z^2)`$ lies strictly between $`1/2`$ and $`3/5`$.
 
 For the actual time, eliminating $`t`$ gives a linear equation,
 
@@ -698,14 +698,14 @@ The integrating factor $`\mu(z)=((1-z^2)/z)^{3/2}`$ yields
 
 ```math
 \begin{aligned}
-M(z)&=\frac{\mu(z_0)M_0+\tfrac32\int_z^{z_0}\sqrt{1-u^2}\,u^{-5/2}\,du}{\mu(z)},\\
+M(z)&=\frac{\mu(z_0)M_0+\tfrac32\int_z^{z_0}\sqrt{1-u^2}\,u^{-5/2}\,du}{\mu(z)},\\[2pt]
 t(z)&=\int_z^{z_0}\frac{du}{M(u)^{4/3}u(1-u^2)} .
 \end{aligned}
 ```
 
 Recover $`D=M(1-z)/2`$, which is strictly increasing. For Figure 3, the peak is $`(t,M,W)=(42.33868,0.503830,0.492205)`$ and $`D=0.25`$ at $`47.43825`$.
 
-Deleting the copy term in $`\dot a`$ replaces full balance with the invariant $`\kappa=a^2-r_D^2=r_C(0)^2`$. Now $`D=a(a^2-\kappa)`$ and $`\dot a=(a^2-\kappa)(1/2-D)`$. For $`D_0<d<1/2`$, let $`a_d>\sqrt\kappa`$ solve $`a_d(a_d^2-\kappa)=d`$. Then
+Deleting the copy term in $`\dot a`$ replaces full balance with the invariant $`\kappa=a^2-r_D^2=r_C(0)^2`$. Now $`D=a(a^2-\kappa)`$ and $`\dot a=(a^2-\kappa)(1/2-D)`$. For $`D_0\lt d\lt 1/2`$, let $`a_d\gt \sqrt\kappa`$ solve $`a_d(a_d^2-\kappa)=d`$. Then
 
 ```math
 T_{\rm edit}(d)=\int_{a_0}^{a_d}
@@ -716,15 +716,15 @@ This gives $`182.06664`$ at $`d=0.25`$ with the same initial weights.
 
 ### Appendix D. Ordering the clones
 
-Take equal target strengths $`s>0`$, positive $`a`$ and equal positive private factors $`r_i=b_i`$ within each path. Suppose $`0<D<C`$ and
+Take equal target strengths $`s\gt 0`$, positive $`a`$ and equal positive private factors $`r_i=b_i`$ within each path. Suppose $`0\lt D\lt C`$ and
 
 ```math
 z=\frac{C^2+D^2}{s(C+D)}\ge\frac34 .
 ```
 
-Here $`z`$ is a new variable. The condition holds at $`C=s`$ for any $`0<D<s`$ since $`(1+t^2)/(1+t)\ge2\sqrt2-2`$ for $`t=D/s\in(0,1)`$.
+Here $`z`$ is a new variable. The condition holds at $`C=s`$ for any $`0\lt D\lt s`$ since $`(1+t^2)/(1+t)\ge2\sqrt2-2`$ for $`t=D/s\in(0,1)`$.
 
-**Claim.** After the rescaling in Section 5, the first time to any fixed $`\rho\in(D_0/C_0,1)`$ of the ratio $`D/C`$ strictly decreases with $`\gamma>0`$.
+**Claim.** After the rescaling in Section 5, the first time to any fixed $`\rho\in(D_0/C_0,1)`$ of the ratio $`D/C`$ strictly decreases with $`\gamma\gt 0`$.
 
 **Proof.** Rescaling breaks the old balance relation. Keep track of its conserved difference $`h`$ and use a bounded version of selectivity as our clock. Put
 
@@ -741,19 +741,19 @@ Let $`A(y)=(1-y)^2+y^2`$ and $`G(y)=y(1-y)(1-2y)`$. Substitution of the coeffici
 \dot y=2axG(y).
 ```
 
-Since $`0<y<1/2`$, $`y`$ increases. First we need to bound $`x`$ along each trajectory. We have $`z=Ax/s`$ and
+Since $`0\lt y\lt 1/2`$, $`y`$ increases. First we need to bound $`x`$ along each trajectory. We have $`z=Ax/s`$ and
 
 ```math
 \frac{dz}{dy}=\frac{A'}{A}z+\frac{A(1+m/2)}{G}(1-z).
 ```
 
-At $`z=3/4`$, use $`m>0`$ to obtain
+At $`z=3/4`$, use $`m\gt 0`$ to obtain
 
 ```math
-4AG\frac{dz}{dy}>3A'G+A^2=1-10v+28v^2>0,\qquad v=y(1-y).
+4AG\frac{dz}{dy}\gt 3A'G+A^2=1-10v+28v^2\gt 0,\qquad v=y(1-y).
 ```
 
-The quadratic has negative discriminant. Hence $`z\ge3/4`$ persists. It follows that $`x\ge3s/4`$, and the equation for $`\dot x`$ gives $`x\le\max(x_0,2s)`$. For fixed $`h`$, the identity $`x=a^3-ha`$ has a unique positive root in $`a`$ for $`x>0`$, with $`dx/da=2a^2+x/a>0`$ there. Thus $`a`$ stays bounded above and away from zero. Each threshold below $`y=1/2`$ is reached in finite time.
+The quadratic has negative discriminant. Hence $`z\ge3/4`$ persists. It follows that $`x\ge3s/4`$, and the equation for $`\dot x`$ gives $`x\le\max(x_0,2s)`$. For fixed $`h`$, the identity $`x=a^3-ha`$ has a unique positive root in $`a`$ for $`x\gt 0`$, with $`dx/da=2a^2+x/a\gt 0`$ there. Thus $`a`$ stays bounded above and away from zero. Each threshold below $`y=1/2`$ is reached in finite time.
 
 Now compare $`w=ax`$ at equal $`y`$. By the equations above,
 
@@ -763,15 +763,15 @@ G(y)\frac{dw}{dy}
 \qquad h=a^2-\frac{w}{a^2}.
 ```
 
-Initially $`w_\gamma=\gamma w_0`$ and $`h_\gamma=\gamma^2 a_0^2-x_0/(\gamma a_0)`$ both increase strictly with $`\gamma`$. Suppose two clones with $`\gamma_2>\gamma_1`$ first met at a common $`y,w`$. We would have $`a_2>a_1`$, since $`h`$ is increasing in $`a`$ at fixed $`w`$.
+Initially $`w_\gamma=\gamma w_0`$ and $`h_\gamma=\gamma^2 a_0^2-x_0/(\gamma a_0)`$ both increase strictly with $`\gamma`$. Suppose two clones with $`\gamma_2\gt \gamma_1`$ first met at a common $`y,w`$. We would have $`a_2\gt a_1`$, since $`h`$ is increasing in $`a`$ at fixed $`w`$.
 
 At fixed $`y,w`$, the derivative of the right side with respect to $`a`$ is
 
 ```math
-s\left[1+\frac{w}{a^4}(4z-3)\right]>0.
+s\left[1+\frac{w}{a^4}(4z-3)\right]\gt 0.
 ```
 
-Indeed $`z=Aw/(as)`$ decreases with $`a`$ and is still at least $`3/4`$ at $`a_2`$. Thus $`dw_2/dy>dw_1/dy`$ at the alleged first contact from above, a contradiction. Consequently $`w_2>w_1`$ throughout, and
+Indeed $`z=Aw/(as)`$ decreases with $`a`$ and is still at least $`3/4`$ at $`a_2`$. Thus $`dw_2/dy\gt dw_1/dy`$ at the alleged first contact from above, a contradiction. Consequently $`w_2\gt w_1`$ throughout, and
 
 ```math
 T_\rho=\int_{y_0}^{\rho/(1+\rho)}\frac{dy}{2w(y)G(y)}
@@ -799,18 +799,18 @@ C=\tfrac12\left(b+\sum_i a_i\right),\qquad
 D=\tfrac12\sum_i a_i\theta_i,\qquad F=CX+DZ.
 ```
 
-Since $`\mathbb E[X^2]=\mathbb E[Z^2]=2`$, the loss is $`e_C^2+e_D^2`$ with $`e_C=1/2-C`$ and $`e_D=1/2-D`$. This explains the factor of two relative to the one-source problem. Let $`\beta_i`$ be one except that we set it to zero on edited gains during $`0\le t<4`$. Define $`H_i=e_D\theta_i`$ and $`A_i=a_i e_D(1-\theta_i^2)`$. The equations are
+Since $`\mathbb E[X^2]=\mathbb E[Z^2]=2`$, the loss is $`e_C^2+e_D^2`$ with $`e_C=1/2-C`$ and $`e_D=1/2-D`$. This explains the factor of two relative to the one-source problem. Let $`\beta_i`$ be one except that we set it to zero on edited gains during $`0\le t\lt 4`$. Define $`H_i=e_D\theta_i`$ and $`A_i=a_i e_D(1-\theta_i^2)`$. The equations are
 
 ```math
 \begin{aligned}
-\dot b&=e_C, & \dot a_i&=\beta_i e_C+H_i,\\
-\dot u_i&=A_iw_i\alpha(r_i), & \dot w_i&=A_i u_i\alpha(r_i),\\
+\dot b&=e_C, & \dot a_i&=\beta_i e_C+H_i,\\[2pt]
+\dot u_i&=A_iw_i\alpha(r_i), & \dot w_i&=A_i u_i\alpha(r_i),\\[2pt]
 \dot r_i&=A_i u_iw_i\alpha'(r_i), &
 \alpha'(r)&=\frac{3e^r}{(e^r+2)^2}.
 \end{aligned}
 ```
 
-**One path.** Drop subscripts and take $`b=r=0`$, $`a=1/4`$, $`u=w=\epsilon>0`$ initially. We prove that the first time $`D=0.05`$ obeys
+**One path.** Drop subscripts and take $`b=r=0`$, $`a=1/4`$, $`u=w=\epsilon\gt 0`$ initially. We prove that the first time $`D=0.05`$ obeys
 
 ```math
 T=\frac{3\pi}{g\epsilon}-\frac{4}{3g}\log(1/\epsilon)+O(1).
@@ -835,7 +835,7 @@ a(t)-a_{\rm cp}(t)=
 \beta(v)\exp\!\left(-\int_s^v\kappa(w)\,dw\right)dv\right]ds.
 ```
 
-The bracket lies in $`[1/2,1]`$ since $`\beta\le\kappa`$. Up to the threshold, as long as $`a>0`$, $`r`$ increases and $`H\ge0`$. Hence $`a\ge a_{\rm cp}\ge1/4`$ by continuation. We have $`\theta=2D/a\le0.4`$, so $`A`$ is bounded below by a positive constant. Since $`J_0(r)\alpha(r)`$ diverges at large $`r`$, the position is bounded above before the crossing.
+The bracket lies in $`[1/2,1]`$ since $`\beta\le\kappa`$. Up to the threshold, as long as $`a\gt 0`$, $`r`$ increases and $`H\ge0`$. Hence $`a\ge a_{\rm cp}\ge1/4`$ by continuation. We have $`\theta=2D/a\le0.4`$, so $`A`$ is bounded below by a positive constant. Since $`J_0(r)\alpha(r)`$ diverges at large $`r`$, the position is bounded above before the crossing.
 
 On this bounded interval $`J_0(r)\asymp r^2`$, $`\alpha'(r)`$ has a positive minimum and $`\alpha(r)=O(r)`$. Thus, with constants independent of small $`\epsilon`$,
 
@@ -860,11 +860,11 @@ gT=2\int_0^{r(T)}\frac{dx}{[\epsilon^2+J_0(x)]\alpha'(x)}+O(1).
 
 The remainder is uniformly bounded since $`x^2/B`$, $`x^4/B^2`$ and $`x^6/B^3`$ are bounded. Integrate to a small fixed positive cutoff below $`r(T)`$. The first term gives $`3\pi/\epsilon+O(1)`$, the second $`-(4/3)\log(1/\epsilon)+O(1)`$, and the third has bounded integral. The rest of the interval also contributes $`O(1)`$. This proves the expansion.
 
-If instead $`r>0`$ is held fixed from the start, $`\dot\lambda=2A\alpha(r)\lambda`$. The same gain bound from below holds, and $`\theta\le0.4`$ bounds $`\lambda`$ above. Also $`\int H\,dt=O(\int\lambda\,dt)=O(1)`$ by the lower bound on $`A`$. Hence $`a`$ and $`A`$ are bounded above, and the terminal $`\lambda`$ is bounded away from zero. Growing from $`\epsilon^2`$ to that level takes $`\Theta(\log(1/\epsilon))`$.
+If instead $`r\gt 0`$ is held fixed from the start, $`\dot\lambda=2A\alpha(r)\lambda`$. The same gain bound from below holds, and $`\theta\le0.4`$ bounds $`\lambda`$ above. Also $`\int H\,dt=O(\int\lambda\,dt)=O(1)`$ by the lower bound on $`A`$. Hence $`a`$ and $`A`$ are bounded above, and the terminal $`\lambda`$ is bounded away from zero. Growing from $`\epsilon^2`$ to that level takes $`\Theta(\log(1/\epsilon))`$.
 
 ### Appendix F. Two paths
 
-Both paths now contribute to the same $`C,D`$ from Appendix E. Take $`p_1=1,p_2=p`$ with fixed $`0<p\le1`$. Initialize $`a_i=1/4`$, $`u_i=w_i=p_i\epsilon`$, $`b=r_i=0`$. The three schedules withhold the copy gradient from neither gain, the first gain, or both gains, until time $`W=4`$.
+Both paths now contribute to the same $`C,D`$ from Appendix E. Take $`p_1=1,p_2=p`$ with fixed $`0\lt p\le1`$. Initialize $`a_i=1/4`$, $`u_i=w_i=p_i\epsilon`$, $`b=r_i=0`$. The three schedules withhold the copy gradient from neither gain, the first gain, or both gains, until time $`W=4`$.
 
 **Reference gains.** In the copy-only process, the initial error $`e_C=1/4`$ decays at rate $`(1+n)/2`$ until $`W`$, where $`n=\beta_1(0)+\beta_2(0)`$. It then decays at rate $`3/2`$. Put $`q_0=\exp(-(1+n)W/2)`$. Integrating $`\dot a_i=\beta_i e_C`$ yields
 
@@ -888,9 +888,9 @@ T=\min_{i=1,2}
 
 The leading term is the one in Section 8. In particular, the asymptotic single-edit time relative to ordinary training is $`(5/12)/\max(g_1,p g_2)`$ with the single-edit gains. Its crossover is $`p_\star=(5/12)/g_2\simeq0.835885`$. At equality the leading terms tie and the logarithmic correction gives a delay. The expansion is pointwise in $`p`$.
 
-**First position to move.** The invariant from Appendix E holds separately on each path, $`\lambda_i=u_i^2=p_i^2\epsilon^2+J_0(r_i)`$. Stop at the first time $`t_\star`$ that either $`r_i`$ reaches a small fixed $`\xi>0`$. Temporarily stop also if either gain leaves $`[1/8,1]`$.
+**First position to move.** The invariant from Appendix E holds separately on each path, $`\lambda_i=u_i^2=p_i^2\epsilon^2+J_0(r_i)`$. Stop at the first time $`t_\star`$ that either $`r_i`$ reaches a small fixed $`\xi\gt 0`$. Temporarily stop also if either gain leaves $`[1/8,1]`$.
 
-Until stopping, small enough $`\epsilon,\xi`$ give $`0\le D<0.05`$, $`\theta_i=O(\lambda_i r_i)`$ and $`\dot r_i\asymp\lambda_i`$. Changing variables gives $`\int_0^t H_i\,ds=O(r_i(t)^2)`$. The common residual obeys
+Until stopping, small enough $`\epsilon,\xi`$ give $`0\le D\lt 0.05`$, $`\theta_i=O(\lambda_i r_i)`$ and $`\dot r_i\asymp\lambda_i`$. Changing variables gives $`\int_0^t H_i\,ds=O(r_i(t)^2)`$. The common residual obeys
 
 ```math
 \dot e_C=-\frac{1+\beta_1+\beta_2}{2}e_C-\frac{H_1+H_2}{2}.
@@ -902,7 +902,7 @@ The damping rate is at least $`1/2`$. Solving this linear equation bounds both t
 |a_i-a_i^{\rm cp}|+|e_C-e_C^{\rm cp}|=O(r_1^2+r_2^2).
 ```
 
-The reference gains stay in $`[1/4,1/2]`$, so choosing $`\xi`$ small rules out stopping because of a gain. The lower bound on $`\dot r_i`$ makes $`t_\star`$ finite for each $`\epsilon>0`$. Continuous dependence on the zero-seed solution on fixed time intervals gives $`t_\star\to\infty`$.
+The reference gains stay in $`[1/4,1/2]`$, so choosing $`\xi`$ small rules out stopping because of a gain. The lower bound on $`\dot r_i`$ makes $`t_\star`$ finite for each $`\epsilon\gt 0`$. Continuous dependence on the zero-seed solution on fixed time intervals gives $`t_\star\to\infty`$.
 
 As in Appendix E, $`\int_0^{t_\star} r_i^2\,dt`$ and $`\int_0^{t_\star}\theta_i\,dt`$ are bounded uniformly. The reference gains converge exponentially after $`W`$. Since $`2A_i=a_i(1-2D)(1-\theta_i^2)`$, it follows that
 
@@ -916,12 +916,12 @@ At $`t_\star`$ one path attains $`\xi`$ and neither exceeds it. Hence $`t_\star=
 
 **Why the output follows within bounded time.** At fixed $`p`$, the two expanded candidate times either diverge from one another or agree through both terms. In the first case, the slower path has a divergent remaining integral to $`\xi`$ at $`t_\star`$. Its position must tend to zero because the integrand is bounded away from the origin. Its two matching weights then vanish as well. In the second case the gains and seed scales are identical, so the two paths are symmetric.
 
-Suppose the remaining time to $`D=0.05`$ were unbounded along a sequence of seeds tending to zero. Extract a convergent subsequence of the bounded states at $`t_\star`$. In the limiting state the edit is over, $`k=1`$ or $`2`$ identical active paths are at $`r=\xi`$, and any inactive path has zero position and matching weights forever. The estimates above give $`a(0)>0.22`$ for the active gain and $`|e_C(0)|<0.02`$ on resetting the time origin, for sufficiently small fixed $`\xi`$.
+Suppose the remaining time to $`D=0.05`$ were unbounded along a sequence of seeds tending to zero. Extract a convergent subsequence of the bounded states at $`t_\star`$. In the limiting state the edit is over, $`k=1`$ or $`2`$ identical active paths are at $`r=\xi`$, and any inactive path has zero position and matching weights forever. The estimates above give $`a(0)\gt 0.22`$ for the active gain and $`|e_C(0)|\lt 0.02`$ on resetting the time origin, for sufficiently small fixed $`\xi`$.
 
 Up to the slightly larger threshold $`D=0.06`$, write $`H=e_D\theta\ge0`$ on an active path. Solving $`\dot e_C=-3e_C/2-kH/2`$ and integrating $`\dot a=e_C+H`$ yields
 
 ```math
-a(t)\ge a(0)-\tfrac23|e_C(0)|+(1-k/3)\int_0^t H(s)\,ds>0.18.
+a(t)\ge a(0)-\tfrac23|e_C(0)|+(1-k/3)\int_0^t H(s)\,ds\gt 0.18.
 ```
 
 Thus $`\theta\le0.12/(ka)\le2/3`$. The invariant bounds $`r`$ above, while $`r\ge\xi`$ together with the gain and error bounds gives a strictly positive lower bound on $`\dot r`$ throughout that interval. The limiting trajectory must reach $`0.06`$ in finite time. By continuous dependence, nearby trajectories then exceed $`0.05`$ within bounded time, a contradiction. This completes the proof.
@@ -950,7 +950,7 @@ For a fixed layout, the original balanced bank enumerates both global key assign
 
 The transformers have residual width 32, one causal softmax head per block, pre-layer normalization, a GELU MLP of hidden width 64, learned absolute positions and trainable relative logit biases. A linear readout returns a scalar at the query position. We train with half mean squared error, AdamW at learning rate $`0.003`$, zero weight decay and batch size 96. All the timing runs start the first head's lag-one bias at $`+0.5`$.
 
-The source patches in Figure 5 operate on the first head's individual summands $`\pi_{ij}W_O W_V h_j`$ at both sign destinations $`i`$, where $`h_j`$ is the normalized input and $`\pi_{ij}`$ the attention probability. We rerun the local MLP and the computation downstream. For the separate input-swap classification, exchange just the adjacent letters and score against the old labels. Conditional on clean $`D\ge0.4`$ and conflict accuracy at least 95%, classify swapped $`D<-0.25`$ as direct, $`D>0.25`$ as exclusion, and leave the rest unclassified. This input swap is outside the original training distribution.
+The source patches in Figure 5 operate on the first head's individual summands $`\pi_{ij}W_O W_V h_j`$ at both sign destinations $`i`$, where $`h_j`$ is the normalized input and $`\pi_{ij}`$ the attention probability. We rerun the local MLP and the computation downstream. For the separate input-swap classification, exchange just the adjacent letters and score against the old labels. Conditional on clean $`D\ge0.4`$ and conflict accuracy at least 95%, classify swapped $`D\lt -0.25`$ as direct, $`D\gt 0.25`$ as exclusion, and leave the rest unclassified. This input swap is outside the original training distribution.
 
 #### Gradient edits and endpoints
 
